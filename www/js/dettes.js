@@ -1,8 +1,13 @@
 
 document.addEventListener("DOMContentLoaded", initialiserDettes);
 
+// ========================================
+// VARIABLES
+// ========================================
+
 let ventes = [];
 let remboursements = [];
+let remboursementEnCours = false;
 
 const CLE_VENTES = "quincaillerie_ventes";
 const CLE_REMBOURSEMENTS = "quincaillerie_remboursements";
@@ -16,58 +21,53 @@ function initialiserDettes() {
     chargerDonnees();
 
     document.getElementById("venteDette")
-        .addEventListener("change", afficherInformationsDette);
+        ?.addEventListener("change", afficherInformationsDette);
 
     document.getElementById("remboursementForm")
-        .addEventListener("submit", enregistrerRemboursement);
+        ?.addEventListener("submit", enregistrerRemboursement);
 
     document.getElementById("rechercheDette")
-        .addEventListener("input", afficherDettes);
+        ?.addEventListener("input", afficherDettes);
 
     actualiserModuleDettes();
 }
 
 // ========================================
-// CHARGEMENT DES DONNEES
+// LECTURE DES DONNEES
 // ========================================
 
-function chargerDonnees() {
+function lireTableau(cle) {
 
     try {
-        const donneesVentes = JSON.parse(
-            localStorage.getItem(CLE_VENTES)
-        );
+        const donnees = JSON.parse(localStorage.getItem(cle));
 
-        ventes = Array.isArray(donneesVentes)
-            ? donneesVentes
-            : [];
+        return Array.isArray(donnees) ? donnees : [];
 
     } catch (erreur) {
-        ventes = [];
-    }
 
-    try {
-        const donneesRemboursements = JSON.parse(
-            localStorage.getItem(CLE_REMBOURSEMENTS)
-        );
+        console.error("Erreur de lecture :", cle, erreur);
 
-        remboursements = Array.isArray(donneesRemboursements)
-            ? donneesRemboursements
-            : [];
-
-    } catch (erreur) {
-        remboursements = [];
+        return [];
     }
 }
 
+function chargerDonnees() {
+
+    ventes = lireTableau(CLE_VENTES);
+
+    remboursements = lireTableau(CLE_REMBOURSEMENTS);
+}
+
 // ========================================
-// SAUVEGARDE SECURISEE
+// SAUVEGARDE DES DONNEES
 // ========================================
 
 function sauvegarderDonnees() {
 
     const anciennesVentes = localStorage.getItem(CLE_VENTES);
-    const anciensRemboursements = localStorage.getItem(CLE_REMBOURSEMENTS);
+
+    const anciensRemboursements =
+        localStorage.getItem(CLE_REMBOURSEMENTS);
 
     try {
 
@@ -85,31 +85,35 @@ function sauvegarderDonnees() {
 
     } catch (erreur) {
 
-        // Restaurer les anciennes données
-        try {
+        restaurerDonnees(CLE_VENTES, anciennesVentes);
 
-            if (anciennesVentes === null) {
-                localStorage.removeItem(CLE_VENTES);
-            } else {
-                localStorage.setItem(CLE_VENTES, anciennesVentes);
-            }
-
-            if (anciensRemboursements === null) {
-                localStorage.removeItem(CLE_REMBOURSEMENTS);
-            } else {
-                localStorage.setItem(
-                    CLE_REMBOURSEMENTS,
-                    anciensRemboursements
-                );
-            }
-
-        } catch (erreurRestauration) {
-            console.error("Erreur de restauration :", erreurRestauration);
-        }
+        restaurerDonnees(
+            CLE_REMBOURSEMENTS,
+            anciensRemboursements
+        );
 
         console.error("Erreur de sauvegarde :", erreur);
 
         return false;
+    }
+}
+
+function restaurerDonnees(cle, valeur) {
+
+    try {
+
+        if (valeur === null) {
+
+            localStorage.removeItem(cle);
+
+        } else {
+
+            localStorage.setItem(cle, valeur);
+        }
+
+    } catch (erreur) {
+
+        console.error("Erreur de restauration :", erreur);
     }
 }
 
@@ -119,25 +123,18 @@ function sauvegarderDonnees() {
 
 function echapperHTML(valeur) {
 
-    return String(valeur ?? "").replace(/[&<>"']/g, function(c) {
-
-        const caracteres = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        };
-
-        return caracteres[c];
-    });
+    return String(valeur ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[caractere]);
 }
 
 function formaterArgent(valeur) {
 
-    return Number(valeur || 0).toLocaleString("fr-FR", {
-        maximumFractionDigits: 0
-    }) + " FBu";
+    return (Number(valeur) || 0).toLocaleString("fr-FR") + " FBu";
 }
 
 function formaterDate(date) {
@@ -151,18 +148,21 @@ function formaterDate(date) {
     return valeur.toLocaleString("fr-FR");
 }
 
-function afficherMessage(texte, couleur) {
+function afficherMessage(texte, couleur = "") {
 
     const element = document.getElementById(
         "remboursementMessage"
     );
 
+    if (!element) return;
+
     element.textContent = texte;
+
     element.style.color = couleur;
 }
 
 // ========================================
-// ACTUALISATION DU MODULE
+// ACTUALISATION GENERALE
 // ========================================
 
 function actualiserModuleDettes() {
@@ -170,9 +170,32 @@ function actualiserModuleDettes() {
     chargerDonnees();
 
     afficherStatistiques();
+
     remplirSelectionDettes();
+
     afficherDettes();
+
     afficherHistoriqueRemboursements();
+}
+
+// ========================================
+// CALCUL DES DETTES
+// ========================================
+
+function obtenirReste(vente) {
+
+    if (vente.resteAPayer !== undefined &&
+        vente.resteAPayer !== null) {
+
+        return Number(vente.resteAPayer) || 0;
+    }
+
+    // Compatibilité avec les anciennes ventes
+    return Math.max(
+        0,
+        (Number(vente.montantTotal) || 0) -
+        (Number(vente.montantPaye) || 0)
+    );
 }
 
 // ========================================
@@ -181,22 +204,19 @@ function actualiserModuleDettes() {
 
 function afficherStatistiques() {
 
-    const dettes = ventes.filter(function(vente) {
+    const dettes = ventes.filter(vente =>
+        obtenirReste(vente) > 0
+    );
 
-        return Number(vente.resteAPayer) > 0;
-    });
-
-    const totalDettes = dettes.reduce(function(total, vente) {
-
-        return total + Number(vente.resteAPayer || 0);
-
-    }, 0);
+    const totalDettes = dettes.reduce(
+        (somme, vente) =>
+            somme + obtenirReste(vente),
+        0
+    );
 
     const totalRemboursements = remboursements.reduce(
-        function(total, remboursement) {
-
-            return total + Number(remboursement.montant || 0);
-        },
+        (somme, remboursement) =>
+            somme + (Number(remboursement.montant) || 0),
         0
     );
 
@@ -211,43 +231,44 @@ function afficherStatistiques() {
 }
 
 // ========================================
-// LISTE DES DETTES
+// REMPLIR LA LISTE DES DETTES
 // ========================================
 
 function remplirSelectionDettes() {
 
     const select = document.getElementById("venteDette");
 
+    if (!select) return;
+
     const ancienneValeur = select.value;
 
-    const dettes = ventes.filter(function(vente) {
-
-        return Number(vente.resteAPayer) > 0;
-    });
+    const dettes = ventes.filter(vente =>
+        obtenirReste(vente) > 0
+    );
 
     select.innerHTML =
         '<option value="">Choisir une dette client</option>';
 
-    dettes.forEach(function(vente) {
+    dettes.forEach(vente => {
 
         const option = document.createElement("option");
 
         option.value = vente.id;
 
         option.textContent =
-            (vente.numero || "Vente") + " - " +
-            (vente.client || "Client") + " - " +
-            formaterArgent(vente.resteAPayer);
+            (vente.numero || "Vente") +
+            " - " +
+            (vente.client || "Client") +
+            " - " +
+            formaterArgent(obtenirReste(vente));
 
         select.appendChild(option);
     });
 
-    const ancienneDetteExiste = dettes.some(function(vente) {
+    if (dettes.some(vente =>
+        String(vente.id) === String(ancienneValeur)
+    )) {
 
-        return String(vente.id) === String(ancienneValeur);
-    });
-
-    if (ancienneDetteExiste) {
         select.value = ancienneValeur;
     }
 
@@ -255,30 +276,48 @@ function remplirSelectionDettes() {
 }
 
 // ========================================
-// INFORMATIONS DE LA DETTE
+// INFORMATIONS DU CLIENT
 // ========================================
 
 function afficherInformationsDette() {
 
-    const id = document.getElementById("venteDette").value;
+    const select = document.getElementById("venteDette");
 
-    const vente = ventes.find(function(element) {
+    if (!select) return;
 
-        return String(element.id) === String(id);
-    });
+    const vente = ventes.find(v =>
+        String(v.id) === String(select.value)
+    );
 
-    document.getElementById("clientDette").value =
-        vente ? vente.client || "" : "";
+    const client = document.getElementById("clientDette");
 
-    document.getElementById("telephoneDette").value =
-        vente ? vente.telephone || "" : "";
+    const telephone = document.getElementById("telephoneDette");
 
-    document.getElementById("resteDette").value =
-        vente ? formaterArgent(vente.resteAPayer) : "";
+    const reste = document.getElementById("resteDette");
 
-    document.getElementById("montantRemboursement").value = "";
+    const montant = document.getElementById(
+        "montantRemboursement"
+    );
 
-    afficherMessage("", "");
+    if (client) {
+        client.value = vente ? vente.client || "" : "";
+    }
+
+    if (telephone) {
+        telephone.value = vente ? vente.telephone || "" : "";
+    }
+
+    if (reste) {
+        reste.value = vente
+            ? formaterArgent(obtenirReste(vente))
+            : "";
+    }
+
+    if (montant) {
+        montant.value = "";
+    }
+
+    afficherMessage("");
 }
 
 // ========================================
@@ -289,169 +328,212 @@ function enregistrerRemboursement(e) {
 
     e.preventDefault();
 
-    chargerDonnees();
+    if (remboursementEnCours) return;
 
-    const venteId = document.getElementById("venteDette").value;
+    remboursementEnCours = true;
 
-    const montant = Number(
-        document.getElementById("montantRemboursement").value
+    const bouton = document.querySelector(
+        "#remboursementForm button[type='submit']"
     );
 
-    if (!venteId) {
+    if (bouton) {
+        bouton.disabled = true;
+    }
+
+    try {
+
+        chargerDonnees();
+
+        const venteId = document.getElementById(
+            "venteDette"
+        ).value;
+
+        const champMontant = document.getElementById(
+            "montantRemboursement"
+        );
+
+        const montant = Number(champMontant.value);
+
+        if (!venteId) {
+
+            afficherMessage(
+                "Sélectionnez une dette.",
+                "red"
+            );
+
+            return;
+        }
+
+        if (!Number.isSafeInteger(montant) || montant <= 0) {
+
+            afficherMessage(
+                "Saisissez un montant entier positif.",
+                "red"
+            );
+
+            return;
+        }
+
+        const index = ventes.findIndex(vente =>
+            String(vente.id) === String(venteId)
+        );
+
+        if (index === -1) {
+
+            afficherMessage(
+                "Vente introuvable.",
+                "red"
+            );
+
+            return;
+        }
+
+        const vente = ventes[index];
+
+        const reste = obtenirReste(vente);
+
+        if (!Number.isSafeInteger(reste) || reste <= 0) {
+
+            afficherMessage(
+                "Cette dette est déjà réglée.",
+                "red"
+            );
+
+            return;
+        }
+
+        if (montant > reste) {
+
+            afficherMessage(
+                "Le montant dépasse la dette restante.",
+                "red"
+            );
+
+            return;
+        }
+
+        // Conserver les anciennes données
+        const anciennesVentes = ventes.map(v => ({...v}));
+
+        const anciensRemboursements = remboursements.slice();
+
+        // Calcul du nouveau solde
+        const nouveauPaye =
+            (Number(vente.montantPaye) || 0) + montant;
+
+        const nouveauReste = reste - montant;
+
+        // Mise à jour de la vente
+        ventes[index] = {
+
+            ...vente,
+
+            montantPaye: nouveauPaye,
+
+            resteAPayer: nouveauReste,
+
+            statut: nouveauReste === 0
+                ? "payee"
+                : "partielle"
+        };
+
+        // Enregistrer le remboursement
+        remboursements.unshift({
+
+            id: Date.now(),
+
+            venteId: vente.id,
+
+            numeroVente: vente.numero || "",
+
+            client: vente.client || "",
+
+            telephone: vente.telephone || "",
+
+            montant: montant,
+
+            date: new Date().toISOString()
+        });
+
+        // Sauvegarder
+        if (!sauvegarderDonnees()) {
+
+            ventes = anciennesVentes;
+
+            remboursements = anciensRemboursements;
+
+            afficherMessage(
+                "Erreur de sauvegarde. Réessayez.",
+                "red"
+            );
+
+            return;
+        }
+
+        // Actualiser l'écran
+        actualiserModuleDettes();
+
+        champMontant.value = "";
 
         afficherMessage(
-            "Veuillez sélectionner une dette.",
+            nouveauReste === 0
+                ? "Dette entièrement remboursée."
+                : "Remboursement enregistré avec succès.",
+            "green"
+        );
+
+    } catch (erreur) {
+
+        console.error(
+            "Erreur de remboursement :",
+            erreur
+        );
+
+        afficherMessage(
+            "Une erreur est survenue.",
             "red"
         );
 
-        return;
+    } finally {
+
+        remboursementEnCours = false;
+
+        if (bouton) {
+            bouton.disabled = false;
+        }
     }
-
-    if (!Number.isSafeInteger(montant) || montant <= 0) {
-
-        afficherMessage(
-            "Veuillez saisir un montant entier positif.",
-            "red"
-        );
-
-        return;
-    }
-
-    const vente = ventes.find(function(element) {
-
-        return String(element.id) === String(venteId);
-    });
-
-    if (!vente) {
-
-        afficherMessage(
-            "Vente introuvable.",
-            "red"
-        );
-
-        return;
-    }
-
-    const resteActuel = Number(vente.resteAPayer);
-
-    if (!Number.isSafeInteger(resteActuel) || resteActuel <= 0) {
-
-        afficherMessage(
-            "Cette vente ne possède plus de dette valide.",
-            "red"
-        );
-
-        return;
-    }
-
-    if (montant > resteActuel) {
-
-        afficherMessage(
-            "Le remboursement dépasse la dette restante.",
-            "red"
-        );
-
-        return;
-    }
-
-    const ancienMontantPaye = Number(vente.montantPaye) || 0;
-
-    const nouveauMontantPaye = ancienMontantPaye + montant;
-
-    const nouveauReste = resteActuel - montant;
-
-    if (!Number.isSafeInteger(nouveauMontantPaye)) {
-
-        afficherMessage(
-            "Montant trop élevé.",
-            "red"
-        );
-
-        return;
-    }
-
-    const ancienStatut = vente.statut;
-
-    // Sauvegarder les anciennes valeurs
-    const anciensRemboursements = remboursements.slice();
-
-    // Mettre à jour la vente
-    vente.montantPaye = nouveauMontantPaye;
-    vente.resteAPayer = nouveauReste;
-
-    vente.statut = nouveauReste === 0
-        ? "payee"
-        : "partielle";
-
-    // Créer le remboursement
-    const remboursement = {
-
-        id: Date.now(),
-
-        venteId: vente.id,
-
-        numeroVente: vente.numero || "",
-
-        client: vente.client || "",
-
-        telephone: vente.telephone || "",
-
-        montant: montant,
-
-        date: new Date().toISOString()
-    };
-
-    remboursements.unshift(remboursement);
-
-    // Sauvegarder les deux données
-    if (!sauvegarderDonnees()) {
-
-        vente.montantPaye = ancienMontantPaye;
-        vente.resteAPayer = resteActuel;
-        vente.statut = ancienStatut;
-
-        remboursements = anciensRemboursements;
-
-        afficherMessage(
-            "Erreur de sauvegarde. Réessaie.",
-            "red"
-        );
-
-        return;
-    }
-
-    // Actualiser les informations
-    actualiserModuleDettes();
-
-    afficherMessage(
-        nouveauReste === 0
-            ? "Dette entièrement remboursée !"
-            : "Remboursement enregistré avec succès.",
-        "green"
-    );
-
-    document.getElementById("montantRemboursement").value = "";
 }
 
 // ========================================
-// AFFICHER LES DETTES
+// AFFICHER LA LISTE DES DETTES
 // ========================================
 
 function afficherDettes() {
 
     const tableau = document.getElementById("tableauDettes");
 
-    const recherche = document.getElementById("rechercheDette")
-        .value.trim().toLowerCase();
+    if (!tableau) return;
 
-    const dettes = ventes.filter(function(vente) {
+    const recherche = (
+        document.getElementById("rechercheDette")?.value || ""
+    ).trim().toLowerCase();
 
-        const reste = Number(vente.resteAPayer) || 0;
+    const dettes = ventes.filter(vente => {
+
+        const reste = obtenirReste(vente);
 
         const correspond =
-            String(vente.numero || "").toLowerCase().includes(recherche) ||
-            String(vente.client || "").toLowerCase().includes(recherche) ||
-            String(vente.telephone || "").toLowerCase().includes(recherche);
+            String(vente.numero || "")
+                .toLowerCase()
+                .includes(recherche) ||
+
+            String(vente.client || "")
+                .toLowerCase()
+                .includes(recherche) ||
+
+            String(vente.telephone || "")
+                .toLowerCase()
+                .includes(recherche);
 
         return reste > 0 && correspond;
     });
@@ -469,26 +551,37 @@ function afficherDettes() {
         return;
     }
 
-    tableau.innerHTML = dettes.map(function(vente) {
+    tableau.innerHTML = dettes.map(vente => {
 
-        const statut = vente.statut === "partielle"
-            ? "Partiellement payée"
-            : "Non payée";
+        const reste = obtenirReste(vente);
+
+        const paye = Number(vente.montantPaye) || 0;
 
         return `
             <tr>
-                <td>${echapperHTML(vente.numero)}</td>
+
+                <td>${echapperHTML(vente.numero || "-")}</td>
+
                 <td>${echapperHTML(formaterDate(vente.date))}</td>
-                <td>${echapperHTML(vente.client)}</td>
+
+                <td>${echapperHTML(vente.client || "Client")}</td>
+
                 <td>${echapperHTML(vente.telephone || "-")}</td>
+
                 <td>${formaterArgent(vente.montantTotal)}</td>
-                <td>${formaterArgent(vente.montantPaye)}</td>
-                <td><strong>${formaterArgent(vente.resteAPayer)}</strong></td>
+
+                <td>${formaterArgent(paye)}</td>
+
                 <td>
-                    <span class="dette-badge">
-                        ${statut}
-                    </span>
+                    <strong>${formaterArgent(reste)}</strong>
                 </td>
+
+                <td>
+                    ${paye > 0
+                        ? "Partiellement payée"
+                        : "Non payée"}
+                </td>
+
             </tr>
         `;
 
@@ -505,6 +598,8 @@ function afficherHistoriqueRemboursements() {
         "historiqueRemboursements"
     );
 
+    if (!tableau) return;
+
     if (remboursements.length === 0) {
 
         tableau.innerHTML = `
@@ -518,17 +613,33 @@ function afficherHistoriqueRemboursements() {
         return;
     }
 
-    tableau.innerHTML = remboursements.map(function(remboursement) {
+    tableau.innerHTML = remboursements.map(remboursement => {
 
         return `
             <tr>
-                <td>${echapperHTML(formaterDate(remboursement.date))}</td>
-                <td>${echapperHTML(remboursement.numeroVente)}</td>
-                <td>${echapperHTML(remboursement.client)}</td>
-                <td>${echapperHTML(remboursement.telephone || "-")}</td>
+
                 <td>
-                    <strong>${formaterArgent(remboursement.montant)}</strong>
+                    ${echapperHTML(formaterDate(remboursement.date))}
                 </td>
+
+                <td>
+                    ${echapperHTML(remboursement.numeroVente || "-")}
+                </td>
+
+                <td>
+                    ${echapperHTML(remboursement.client || "-")}
+                </td>
+
+                <td>
+                    ${echapperHTML(remboursement.telephone || "-")}
+                </td>
+
+                <td>
+                    <strong>
+                        ${formaterArgent(remboursement.montant)}
+                    </strong>
+                </td>
+
             </tr>
         `;
 

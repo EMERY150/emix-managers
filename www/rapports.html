@@ -58,19 +58,16 @@
             display: inline-block;
         }
 
-        .report-btn:hover {
-            opacity: .9;
-        }
-
         .report-btn.secondary {
             background: #475569;
         }
 
         .report-btn.green {
-            background: #16834a;
+            background: linear-gradient(135deg, #087443, #16a05d);
         }
 
-        .report-filter {
+        .report-filter,
+        .report-section {
             background: white;
             padding: 20px;
             border-radius: 12px;
@@ -146,14 +143,6 @@
             overflow-wrap: anywhere;
         }
 
-        .report-section {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            box-shadow: 0 3px 12px rgba(0,0,0,.06);
-        }
-
         .report-section h3 {
             color: #173b68;
             margin-top: 0;
@@ -209,22 +198,6 @@
             font-size: 14px;
             font-weight: 600;
             margin-bottom: 8px;
-        }
-
-        /* BOUTON EXPORT CSV */
-        .report-btn.green {
-            background: linear-gradient(135deg, #087443, #16a05d);
-            box-shadow: 0 4px 10px rgba(0, 100, 50, 0.18);
-            transition: .3s;
-        }
-
-        .report-btn.green:hover {
-            background: #075b36;
-            transform: translateY(-2px);
-        }
-
-        .report-btn.green:active {
-            transform: scale(.97);
         }
 
         @media (max-width: 800px) {
@@ -311,246 +284,332 @@
 
 <body class="dashboard-body">
 
-    <header class="topbar">
-        <div class="topbar-brand">
-            <div class="logo-icon">Q</div>
-            <div>
-                <h1>QUINCAILLERIE</h1>
-                <span>MANAGER</span>
+<header class="topbar">
+
+    <div class="topbar-brand">
+        <div class="logo-icon">Q</div>
+
+        <div>
+            <h1>QUINCAILLERIE</h1>
+            <span>MANAGER</span>
+        </div>
+    </div>
+
+    <div class="admin-info">
+        <span>Administrateur</span>
+        <div class="admin-avatar">A</div>
+    </div>
+
+</header>
+
+<main class="report-container">
+
+    <a href="dashboard.html" class="report-back">
+        ← Retour au tableau de bord
+    </a>
+
+    <!-- EN-TETE -->
+
+    <div class="report-header">
+
+        <div>
+
+            <div class="report-establishment" id="nomEtablissementRapport">
+                QUINCAILLERIE MANAGER
             </div>
+
+            <h2>Rapports et statistiques</h2>
+
+            <p>
+                Analyse des activités et des résultats de votre quincaillerie.
+            </p>
+
         </div>
 
-        <div class="admin-info">
-            <span>Administrateur</span>
-            <div class="admin-avatar">A</div>
-        </div>
-    </header>
+        <!-- BOUTONS D'EXPORTATION -->
 
-    <main class="report-container">
+        <div class="report-actions">
 
-        <a href="dashboard.html" class="report-back">
-            ← Retour au tableau de bord
-        </a>
+            <button
+                class="report-btn green"
+                type="button"
+                onclick="exporterRapportCSV()">
 
-        <div class="report-header">
-            <div>
-                <div class="report-establishment" id="nomEtablissementRapport">
-                    QUINCAILLERIE MANAGER
-                </div>
+                📊 Télécharger le rapport CSV
 
-                <h2>Rapports et statistiques</h2>
+            </button>
 
-                <p>
-                    Analyse des activités et des résultats de votre quincaillerie.
-                </p>
-            </div>
+            <button
+                class="report-btn secondary"
+                type="button"
+                onclick="exporterRapportPDF()">
 
-            <div class="report-actions">
-                <button
-                    class="report-btn green"
-                    type="button"
-                    onclick="exporterRapportCSV()">
-                    📊 Télécharger le rapport CSV
-                </button>
+                📄 Imprimer / Enregistrer en PDF
 
-                <button
-                    class="report-btn secondary"
-                    type="button"
-                    onclick="window.print()">
-                    Imprimer / PDF
-                </button>
-            </div>
+            </button>
+
         </div>
 
-        <!-- FILTRES -->
-        <section class="report-filter">
+    </div>
 
-            <h3>Période du rapport</h3>
+    <!-- FILTRES -->
 
-            <div class="filter-fields">
+    <section class="report-filter">
 
-                <div class="filter-group">
-                    <label for="dateDebut">Date de début</label>
-                    <input type="date" id="dateDebut">
-                </div>
+        <h3>Période du rapport</h3>
 
-                <div class="filter-group">
-                    <label for="dateFin">Date de fin</label>
-                    <input type="date" id="dateFin">
-                </div>
+        <div class="filter-fields">
 
-                <button
-                    class="report-btn"
-                    type="button"
-                    onclick="genererRapport()">
-                    Générer le rapport
-                </button>
+            <div class="filter-group">
+
+                <label for="dateDebut">
+                    Date de début
+                </label>
+
+                <input
+                    type="date"
+                    id="dateDebut">
 
             </div>
 
-            <div class="report-shortcuts">
+            <div class="filter-group">
 
-                <button type="button" onclick="choisirPeriode('jour')">
-                    Aujourd'hui
-                </button>
+                <label for="dateFin">
+                    Date de fin
+                </label>
 
-                <button type="button" onclick="choisirPeriode('mois')">
-                    Ce mois
-                </button>
-
-                <button type="button" onclick="choisirPeriode('annee')">
-                    Cette année
-                </button>
+                <input
+                    type="date"
+                    id="dateFin">
 
             </div>
 
-        </section>
+            <button
+                class="report-btn"
+                type="button"
+                onclick="genererRapport()">
 
-        <!-- PERIODE -->
-        <section class="report-section">
+                Générer le rapport
 
-            <h3 id="titrePeriode">Résumé de la période</h3>
+            </button>
 
-            <p id="nombreOperations">0 vente enregistrée</p>
+        </div>
 
-        </section>
+        <div class="report-shortcuts">
 
-        <!-- STATISTIQUES -->
-        <section class="report-summary">
+            <button
+                type="button"
+                onclick="choisirPeriode('jour')">
 
-            <div class="report-card">
-                <p>Chiffre d'affaires</p>
-                <h3 id="chiffreAffaires">0 FBu</h3>
-            </div>
+                Aujourd'hui
 
-            <div class="report-card">
-                <p>Paiements initiaux des ventes</p>
-                <h3 id="montantEncaisse">0 FBu</h3>
-            </div>
+            </button>
 
-            <div class="report-card">
-                <p>Dettes restantes sur les ventes</p>
-                <h3 id="dettesRestantes">0 FBu</h3>
-            </div>
+            <button
+                type="button"
+                onclick="choisirPeriode('mois')">
 
-            <div class="report-card">
-                <p>Remboursements reçus pendant la période</p>
-                <h3 id="totalRemboursements">0 FBu</h3>
-            </div>
+                Ce mois
 
-            <div class="report-card">
-                <p>Bénéfice brut estimé</p>
-                <h3 id="beneficeEstime">0 FBu</h3>
-            </div>
+            </button>
 
-            <div class="report-card">
-                <p>Nombre de ventes</p>
-                <h3 id="nombreVentes">0</h3>
-            </div>
+            <button
+                type="button"
+                onclick="choisirPeriode('annee')">
 
-        </section>
+                Cette année
 
-        <!-- DETAIL DES VENTES -->
-        <section class="report-section">
+            </button>
 
-            <h3>Détail des ventes</h3>
+        </div>
 
-            <div class="report-table-wrapper">
+    </section>
 
-                <table class="report-table">
-                    <thead>
-                        <tr>
-                            <th>N° vente</th>
-                            <th>Date</th>
-                            <th>Client</th>
-                            <th>Mode</th>
-                            <th>Total</th>
-                            <th>Payé</th>
-                            <th>Reste</th>
-                        </tr>
-                    </thead>
+    <!-- RESUME -->
 
-                    <tbody id="tableauRapportVentes">
-                        <tr>
-                            <td colspan="7" class="report-empty">
-                                Aucune vente pour cette période.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+    <section class="report-section">
 
-            </div>
+        <h3 id="titrePeriode">
+            Résumé de la période
+        </h3>
 
-        </section>
-
-        <!-- DETAIL DES REMBOURSEMENTS -->
-        <section class="report-section">
-
-            <h3>Détail des remboursements</h3>
-
-            <div class="report-table-wrapper">
-
-                <table class="report-table">
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>N° vente</th>
-                            <th>Client</th>
-                            <th>Montant remboursé</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="tableauRapportRemboursements">
-                        <tr>
-                            <td colspan="4" class="report-empty">
-                                Aucun remboursement pour cette période.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-
-            </div>
-
-        </section>
-
-        <p class="report-note">
-            Remarque : le bénéfice brut est une estimation calculée à partir du
-            prix d'achat enregistré pour chaque produit. Il ne tient pas compte
-            des autres dépenses de l'établissement. Les remboursements sont
-            affichés séparément des paiements initiaux des ventes.
+        <p id="nombreOperations">
+            0 vente enregistrée
         </p>
 
-        <footer class="dashboard-footer">
-            <p>QUINCAILLERIE MANAGER</p>
-            <span>Rapports de gestion</span>
-            <span>Version 1.0.0</span>
-        </footer>
+    </section>
 
-    </main>
+    <!-- STATISTIQUES -->
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            try {
-                const parametres = JSON.parse(
-                    localStorage.getItem("quincaillerie_parametres")
-                ) || {};
+    <section class="report-summary">
 
-                const nom = document.getElementById(
-                    "nomEtablissementRapport"
-                );
+        <div class="report-card">
 
-                if (nom && parametres.nom) {
-                    nom.textContent = parametres.nom;
-                }
-            } catch (erreur) {
-                console.error(
-                    "Erreur paramètres établissement :", erreur
-                );
-            }
-        });
-    </script>
+            <p>Chiffre d'affaires</p>
 
-    <script src="js/rapports.js"></script>
+            <h3 id="chiffreAffaires">
+                0 FBu
+            </h3>
+
+        </div>
+
+        <div class="report-card">
+
+            <p>Paiements initiaux des ventes</p>
+
+            <h3 id="montantEncaisse">
+                0 FBu
+            </h3>
+
+        </div>
+
+        <div class="report-card">
+
+            <p>Dettes restantes sur les ventes</p>
+
+            <h3 id="dettesRestantes">
+                0 FBu
+            </h3>
+
+        </div>
+
+        <div class="report-card">
+
+            <p>Remboursements reçus pendant la période</p>
+
+            <h3 id="totalRemboursements">
+                0 FBu
+            </h3>
+
+        </div>
+
+        <div class="report-card">
+
+            <p>Bénéfice brut estimé</p>
+
+            <h3 id="beneficeEstime">
+                0 FBu
+            </h3>
+
+        </div>
+
+        <div class="report-card">
+
+            <p>Nombre de ventes</p>
+
+            <h3 id="nombreVentes">
+                0
+            </h3>
+
+        </div>
+
+    </section>
+
+    <!-- VENTES -->
+
+    <section class="report-section">
+
+        <h3>Détail des ventes</h3>
+
+        <div class="report-table-wrapper">
+
+            <table class="report-table">
+
+                <thead>
+
+                    <tr>
+                        <th>N° vente</th>
+                        <th>Date</th>
+                        <th>Client</th>
+                        <th>Mode</th>
+                        <th>Total</th>
+                        <th>Payé</th>
+                        <th>Reste</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="tableauRapportVentes">
+
+                    <tr>
+                        <td colspan="7" class="report-empty">
+                            Aucune vente pour cette période.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- REMBOURSEMENTS -->
+
+    <section class="report-section">
+
+        <h3>Détail des remboursements</h3>
+
+        <div class="report-table-wrapper">
+
+            <table class="report-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Date</th>
+                        <th>N° vente</th>
+                        <th>Client</th>
+                        <th>Montant remboursé</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="tableauRapportRemboursements">
+
+                    <tr>
+                        <td colspan="4" class="report-empty">
+                            Aucun remboursement pour cette période.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- NOTE -->
+
+    <p class="report-note" id="noteBenefice">
+
+        Remarque : le bénéfice brut est une estimation calculée à partir
+        du prix d'achat enregistré pour chaque produit. Il ne tient pas
+        compte des autres dépenses de l'établissement. Les remboursements
+        sont affichés séparément des paiements initiaux des ventes.
+
+    </p>
+
+    <!-- PIED DE PAGE -->
+
+    <footer class="dashboard-footer">
+
+        <p>QUINCAILLERIE MANAGER</p>
+
+        <span>Rapports de gestion</span>
+
+        <span>Version 1.0.0</span>
+
+    </footer>
+
+</main>
+
+<!-- SCRIPT PRINCIPAL -->
+
+<script src="js/rapports.js"></script>
 
 </body>
 </html>

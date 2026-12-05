@@ -1,62 +1,158 @@
 
-document.addEventListener("deviceready", initialiserApplication, false);
+"use strict";
+
+// ============================================
+// QUINCAILLERIE MANAGER
+// GESTION DE LA CONNEXION
+// ============================================
+
+// Initialisation Android avec Cordova
+document.addEventListener(
+    "deviceready",
+    initialiserApplication,
+    false
+);
+
+// Initialisation dans le navigateur
+if (!window.cordova) {
+    document.addEventListener(
+        "DOMContentLoaded",
+        initialiserApplication,
+        false
+    );
+}
+
+// ============================================
+// INITIALISATION
+// ============================================
 
 function initialiserApplication() {
+
+    console.log("QUINCAILLERIE MANAGER est prête.");
+
     configurerConnexion();
 }
 
-// Fonctionnement dans le navigateur
-if (!window.cordova) {
-    document.addEventListener("DOMContentLoaded", configurerConnexion);
-}
+// ============================================
+// CONFIGURATION DU FORMULAIRE
+// ============================================
 
 function configurerConnexion() {
+
     const formulaire = document.getElementById("loginForm");
 
-    if (!formulaire || formulaire.dataset.initialise) {
+    if (!formulaire) {
+        return;
+    }
+
+    // Empêcher une double initialisation
+    if (formulaire.dataset.initialise === "oui") {
         return;
     }
 
     formulaire.dataset.initialise = "oui";
 
-    formulaire.addEventListener("submit", function (event) {
-        event.preventDefault();
+    formulaire.addEventListener("submit", traiterConnexion);
+}
 
-        const utilisateur = document
-            .getElementById("username")
-            .value.trim();
+// ============================================
+// TRAITEMENT DE LA CONNEXION
+// ============================================
 
-        const motDePasse = document
-            .getElementById("password")
-            .value;
+function traiterConnexion(event) {
 
-        const message = document.getElementById("message");
-        const bouton = document.getElementById("loginButton");
+    event.preventDefault();
 
-        if (!utilisateur || !motDePasse) {
-            message.textContent = "Veuillez remplir tous les champs.";
-            return;
+    const champUtilisateur =
+        document.getElementById("username");
+
+    const champMotDePasse =
+        document.getElementById("password");
+
+    const message =
+        document.getElementById("message");
+
+    const bouton =
+        document.getElementById("loginButton");
+
+    if (!champUtilisateur || !champMotDePasse || !message) {
+        console.error("Éléments du formulaire introuvables.");
+        return;
+    }
+
+    const utilisateur = champUtilisateur.value.trim();
+    const motDePasse = champMotDePasse.value;
+
+    // Réinitialiser le message
+    message.textContent = "";
+    message.className = "message";
+
+    // Vérification des champs
+    if (!utilisateur || !motDePasse) {
+
+        afficherMessage(
+            "Veuillez remplir tous les champs.",
+            "error"
+        );
+
+        return;
+    }
+
+    // ========================================
+    // IDENTIFIANTS ACTUELS
+    // ========================================
+
+    const utilisateurCorrect = "GUSTAVE";
+    const motDePasseCorrect = "12345678";
+
+    // ========================================
+    // VÉRIFICATION
+    // ========================================
+
+    if (
+        utilisateur === utilisateurCorrect &&
+        motDePasse === motDePasseCorrect
+    ) {
+
+        afficherMessage(
+            "Connexion réussie.",
+            "success"
+        );
+
+        if (bouton) {
+            bouton.disabled = true;
+            bouton.textContent = "CONNEXION...";
         }
 
-        // Identifiants de connexion
-        const utilisateurCorrect = "GUSTAVE";
-        const motDePasseCorrect = "12345678";
+        // Accéder au tableau de bord
+        window.location.replace("dashboard.html");
 
-        if (
-            utilisateur === utilisateurCorrect &&
-            motDePasse === motDePasseCorrect
-        ) {
-            message.textContent = "Connexion réussie.";
+    } else {
 
-            if (bouton) {
-                bouton.disabled = true;
-            }
+        afficherMessage(
+            "Nom d'utilisateur ou mot de passe incorrect.",
+            "error"
+        );
 
-            window.location.href = "dashboard.html";
+        // Effacer le mot de passe
+        champMotDePasse.value = "";
+        champMotDePasse.focus();
 
-        } else {
-            message.textContent =
-                "Nom d'utilisateur ou mot de passe incorrect.";
-        }
-    });
+    }
+}
+
+// ============================================
+// AFFICHAGE DES MESSAGES
+// ============================================
+
+function afficherMessage(texte, type) {
+
+    const message = document.getElementById("message");
+
+    if (!message) {
+        return;
+    }
+
+    message.textContent = texte;
+    message.className = "message " + type;
 }

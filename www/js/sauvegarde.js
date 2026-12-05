@@ -1,5 +1,10 @@
 
-document.addEventListener("DOMContentLoaded", initialiserSauvegarde);
+"use strict";
+
+// ============================================
+// QUINCAILLERIE MANAGER
+// MODULE SAUVEGARDE ET RESTAURATION
+// ============================================
 
 const CLES_SAUVEGARDE = [
     "quincaillerie_produits",
@@ -10,102 +15,506 @@ const CLES_SAUVEGARDE = [
     "quincaillerie_parametres"
 ];
 
-function initialiserSauvegarde() {
-    document.getElementById("boutonSauvegarde")
-        .addEventListener("click", creerSauvegarde);
+let sauvegardeEnCours = false;
+let restaurationEnCours = false;
 
-    document.getElementById("boutonRestauration")
-        .addEventListener("click", restaurerSauvegarde);
+// ============================================
+// INITIALISATION
+// ============================================
+
+document.addEventListener(
+    "deviceready",
+    initialiserSauvegarde,
+    false
+);
+
+if (!window.cordova) {
+    document.addEventListener(
+        "DOMContentLoaded",
+        initialiserSauvegarde
+    );
 }
 
+function initialiserSauvegarde() {
+
+    const boutonSauvegarde =
+        document.getElementById("boutonSauvegarde");
+
+    const boutonRestauration =
+        document.getElementById("boutonRestauration");
+
+    if (!boutonSauvegarde || !boutonRestauration) {
+        console.error("Boutons de sauvegarde introuvables.");
+        return;
+    }
+
+    if (boutonSauvegarde.dataset.initialise === "oui") {
+        return;
+    }
+
+    boutonSauvegarde.dataset.initialise = "oui";
+    boutonRestauration.dataset.initialise = "oui";
+
+    boutonSauvegarde.addEventListener(
+        "click",
+        creerSauvegarde
+    );
+
+    boutonRestauration.addEventListener(
+        "click",
+        restaurerSauvegarde
+    );
+
+    console.log("Module de sauvegarde initialisé.");
+}
+
+// ============================================
+// AFFICHAGE DES MESSAGES
+// ============================================
+
+function afficherMessage(message, type = "error") {
+
+    const element = document.getElementById(
+        "messageSauvegarde"
+    );
+
+    if (!element) return;
+
+    element.textContent = message;
+
+    element.style.color =
+        type === "success" ? "#16803c" : "#dc2626";
+}
+
+// ============================================
+// LECTURE DES DONNEES
+// ============================================
+
 function lireValeur(cle) {
+
     const valeur = localStorage.getItem(cle);
 
-    if (valeur === null) return [];
+    if (valeur === null) {
+
+        return cle === "quincaillerie_parametres"
+            ? {}
+            : [];
+    }
 
     return JSON.parse(valeur);
 }
 
-// ======================================
-// CREATION DE LA SAUVEGARDE
-// ======================================
+function collecterDonnees() {
+
+    const donnees = {};
+
+    CLES_SAUVEGARDE.forEach(cle => {
+
+        donnees[cle] = lireValeur(cle);
+
+        if (cle === "quincaillerie_parametres") {
+
+            if (
+                donnees[cle] === null ||
+                typeof donnees[cle] !== "object" ||
+                Array.isArray(donnees[cle])
+            ) {
+                throw new Error(
+                    "Paramètres de l'application invalides."
+                );
+            }
+
+        } else if (!Array.isArray(donnees[cle])) {
+
+            throw new Error(
+                "Données invalides : " + cle
+            );
+        }
+    });
+
+    return donnees;
+}
+
+// ============================================
+// CREATION DE L'OBJET DE SAUVEGARDE
+// ============================================
+
+function creerObjetSauvegarde() {
+
+    return {
+
+        application: "QUINCAILLERIE MANAGER",
+
+        version: 1,
+
+        dateSauvegarde: new Date().toISOString(),
+
+        donnees: collecterDonnees()
+    };
+}
+
+// ============================================
+// CREATION DU FICHIER JSON
+// ============================================
 
 function creerSauvegarde() {
+
+    if (sauvegardeEnCours) return;
+
+    sauvegardeEnCours = true;
+
+    const bouton = document.getElementById(
+        "boutonSauvegarde"
+    );
+
+    if (bouton) bouton.disabled = true;
+
     try {
-        const donnees = {};
 
-        CLES_SAUVEGARDE.forEach(cle => {
-            donnees[cle] = lireValeur(cle);
-        });
+        const sauvegarde = creerObjetSauvegarde();
 
-        const sauvegarde = {
-            application: "QUINCAILLERIE MANAGER",
-            version: 1,
-            dateSauvegarde: new Date().toISOString(),
-            donnees: donnees
-        };
-
-        const contenu = JSON.stringify(sauvegarde, null, 2);
-
-        const fichier = new Blob(
-            [contenu],
-            { type: "application/json;charset=utf-8" }
+        const contenu = JSON.stringify(
+            sauvegarde,
+            null,
+            2
         );
 
-        const url = URL.createObjectURL(fichier);
+        const nomFichier =
+            "QUINCAILLERIE_SAUVEGARDE_" +
+            new Date().toISOString().replace(/[:.]/g, "-") +
+            ".json";
 
-        const lien = document.createElement("a");
-        lien.href = url;
+        if (
+            window.cordova &&
+            window.cordova.file &&
+            window.resolveLocalFileSystemURL
+        ) {
 
-        const date = new Date().toISOString()
-            .replace(/[:.]/g, "-");
+            sauvegarderSurAndroid(
+                nomFichier,
+                contenu
+            );
 
-        lien.download = `QUINCAILLERIE_SAUVEGARDE_${date}.json`;
+        } else {
 
-        document.body.appendChild(lien);
-        lien.click();
-        lien.remove();
-
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-        afficherMessage(
-            "Sauvegarde créée avec succès.",
-            "success"
-        );
+            telechargerDansNavigateur(
+                nomFichier,
+                contenu
+            );
+        }
 
     } catch (erreur) {
-        console.error(erreur);
+
+        console.error(
+            "Erreur de création de sauvegarde :",
+            erreur
+        );
 
         afficherMessage(
-            "Impossible de créer la sauvegarde. Vérifiez vos données.",
+            "Impossible de préparer la sauvegarde : " +
+            erreur.message,
+            "error"
+        );
+
+        terminerSauvegarde();
+    }
+}
+
+// ============================================
+// SAUVEGARDE SUR ANDROID
+// ============================================
+
+function sauvegarderSurAndroid(nomFichier, contenu) {
+
+    const dossier =
+        cordova.file.externalDataDirectory ||
+        cordova.file.dataDirectory;
+
+    if (!dossier) {
+
+        afficherMessage(
+            "Dossier de sauvegarde indisponible.",
+            "error"
+        );
+
+        terminerSauvegarde();
+        return;
+    }
+
+    window.resolveLocalFileSystemURL(
+
+        dossier,
+
+        function(repertoire) {
+
+            repertoire.getFile(
+
+                nomFichier,
+
+                {
+                    create: true,
+                    exclusive: true
+                },
+
+                function(fichier) {
+
+                    fichier.createWriter(
+
+                        function(writer) {
+
+                            writer.onwriteend = function() {
+
+                                const urlFichier =
+                                    fichier.nativeURL || fichier.toURL();
+
+                                afficherMessage(
+                                    "Fichier de sauvegarde créé. Choisissez où le conserver.",
+                                    "success"
+                                );
+
+                                terminerSauvegarde();
+
+                                partagerFichier(
+                                    urlFichier
+                                );
+                            };
+
+                            writer.onerror = function(erreur) {
+
+                                console.error(
+                                    "Erreur écriture :",
+                                    erreur
+                                );
+
+                                afficherMessage(
+                                    "Erreur pendant la création du fichier.",
+                                    "error"
+                                );
+
+                                terminerSauvegarde();
+                            };
+
+                            try {
+
+                                const blob = new Blob(
+                                    [contenu],
+                                    {
+                                        type: "application/json;charset=utf-8"
+                                    }
+                                );
+
+                                writer.write(blob);
+
+                            } catch (erreur) {
+
+                                console.error(erreur);
+
+                                afficherMessage(
+                                    "Impossible d'écrire le fichier.",
+                                    "error"
+                                );
+
+                                terminerSauvegarde();
+                            }
+                        },
+
+                        function(erreur) {
+
+                            console.error(erreur);
+
+                            afficherMessage(
+                                "Impossible de créer le fichier.",
+                                "error"
+                            );
+
+                            terminerSauvegarde();
+                        }
+                    );
+                },
+
+                function(erreur) {
+
+                    console.error(erreur);
+
+                    afficherMessage(
+                        "Impossible d'accéder au fichier.",
+                        "error"
+                    );
+
+                    terminerSauvegarde();
+                }
+            );
+        },
+
+        function(erreur) {
+
+            console.error(erreur);
+
+            afficherMessage(
+                "Impossible d'accéder au dossier de sauvegarde.",
+                "error"
+            );
+
+            terminerSauvegarde();
+        }
+    );
+}
+
+// ============================================
+// PARTAGER LE FICHIER ANDROID
+// ============================================
+
+function partagerFichier(urlFichier) {
+
+    if (
+        window.plugins &&
+        window.plugins.socialsharing &&
+        typeof window.plugins.socialsharing.share === "function"
+    ) {
+
+        window.plugins.socialsharing.share(
+
+            "Conservez ce fichier pour protéger les données de votre quincaillerie.",
+
+            "Sauvegarde QUINCAILLERIE MANAGER",
+
+            urlFichier,
+
+            null,
+
+            function() {
+
+                console.log("Partage terminé ou ouvert.");
+
+            },
+
+            function(erreur) {
+
+                console.error(
+                    "Erreur de partage :",
+                    erreur
+                );
+
+                afficherMessage(
+                    "Fichier créé, mais partage impossible. Réessayez.",
+                    "error"
+                );
+            }
+        );
+
+    } else {
+
+        afficherMessage(
+            "Fichier créé dans le dossier de l'application, mais le partage Android est indisponible.",
             "error"
         );
     }
 }
 
-// ======================================
-// VALIDATION DE LA SAUVEGARDE
-// ======================================
+// ============================================
+// TERMINER LA SAUVEGARDE
+// ============================================
+
+function terminerSauvegarde() {
+
+    sauvegardeEnCours = false;
+
+    const bouton = document.getElementById(
+        "boutonSauvegarde"
+    );
+
+    if (bouton) bouton.disabled = false;
+}
+
+// ============================================
+// TELECHARGEMENT NAVIGATEUR
+// ============================================
+
+function telechargerDansNavigateur(nomFichier, contenu) {
+
+    const fichier = new Blob(
+
+        [contenu],
+
+        {
+            type: "application/json;charset=utf-8"
+        }
+    );
+
+    const url = URL.createObjectURL(fichier);
+
+    const lien = document.createElement("a");
+
+    lien.href = url;
+
+    lien.download = nomFichier;
+
+    document.body.appendChild(lien);
+
+    lien.click();
+
+    lien.remove();
+
+    setTimeout(function() {
+
+        URL.revokeObjectURL(url);
+
+    }, 2000);
+
+    afficherMessage(
+        "Téléchargement de la sauvegarde préparé.",
+        "success"
+    );
+
+    terminerSauvegarde();
+}
+
+// ============================================
+// VALIDATION DU FICHIER JSON
+// ============================================
 
 function validerSauvegarde(objet) {
-    if (!objet || typeof objet !== "object") return false;
 
-    if (objet.application !== "QUINCAILLERIE MANAGER") {
+    if (!objet || typeof objet !== "object") {
         return false;
     }
 
-    if (!objet.donnees || typeof objet.donnees !== "object") {
+    if (
+        objet.application !== "QUINCAILLERIE MANAGER"
+    ) {
+        return false;
+    }
+
+    if (
+        !Number.isInteger(objet.version) ||
+        objet.version !== 1
+    ) {
+        return false;
+    }
+
+    if (
+        !objet.donnees ||
+        typeof objet.donnees !== "object" ||
+        Array.isArray(objet.donnees)
+    ) {
         return false;
     }
 
     return CLES_SAUVEGARDE.every(cle => {
-        if (!Object.prototype.hasOwnProperty.call(objet.donnees, cle)) {
+
+        if (
+            !Object.prototype.hasOwnProperty.call(
+                objet.donnees,
+                cle
+            )
+        ) {
             return false;
         }
 
         const valeur = objet.donnees[cle];
 
         if (cle === "quincaillerie_parametres") {
+
             return valeur !== null &&
                 typeof valeur === "object" &&
                 !Array.isArray(valeur);
@@ -115,98 +524,214 @@ function validerSauvegarde(objet) {
     });
 }
 
-// ======================================
-// RESTAURATION
-// ======================================
+// ============================================
+// LECTURE DU FICHIER SELECTIONNE
+// ============================================
+
+function lireFichier(file) {
+
+    return new Promise(function(resolve, reject) {
+
+        const lecteur = new FileReader();
+
+        lecteur.onload = function() {
+
+            resolve(lecteur.result);
+        };
+
+        lecteur.onerror = function() {
+
+            reject(
+                new Error("Lecture du fichier impossible.")
+            );
+        };
+
+        lecteur.onabort = function() {
+
+            reject(
+                new Error("Lecture du fichier annulée.")
+            );
+        };
+
+        lecteur.readAsText(file);
+    });
+}
+
+// ============================================
+// RESTAURATION DES ANCIENNES DONNEES
+// ============================================
+
+function restaurerAnciennesDonnees(anciennesValeurs) {
+
+    CLES_SAUVEGARDE.forEach(cle => {
+
+        const ancienne = anciennesValeurs[cle];
+
+        try {
+
+            if (ancienne === null) {
+
+                localStorage.removeItem(cle);
+
+            } else {
+
+                localStorage.setItem(cle, ancienne);
+            }
+
+        } catch (erreur) {
+
+            console.error(
+                "Erreur de restauration de " + cle,
+                erreur
+            );
+        }
+    });
+}
+
+// ============================================
+// RESTAURATION DE LA SAUVEGARDE
+// ============================================
 
 async function restaurerSauvegarde() {
-    const input = document.getElementById("fichierSauvegarde");
+
+    if (restaurationEnCours) return;
+
+    const input = document.getElementById(
+        "fichierSauvegarde"
+    );
 
     if (!input.files || !input.files[0]) {
+
         afficherMessage(
-            "Sélectionnez d'abord un fichier de sauvegarde.",
+            "Sélectionnez d'abord un fichier JSON.",
             "error"
         );
+
         return;
     }
 
+    const fichier = input.files[0];
+
+    if (!fichier.name.toLowerCase().endsWith(".json")) {
+
+        afficherMessage(
+            "Sélectionnez un fichier JSON valide.",
+            "error"
+        );
+
+        return;
+    }
+
+    restaurationEnCours = true;
+
+    const bouton = document.getElementById(
+        "boutonRestauration"
+    );
+
+    if (bouton) bouton.disabled = true;
+
     try {
-        const contenu = await input.files[0].text();
+
+        afficherMessage(
+            "Lecture du fichier en cours...",
+            "success"
+        );
+
+        const contenu = await lireFichier(fichier);
+
         const sauvegarde = JSON.parse(contenu);
 
         if (!validerSauvegarde(sauvegarde)) {
-            afficherMessage(
-                "Ce fichier n'est pas une sauvegarde valide.",
-                "error"
+
+            throw new Error(
+                "Le fichier de sauvegarde est invalide ou incompatible."
             );
-            return;
         }
 
         const confirmation = confirm(
+
             "ATTENTION !\n\n" +
-            "La restauration remplacera toutes les données actuelles.\n\n" +
+
+            "La restauration remplacera les données actuelles :\n\n" +
+
+            "- Produits\n" +
+            "- Clients\n" +
+            "- Ventes\n" +
+            "- Remboursements\n" +
+            "- Mouvements de stock\n" +
+            "- Paramètres\n\n" +
+
             "Voulez-vous vraiment continuer ?"
         );
 
-        if (!confirmation) return;
+        if (!confirmation) {
 
+            afficherMessage(
+                "Restauration annulée.",
+                "error"
+            );
+
+            return;
+        }
+
+        // Conserver les anciennes données
         const anciennesValeurs = {};
 
         CLES_SAUVEGARDE.forEach(cle => {
-            anciennesValeurs[cle] = localStorage.getItem(cle);
+
+            anciennesValeurs[cle] =
+                localStorage.getItem(cle);
         });
 
         try {
+
+            // Installer les nouvelles données
             CLES_SAUVEGARDE.forEach(cle => {
+
                 localStorage.setItem(
+
                     cle,
-                    JSON.stringify(sauvegarde.donnees[cle])
+
+                    JSON.stringify(
+                        sauvegarde.donnees[cle]
+                    )
                 );
             });
 
         } catch (erreur) {
-            CLES_SAUVEGARDE.forEach(cle => {
-                try {
-                    const ancienne = anciennesValeurs[cle];
 
-                    if (ancienne === null) {
-                        localStorage.removeItem(cle);
-                    } else {
-                        localStorage.setItem(cle, ancienne);
-                    }
-                } catch (restaurationErreur) {
-                    console.error(restaurationErreur);
-                }
-            });
+            // Annuler si une écriture échoue
+            restaurerAnciennesDonnees(
+                anciennesValeurs
+            );
 
             throw erreur;
         }
 
+        input.value = "";
+
         afficherMessage(
-            "Restauration réussie. Rechargez l'application.",
+            "Restauration réussie. Rechargez l'application pour afficher les données.",
             "success"
         );
 
-        input.value = "";
-
     } catch (erreur) {
-        console.error(erreur);
+
+        console.error(
+            "Erreur de restauration :",
+            erreur
+        );
 
         afficherMessage(
-            "Erreur : fichier illisible ou restauration impossible.",
+            erreur.message ||
+            "Fichier illisible ou restauration impossible.",
             "error"
         );
+
+    } finally {
+
+        restaurationEnCours = false;
+
+        if (bouton) bouton.disabled = false;
     }
-}
-
-// ======================================
-// MESSAGE
-// ======================================
-
-function afficherMessage(message, type) {
-    const element = document.getElementById("messageSauvegarde");
-
-    element.textContent = message;
-    element.style.color =
-        type === "success" ? "green" : "red";
 }

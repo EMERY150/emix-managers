@@ -1,79 +1,158 @@
 
+"use strict";
+
+// ============================================
+// QUINCAILLERIE MANAGER
+// GESTION DES PARAMETRES
+// ============================================
+
 const CLE_PARAMETRES = "quincaillerie_parametres";
 
-document.addEventListener("DOMContentLoaded", function() {
+// ============================================
+// INITIALISATION
+// ============================================
 
-    chargerParametres();
+document.addEventListener("DOMContentLoaded", initialiserParametres);
+
+function initialiserParametres() {
 
     const formulaire = document.getElementById("settingsForm");
 
-    formulaire.addEventListener("submit", enregistrerParametres);
-
-});
-
-// CHARGER LES PARAMETRES ENREGISTRES
-function chargerParametres() {
-
-    let parametres = {};
-
-    try {
-        parametres = JSON.parse(
-            localStorage.getItem(CLE_PARAMETRES)
-        ) || {};
-    } catch (erreur) {
-        console.error("Erreur de lecture des paramètres :", erreur);
+    if (!formulaire) {
+        console.error("Formulaire des paramètres introuvable.");
+        return;
     }
 
-    document.getElementById("nomEtablissement").value =
-        parametres.nom || "";
+    if (formulaire.dataset.initialise === "oui") {
+        return;
+    }
 
-    document.getElementById("telephoneEtablissement").value =
-        parametres.telephone || "";
+    formulaire.dataset.initialise = "oui";
 
-    document.getElementById("nifEtablissement").value =
-        parametres.nif || "";
+    chargerParametres();
 
-    document.getElementById("adresseEtablissement").value =
-        parametres.adresse || "";
+    formulaire.addEventListener("submit", enregistrerParametres);
+}
 
-    document.getElementById("deviseEtablissement").value =
-        parametres.devise || "FBu";
+// ============================================
+// LIRE LES PARAMETRES
+// ============================================
+
+function lireParametres() {
+
+    try {
+
+        const donnees = localStorage.getItem(CLE_PARAMETRES);
+
+        if (!donnees) return {};
+
+        const parametres = JSON.parse(donnees);
+
+        if (
+            !parametres ||
+            typeof parametres !== "object" ||
+            Array.isArray(parametres)
+        ) {
+            return {};
+        }
+
+        return parametres;
+
+    } catch (erreur) {
+
+        console.error("Erreur de lecture des paramètres :", erreur);
+
+        return {};
+    }
+}
+
+// ============================================
+// CHARGER LES PARAMETRES
+// ============================================
+
+function chargerParametres() {
+
+    const parametres = lireParametres();
+
+    const champs = {
+        nomEtablissement: parametres.nom || "",
+        telephoneEtablissement: parametres.telephone || "",
+        nifEtablissement: parametres.nif || "",
+        adresseEtablissement: parametres.adresse || "",
+        deviseEtablissement: parametres.devise || "FBu"
+    };
+
+    Object.entries(champs).forEach(([id, valeur]) => {
+
+        const champ = document.getElementById(id);
+
+        if (champ) {
+            champ.value = valeur;
+        }
+    });
 
     afficherApercu(parametres);
 
     afficherMessage("", "");
 }
 
+// ============================================
 // ENREGISTRER LES PARAMETRES
+// ============================================
+
 function enregistrerParametres(event) {
 
     event.preventDefault();
 
-    const parametres = {
+    const obtenirValeur = id => {
 
-        nom: document.getElementById("nomEtablissement")
-            .value.trim(),
+        const champ = document.getElementById(id);
 
-        telephone: document.getElementById("telephoneEtablissement")
-            .value.trim(),
-
-        nif: document.getElementById("nifEtablissement")
-            .value.trim(),
-
-        adresse: document.getElementById("adresseEtablissement")
-            .value.trim(),
-
-        devise: document.getElementById("deviseEtablissement")
-            .value
+        return champ ? champ.value.trim() : "";
     };
 
-    if (parametres.nom === "") {
+    const champDevise = document.getElementById("deviseEtablissement");
+
+    const parametres = {
+
+        nom: obtenirValeur("nomEtablissement"),
+
+        telephone: obtenirValeur("telephoneEtablissement"),
+
+        nif: obtenirValeur("nifEtablissement"),
+
+        adresse: obtenirValeur("adresseEtablissement"),
+
+        devise: champDevise ? champDevise.value : "FBu"
+    };
+
+    // Vérifier le nom de l'établissement
+
+    if (!parametres.nom) {
+
         afficherMessage(
             "Veuillez saisir le nom de votre quincaillerie.",
             "error"
         );
+
         return;
     }
+
+    // Vérifier la devise
+
+    if (!parametres.devise) {
+
+        afficherMessage(
+            "Veuillez sélectionner une devise.",
+            "error"
+        );
+
+        return;
+    }
+
+    // Conserver les anciennes données en cas d'erreur
+
+    const anciennesDonnees = localStorage.getItem(CLE_PARAMETRES);
 
     try {
 
@@ -81,6 +160,18 @@ function enregistrerParametres(event) {
             CLE_PARAMETRES,
             JSON.stringify(parametres)
         );
+
+        const verification = JSON.parse(
+            localStorage.getItem(CLE_PARAMETRES)
+        );
+
+        if (
+            !verification ||
+            verification.nom !== parametres.nom ||
+            verification.devise !== parametres.devise
+        ) {
+            throw new Error("Vérification de sauvegarde échouée.");
+        }
 
         afficherApercu(parametres);
 
@@ -93,6 +184,30 @@ function enregistrerParametres(event) {
 
         console.error("Erreur d'enregistrement :", erreur);
 
+        // Restaurer les anciennes données
+
+        try {
+
+            if (anciennesDonnees === null) {
+
+                localStorage.removeItem(CLE_PARAMETRES);
+
+            } else {
+
+                localStorage.setItem(
+                    CLE_PARAMETRES,
+                    anciennesDonnees
+                );
+            }
+
+        } catch (erreurRestauration) {
+
+            console.error(
+                "Erreur de restauration des paramètres :",
+                erreurRestauration
+            );
+        }
+
         afficherMessage(
             "Impossible d'enregistrer les paramètres sur cet appareil.",
             "error"
@@ -100,34 +215,64 @@ function enregistrerParametres(event) {
     }
 }
 
+// ============================================
 // AFFICHER L'APERÇU
+// ============================================
+
 function afficherApercu(parametres) {
 
-    document.getElementById("apercuNom").textContent =
-        parametres.nom || "Non configuré";
+    const valeurs = {
 
-    document.getElementById("apercuTelephone").textContent =
-        parametres.telephone || "Non renseigné";
+        apercuNom:
+            parametres.nom || "Non configuré",
 
-    document.getElementById("apercuNif").textContent =
-        parametres.nif || "Non renseigné";
+        apercuTelephone:
+            parametres.telephone || "Non renseigné",
 
-    document.getElementById("apercuAdresse").textContent =
-        parametres.adresse || "Non renseignée";
+        apercuNif:
+            parametres.nif || "Non renseigné",
 
-    document.getElementById("apercuDevise").textContent =
-        parametres.devise || "FBu";
+        apercuAdresse:
+            parametres.adresse || "Non renseignée",
+
+        apercuDevise:
+            parametres.devise || "FBu"
+    };
+
+    Object.entries(valeurs).forEach(([id, valeur]) => {
+
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent = valeur;
+        }
+    });
 }
 
+// ============================================
 // AFFICHER UN MESSAGE
-function afficherMessage(texte, type) {
+// ============================================
+
+function afficherMessage(texte, type = "") {
 
     const message = document.getElementById("settingsMessage");
 
+    if (!message) return;
+
     message.textContent = texte;
+
     message.className = "settings-message";
 
     if (type) {
         message.classList.add(type);
     }
+}
+
+// ============================================
+// REINITIALISER L'APERÇU
+// ============================================
+
+function reinitialiserApercu() {
+
+    chargerParametres();
 }

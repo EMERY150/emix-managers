@@ -1,10 +1,13 @@
 
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>Paramètres - QUINCAILLERIE MANAGER</title>
+
     <link rel="stylesheet" href="css/style.css">
 
     <style>
@@ -19,6 +22,7 @@
             padding: 25px;
             border-radius: 12px;
             box-shadow: 0 3px 12px rgba(0,0,0,.08);
+            margin-bottom: 25px;
         }
 
         .parametres-card h2 {
@@ -37,12 +41,14 @@
         }
 
         .champ input,
-        .champ textarea {
+        .champ textarea,
+        .champ select {
             width: 100%;
             padding: 12px;
             border: 1px solid #ccd5df;
             border-radius: 7px;
             box-sizing: border-box;
+            font-size: 15px;
         }
 
         .actions {
@@ -53,12 +59,13 @@
         }
 
         .actions button,
-        .retour {
+        .bouton-retour {
             padding: 12px 18px;
             border: none;
             border-radius: 7px;
             cursor: pointer;
             text-decoration: none;
+            display: inline-block;
         }
 
         .bouton-enregistrer {
@@ -71,9 +78,30 @@
             color: #173b5e;
         }
 
-        #messageParametres {
+        .settings-message {
             margin-top: 15px;
             font-weight: bold;
+        }
+
+        .settings-message.success {
+            color: #16803c;
+        }
+
+        .settings-message.error {
+            color: #c62828;
+        }
+
+        .apercu-ligne {
+            padding: 12px;
+            border-bottom: 1px solid #e5eaf0;
+        }
+
+        .apercu-ligne strong {
+            color: #174b83;
+        }
+
+        .apercu-ligne:last-child {
+            border-bottom: none;
         }
     </style>
 </head>
@@ -88,7 +116,9 @@
 
     <main class="parametres-container">
 
-        <div class="parametres-card">
+        <!-- FORMULAIRE -->
+
+        <section class="parametres-card">
 
             <h2>Paramètres de l'établissement</h2>
 
@@ -97,54 +127,141 @@
                 Elles pourront apparaître sur les documents de gestion.
             </p>
 
-            <form id="parametresForm">
+            <form id="settingsForm">
 
                 <div class="champ">
+
                     <label for="nomEtablissement">
-                        Nom de l'établissement
+                        Nom de l'établissement *
                     </label>
-                    <input type="text" id="nomEtablissement"
-                           maxlength="100" required>
+
+                    <input
+                        type="text"
+                        id="nomEtablissement"
+                        maxlength="100"
+                        required
+                    >
+
                 </div>
 
                 <div class="champ">
-                    <label for="nif">NIF</label>
-                    <input type="text" id="nif" maxlength="50">
+
+                    <label for="nifEtablissement">
+                        NIF
+                    </label>
+
+                    <input
+                        type="text"
+                        id="nifEtablissement"
+                        maxlength="50"
+                    >
+
                 </div>
 
                 <div class="champ">
-                    <label for="telephoneEtablissement">Téléphone</label>
-                    <input type="tel" id="telephoneEtablissement"
-                           maxlength="30">
+
+                    <label for="telephoneEtablissement">
+                        Téléphone
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="telephoneEtablissement"
+                        maxlength="30"
+                    >
+
                 </div>
 
                 <div class="champ">
-                    <label for="adresseEtablissement">Adresse</label>
-                    <textarea id="adresseEtablissement"
-                              rows="3" maxlength="250"></textarea>
+
+                    <label for="adresseEtablissement">
+                        Adresse
+                    </label>
+
+                    <textarea
+                        id="adresseEtablissement"
+                        rows="3"
+                        maxlength="250"
+                    ></textarea>
+
                 </div>
 
                 <div class="champ">
-                    <label for="devise">Devise</label>
-                    <input type="text" id="devise" value="FBu"
-                           maxlength="10" required>
+
+                    <label for="deviseEtablissement">
+                        Devise *
+                    </label>
+
+                    <input
+                        type="text"
+                        id="deviseEtablissement"
+                        value="FBu"
+                        maxlength="10"
+                        required
+                    >
+
                 </div>
 
                 <div class="actions">
-                    <button type="submit" class="bouton-enregistrer">
+
+                    <button
+                        type="submit"
+                        class="bouton-enregistrer"
+                    >
                         Enregistrer les paramètres
                     </button>
 
-                    <a href="dashboard.html" class="bouton-retour">
+                    <a
+                        href="dashboard.html"
+                        class="bouton-retour"
+                    >
                         Retour au tableau de bord
                     </a>
+
                 </div>
 
             </form>
 
-            <p id="messageParametres"></p>
+            <p
+                id="settingsMessage"
+                class="settings-message"
+                aria-live="polite"
+            ></p>
 
-        </div>
+        </section>
+
+        <!-- APERCU DES PARAMETRES -->
+
+        <section class="parametres-card">
+
+            <h2>Aperçu des informations</h2>
+
+            <div class="apercu-ligne">
+                <strong>Établissement :</strong>
+                <span id="apercuNom">Non configuré</span>
+            </div>
+
+            <div class="apercu-ligne">
+                <strong>NIF :</strong>
+                <span id="apercuNif">Non renseigné</span>
+            </div>
+
+            <div class="apercu-ligne">
+                <strong>Téléphone :</strong>
+                <span id="apercuTelephone">Non renseigné</span>
+            </div>
+
+            <div class="apercu-ligne">
+                <strong>Adresse :</strong>
+                <span id="apercuAdresse">Non renseignée</span>
+            </div>
+
+            <div class="apercu-ligne">
+                <strong>Devise :</strong>
+                <span id="apercuDevise">FBu</span>
+            </div>
+
+        </section>
 
     </main>
 

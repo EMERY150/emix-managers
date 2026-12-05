@@ -15,6 +15,11 @@
             box-sizing: border-box;
         }
 
+        body {
+            margin: 0;
+            background: #f4f7fb;
+        }
+
         .vente-container {
             width: 94%;
             max-width: 1250px;
@@ -44,14 +49,13 @@
             width: 100%;
         }
 
-        .vente-panel h2,
-        .vente-panel h3 {
+        .vente-panel h2 {
             color: #063b70;
             margin-bottom: 22px;
             font-size: 21px;
         }
 
-        /* INFORMATIONS CLIENT ET PAIEMENT */
+        /* INFORMATIONS CLIENT */
 
         .vente-grid {
             display: grid;
@@ -104,6 +108,7 @@
         .vente-table-wrapper {
             width: 100%;
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
         }
 
         .vente-table {
@@ -133,11 +138,16 @@
         .vente-table input,
         .vente-table select {
             width: 100%;
-            min-width: 90px;
-            padding: 9px;
+            min-width: 100px;
+            padding: 10px;
             border: 1px solid #d5dce5;
             border-radius: 6px;
             background: white;
+            font-size: 14px;
+        }
+
+        #lignesVente tr td {
+            vertical-align: middle;
         }
 
         /* BOUTONS */
@@ -151,7 +161,7 @@
 
         .vente-btn {
             display: inline-block;
-            width: auto !important;
+            width: auto;
             min-width: 170px;
             padding: 13px 18px;
             border: none;
@@ -162,7 +172,6 @@
             font-weight: bold;
             cursor: pointer;
             text-align: center;
-            text-decoration: none;
         }
 
         .vente-btn:hover {
@@ -173,12 +182,12 @@
             background: #64748b;
         }
 
-        .vente-btn.danger {
-            background: #dc2626;
-        }
-
         .vente-btn.success {
             background: #15803d;
+        }
+
+        .vente-btn.danger {
+            background: #dc2626;
         }
 
         /* TOTAL */
@@ -223,10 +232,20 @@
             color: #063b70;
         }
 
+        /* MESSAGES */
+
         .vente-message {
             margin-top: 15px;
             font-size: 14px;
             font-weight: 600;
+        }
+
+        .vente-message.error {
+            color: #dc2626;
+        }
+
+        .vente-message.success {
+            color: #15803d;
         }
 
         /* RECHERCHE */
@@ -303,7 +322,7 @@
             }
 
             .vente-actions .vente-btn {
-                width: 100% !important;
+                width: 100%;
             }
 
             .vente-total-box {
@@ -349,9 +368,12 @@
 
 <body class="dashboard-body">
 
+    <!-- BARRE DE NAVIGATION -->
+
     <header class="topbar">
         <div class="topbar-brand">
             <div class="logo-icon">Q</div>
+
             <div>
                 <h1>QUINCAILLERIE MANAGER</h1>
                 <span>Gestion des ventes</span>
@@ -365,6 +387,8 @@
     </header>
 
     <main class="vente-container">
+
+        <!-- INTRODUCTION -->
 
         <section class="vente-intro">
             <h1>Gestion des ventes</h1>
@@ -381,6 +405,7 @@
 
                 <div class="vente-field">
                     <label for="modePaiement">Mode de paiement</label>
+
                     <select id="modePaiement">
                         <option value="cash">Comptant</option>
                         <option value="credit">À crédit</option>
@@ -389,37 +414,43 @@
 
                 <div class="vente-field">
                     <label for="nomClient">Nom du client</label>
+
                     <input
                         type="text"
                         id="nomClient"
                         placeholder="Nom du client"
+                        autocomplete="name"
                     >
                 </div>
 
                 <div class="vente-field">
                     <label for="telephoneClient">Téléphone du client</label>
+
                     <input
                         type="tel"
                         id="telephoneClient"
                         placeholder="Téléphone facultatif"
+                        autocomplete="tel"
                     >
                 </div>
 
                 <div class="vente-field">
                     <label for="montantPaye">Montant payé (FBu)</label>
+
                     <input
                         type="number"
                         id="montantPaye"
                         min="0"
                         step="1"
                         value="0"
+                        inputmode="numeric"
                     >
                 </div>
 
             </div>
 
             <p id="informationPaiement" class="vente-information">
-                Pour une vente au comptant, le montant payé doit couvrir le total.
+                Le paiement au comptant doit être intégral.
             </p>
 
         </section>
@@ -445,11 +476,13 @@
                     </thead>
 
                     <tbody id="lignesVente">
+
                         <tr>
                             <td colspan="5" class="vente-empty">
                                 Ajoutez un produit pour commencer.
                             </td>
                         </tr>
+
                     </tbody>
 
                 </table>
@@ -457,9 +490,15 @@
             </div>
 
             <div class="vente-actions">
-                <button type="button" class="vente-btn" id="ajouterLigne">
+
+                <button
+                    type="button"
+                    class="vente-btn"
+                    id="ajouterLigne"
+                >
                     + AJOUTER UN PRODUIT
                 </button>
+
             </div>
 
             <!-- RECAPITULATIF -->
@@ -487,6 +526,8 @@
 
             </div>
 
+            <!-- ACTIONS -->
+
             <div class="vente-actions">
 
                 <button
@@ -507,7 +548,12 @@
 
             </div>
 
-            <p id="venteMessage" class="vente-message"></p>
+            <p
+                id="venteMessage"
+                class="vente-message"
+                role="status"
+                aria-live="polite"
+            ></p>
 
         </section>
 
@@ -542,11 +588,13 @@
                     </thead>
 
                     <tbody id="historiqueVentes">
+
                         <tr>
                             <td colspan="8" class="vente-empty">
                                 Chargement de l'historique...
                             </td>
                         </tr>
+
                     </tbody>
 
                 </table>
@@ -554,6 +602,8 @@
             </div>
 
         </section>
+
+        <!-- PIED DE PAGE -->
 
         <footer class="dashboard-footer">
             <p>QUINCAILLERIE MANAGER</p>

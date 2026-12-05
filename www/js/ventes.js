@@ -5,6 +5,10 @@ let produits = [];
 let ventes = [];
 let lignes = [];
 
+const CLE_PRODUITS = "quincaillerie_produits";
+const CLE_VENTES = "quincaillerie_ventes";
+const CLE_MOUVEMENTS = "quincaillerie_mouvements";
+
 // ======================================
 // INITIALISATION
 // ======================================
@@ -24,6 +28,9 @@ function initialiserVentes() {
     document.getElementById("modePaiement")
         ?.addEventListener("change", changerModePaiement);
 
+    document.getElementById("montantPaye")
+        ?.addEventListener("input", calculerTotal);
+
     document.getElementById("rechercheVente")
         ?.addEventListener("input", afficherHistoriqueVentes);
 
@@ -41,38 +48,43 @@ function lireDonnees(cle) {
         const donnees = JSON.parse(localStorage.getItem(cle));
         return Array.isArray(donnees) ? donnees : [];
     } catch (erreur) {
-        console.error(erreur);
+        console.error("Erreur de lecture :", cle, erreur);
         return [];
     }
 }
 
 function chargerDonnees() {
-    produits = lireDonnees("quincaillerie_produits");
-    ventes = lireDonnees("quincaillerie_ventes");
+    produits = lireDonnees(CLE_PRODUITS);
+    ventes = lireDonnees(CLE_VENTES);
+}
+
+// ======================================
+// SAUVEGARDE TRANSACTIONNELLE
+// ======================================
+
+function restaurerValeur(cle, valeur) {
+    try {
+        if (valeur === null) {
+            localStorage.removeItem(cle);
+        } else {
+            localStorage.setItem(cle, valeur);
+        }
+    } catch (erreur) {
+        console.error("Erreur de restauration :", erreur);
+    }
 }
 
 function sauvegarderTransaction(produitsModifies, ventesModifiees, mouvements) {
     const anciennesValeurs = {
-        produits: localStorage.getItem("quincaillerie_produits"),
-        ventes: localStorage.getItem("quincaillerie_ventes"),
-        mouvements: localStorage.getItem("quincaillerie_mouvements")
+        produits: localStorage.getItem(CLE_PRODUITS),
+        ventes: localStorage.getItem(CLE_VENTES),
+        mouvements: localStorage.getItem(CLE_MOUVEMENTS)
     };
 
     try {
-        localStorage.setItem(
-            "quincaillerie_produits",
-            JSON.stringify(produitsModifies)
-        );
-
-        localStorage.setItem(
-            "quincaillerie_ventes",
-            JSON.stringify(ventesModifiees)
-        );
-
-        localStorage.setItem(
-            "quincaillerie_mouvements",
-            JSON.stringify(mouvements)
-        );
+        localStorage.setItem(CLE_PRODUITS, JSON.stringify(produitsModifies));
+        localStorage.setItem(CLE_VENTES, JSON.stringify(ventesModifiees));
+        localStorage.setItem(CLE_MOUVEMENTS, JSON.stringify(mouvements));
 
         produits = produitsModifies;
         ventes = ventesModifiees;
@@ -80,24 +92,12 @@ function sauvegarderTransaction(produitsModifies, ventesModifiees, mouvements) {
         return true;
 
     } catch (erreur) {
-        restaurerValeur("quincaillerie_produits", anciennesValeurs.produits);
-        restaurerValeur("quincaillerie_ventes", anciennesValeurs.ventes);
-        restaurerValeur("quincaillerie_mouvements", anciennesValeurs.mouvements);
+        restaurerValeur(CLE_PRODUITS, anciennesValeurs.produits);
+        restaurerValeur(CLE_VENTES, anciennesValeurs.ventes);
+        restaurerValeur(CLE_MOUVEMENTS, anciennesValeurs.mouvements);
 
         console.error("Erreur de sauvegarde :", erreur);
         return false;
-    }
-}
-
-function restaurerValeur(cle, ancienneValeur) {
-    try {
-        if (ancienneValeur === null) {
-            localStorage.removeItem(cle);
-        } else {
-            localStorage.setItem(cle, ancienneValeur);
-        }
-    } catch (erreur) {
-        console.error("Erreur de restauration :", erreur);
     }
 }
 
@@ -121,28 +121,23 @@ function formaterArgent(montant) {
 
 function formaterDate(date) {
     const valeur = new Date(date);
-
-    if (isNaN(valeur.getTime())) return "-";
-
-    return valeur.toLocaleString("fr-FR");
+    return isNaN(valeur.getTime()) ? "-" : valeur.toLocaleString("fr-FR");
 }
 
 function afficherMessage(message, type = "success") {
     const element = document.getElementById("venteMessage");
-
     if (!element) return;
 
     element.textContent = message;
-    element.className = "message " + type;
+    element.className = "vente-message " + type;
 }
 
 // ======================================
-// AJOUT D'UNE LIGNE
+// AJOUT D'UNE LIGNE DE PRODUIT
 // ======================================
 
 function ajouterLigne() {
     const conteneur = document.getElementById("lignesVente");
-
     if (!conteneur) return;
 
     const ligne = {
@@ -154,73 +149,68 @@ function ajouterLigne() {
 
     lignes.push(ligne);
 
-    const bloc = document.createElement("div");
-    bloc.className = "ligne-vente";
-    bloc.dataset.id = ligne.id;
+    const tr = document.createElement("tr");
+    tr.dataset.id = String(ligne.id);
 
-    bloc.innerHTML = `
-        <div class="ligne-champ">
-            <label>Produit</label>
+    tr.innerHTML = `
+        <td>
             <select class="produit-select">
                 <option value="">Sélectionner un produit</option>
                 ${produits.map(p => `
                     <option value="${echapperHTML(p.id)}">
-                        ${echapperHTML(p.nom)} -
-                        Stock : ${Number(p.quantite) || 0}
+                        ${echapperHTML(p.nom)} - Stock : ${Number(p.quantite) || 0}
                     </option>
                 `).join("")}
             </select>
-        </div>
+        </td>
 
-        <div class="ligne-champ">
-            <label>Quantité</label>
+        <td>
             <input type="number" class="quantite-ligne"
                    min="1" step="1" value="1">
-        </div>
+        </td>
 
-        <div class="ligne-champ">
-            <label>Prix unitaire</label>
+        <td>
             <input type="number" class="prix-ligne"
-                   min="0" step="1" value="0">
-        </div>
+                   min="1" step="1" value="0">
+        </td>
 
-        <div class="ligne-champ">
-            <label>Sous-total</label>
+        <td>
             <strong class="sous-total">0 FBu</strong>
-        </div>
+        </td>
 
-        <button type="button" class="supprimer-ligne">
-            Supprimer
-        </button>
+        <td>
+            <button type="button" class="supprimer-ligne">
+                Supprimer
+            </button>
+        </td>
     `;
 
-    conteneur.appendChild(bloc);
+    conteneur.appendChild(tr);
 
-    bloc.querySelector(".produit-select")
+    tr.querySelector(".produit-select")
         .addEventListener("change", function() {
             const produit = produits.find(
                 p => String(p.id) === this.value
             );
 
-            const prix = bloc.querySelector(".prix-ligne");
-
             if (produit) {
-                prix.value = Number(produit.prixVente) || 0;
+                tr.querySelector(".prix-ligne").value =
+                    Number(produit.prixVente) || 0;
             }
 
             actualiserLigne(ligne.id);
         });
 
-    bloc.querySelector(".quantite-ligne")
+    tr.querySelector(".quantite-ligne")
         .addEventListener("input", () => actualiserLigne(ligne.id));
 
-    bloc.querySelector(".prix-ligne")
+    tr.querySelector(".prix-ligne")
         .addEventListener("input", () => actualiserLigne(ligne.id));
 
-    bloc.querySelector(".supprimer-ligne")
-        .addEventListener("click", function() {
+    tr.querySelector(".supprimer-ligne")
+        .addEventListener("click", () => {
             lignes = lignes.filter(l => l.id !== ligne.id);
-            bloc.remove();
+            tr.remove();
             calculerTotal();
         });
 
@@ -228,29 +218,30 @@ function ajouterLigne() {
 }
 
 // ======================================
-// ACTUALISATION DES LIGNES
+// ACTUALISATION D'UNE LIGNE
 // ======================================
 
 function actualiserLigne(id) {
     const ligne = lignes.find(l => l.id === id);
-    const bloc = document.querySelector(
-        `.ligne-vente[data-id="${id}"]`
-    );
 
-    if (!ligne || !bloc) return;
+    const tr = [...document.querySelectorAll("#lignesVente tr")]
+        .find(element => element.dataset.id === String(id));
 
-    ligne.produitId = bloc.querySelector(".produit-select").value;
+    if (!ligne || !tr) return;
+
+    ligne.produitId = tr.querySelector(".produit-select").value;
+
     ligne.quantite = Number(
-        bloc.querySelector(".quantite-ligne").value
+        tr.querySelector(".quantite-ligne").value
     ) || 0;
 
     ligne.prix = Number(
-        bloc.querySelector(".prix-ligne").value
+        tr.querySelector(".prix-ligne").value
     ) || 0;
 
     const sousTotal = ligne.quantite * ligne.prix;
 
-    bloc.querySelector(".sous-total").textContent =
+    tr.querySelector(".sous-total").textContent =
         formaterArgent(sousTotal);
 
     calculerTotal();
@@ -262,27 +253,27 @@ function actualiserLigne(id) {
 
 function calculerTotal() {
     const total = lignes.reduce((somme, ligne) => {
-        return somme + (
-            (Number(ligne.quantite) || 0) *
-            (Number(ligne.prix) || 0)
-        );
+        return somme + ligne.quantite * ligne.prix;
     }, 0);
 
     const mode = document.getElementById("modePaiement")?.value;
-    const montantPaye = Number(
-        document.getElementById("montantPaye")?.value
-    ) || 0;
 
+    const champPaye = document.getElementById("montantPaye");
+
+    if (mode === "cash" && champPaye) {
+        champPaye.value = total;
+    }
+
+    const montantPaye = Number(champPaye?.value) || 0;
     const reste = Math.max(0, total - montantPaye);
 
-    document.getElementById("montantTotal").textContent =
-        formaterArgent(total);
+    const totalElement = document.getElementById("montantTotal");
+    const payeElement = document.getElementById("montantPayeAffiche");
+    const resteElement = document.getElementById("resteAPayer");
 
-    document.getElementById("montantPayeAffiche").textContent =
-        formaterArgent(montantPaye);
-
-    document.getElementById("resteAPayer").textContent =
-        formaterArgent(reste);
+    if (totalElement) totalElement.textContent = formaterArgent(total);
+    if (payeElement) payeElement.textContent = formaterArgent(montantPaye);
+    if (resteElement) resteElement.textContent = formaterArgent(reste);
 
     return total;
 }
@@ -300,7 +291,6 @@ function changerModePaiement() {
 
     if (mode === "cash") {
         montant.readOnly = true;
-        montant.value = calculerTotal();
 
         if (information) {
             information.textContent =
@@ -311,7 +301,7 @@ function changerModePaiement() {
 
         if (information) {
             information.textContent =
-                "Indiquez le montant déjà payé par le client.";
+                "Indiquez le montant déjà payé. Le reste sera enregistré comme dette.";
         }
     }
 
@@ -325,21 +315,20 @@ function changerModePaiement() {
 function genererNumeroVente() {
     const date = new Date();
 
-    const annee = date.getFullYear();
-    const mois = String(date.getMonth() + 1).padStart(2, "0");
-    const jour = String(date.getDate()).padStart(2, "0");
-
-    const prefixe = `VTE-${annee}${mois}${jour}`;
+    const prefixe = "VTE-" +
+        date.getFullYear() +
+        String(date.getMonth() + 1).padStart(2, "0") +
+        String(date.getDate()).padStart(2, "0");
 
     const nombre = ventes.filter(v =>
         String(v.numero || "").startsWith(prefixe)
     ).length + 1;
 
-    return `${prefixe}-${String(nombre).padStart(3, "0")}`;
+    return prefixe + "-" + String(nombre).padStart(3, "0");
 }
 
 // ======================================
-// ENREGISTREMENT D'UNE VENTE
+// ENREGISTREMENT DE LA VENTE
 // ======================================
 
 function enregistrerVente() {
@@ -354,16 +343,14 @@ function enregistrerVente() {
     const nomClient = document.getElementById("nomClient").value.trim();
     const telephone = document.getElementById("telephoneClient").value.trim();
 
-    const total = lignes.reduce((somme, ligne) => {
-        return somme + ligne.quantite * ligne.prix;
-    }, 0);
+    const total = calculerTotal();
 
     const montantPaye = mode === "cash"
         ? total
         : Number(document.getElementById("montantPaye").value);
 
-    if (!Number.isFinite(total) || total <= 0) {
-        afficherMessage("Le montant total est invalide.", "error");
+    if (!Number.isSafeInteger(total) || total <= 0) {
+        afficherMessage("Le montant total doit être un nombre entier positif.", "error");
         return;
     }
 
@@ -372,7 +359,7 @@ function enregistrerVente() {
         return;
     }
 
-    if (!Number.isFinite(montantPaye) ||
+    if (!Number.isSafeInteger(montantPaye) ||
         montantPaye < 0 ||
         montantPaye > total) {
         afficherMessage("Vérifiez le montant payé.", "error");
@@ -384,14 +371,13 @@ function enregistrerVente() {
         return;
     }
 
-    // Vérification des quantités cumulées
     const quantitesDemandees = {};
 
     for (const ligne of lignes) {
         if (!ligne.produitId ||
-            !Number.isInteger(ligne.quantite) ||
+            !Number.isSafeInteger(ligne.quantite) ||
             ligne.quantite <= 0 ||
-            !Number.isFinite(ligne.prix) ||
+            !Number.isSafeInteger(ligne.prix) ||
             ligne.prix <= 0) {
             afficherMessage("Vérifiez les produits, quantités et prix.", "error");
             return;
@@ -402,23 +388,22 @@ function enregistrerVente() {
         );
 
         if (!produit) {
-            afficherMessage("Un produit sélectionné n'existe plus.", "error");
+            afficherMessage("Un produit sélectionné est introuvable.", "error");
             return;
         }
 
-        quantitesDemandees[ligne.produitId] =
-            (quantitesDemandees[ligne.produitId] || 0) +
-            ligne.quantite;
+        quantitesDemandees[String(produit.id)] =
+            (quantitesDemandees[String(produit.id)] || 0) + ligne.quantite;
     }
 
     for (const id in quantitesDemandees) {
-        const produit = produits.find(
-            p => String(p.id) === String(id)
-        );
+        const produit = produits.find(p => String(p.id) === id);
 
-        if (quantitesDemandees[id] > Number(produit.quantite)) {
+        if (!produit ||
+            quantitesDemandees[id] > Number(produit.quantite)) {
             afficherMessage(
-                `Stock insuffisant pour ${produit.nom}. Disponible : ${produit.quantite}`,
+                "Stock insuffisant pour " + (produit?.nom || "un produit") +
+                ". Disponible : " + (produit?.quantite ?? 0),
                 "error"
             );
             return;
@@ -435,7 +420,6 @@ function enregistrerVente() {
         );
 
         const prixAchat = Number(produit.prixAchat) || 0;
-        const coutTotal = prixAchat * ligne.quantite;
 
         return {
             produitId: produit.id,
@@ -446,7 +430,7 @@ function enregistrerVente() {
             prixUnitaire: ligne.prix,
             prixAchat: prixAchat,
             sousTotal: ligne.quantite * ligne.prix,
-            coutTotal: coutTotal,
+            coutTotal: prixAchat * ligne.quantite,
             benefice: (ligne.prix - prixAchat) * ligne.quantite
         };
     });
@@ -461,14 +445,17 @@ function enregistrerVente() {
         montantTotal: total,
         montantPaye: montantPaye,
         resteAPayer: reste,
-        statut: reste === 0 ? "payee" :
-            montantPaye > 0 ? "partielle" : "non_payee",
+        statut: reste === 0
+            ? "payee"
+            : montantPaye > 0
+                ? "partielle"
+                : "non_payee",
         details: details
     };
 
     const produitsModifies = produits.map(produit => {
         const quantiteVendue =
-            quantitesDemandees[produit.id] || 0;
+            quantitesDemandees[String(produit.id)] || 0;
 
         if (quantiteVendue === 0) return produit;
 
@@ -478,10 +465,10 @@ function enregistrerVente() {
         };
     });
 
-    const mouvements = lireDonnees("quincaillerie_mouvements");
+    const mouvements = lireDonnees(CLE_MOUVEMENTS);
 
     details.forEach(detail => {
-        const produit = produits.find(
+        const ancienProduit = produits.find(
             p => String(p.id) === String(detail.produitId)
         );
 
@@ -496,23 +483,23 @@ function enregistrerVente() {
             codeProduit: detail.code,
             type: "sortie",
             quantite: detail.quantite,
-            ancienneQuantite: Number(produit.quantite),
+            ancienneQuantite: Number(ancienProduit.quantite),
             nouvelleQuantite: Number(nouveauProduit.quantite),
             motif: "Vente " + numeroVente,
             date: dateVente
         });
     });
 
-    const ventesModifiees = [...ventes, nouvelleVente];
-
     const confirmation = confirm(
-        `Confirmer la vente ${numeroVente} ?\n\n` +
-        `Total : ${formaterArgent(total)}\n` +
-        `Payé : ${formaterArgent(montantPaye)}\n` +
-        `Reste : ${formaterArgent(reste)}`
+        "Confirmer la vente " + numeroVente + " ?\n\n" +
+        "Total : " + formaterArgent(total) + "\n" +
+        "Payé : " + formaterArgent(montantPaye) + "\n" +
+        "Reste : " + formaterArgent(reste)
     );
 
     if (!confirmation) return;
+
+    const ventesModifiees = [...ventes, nouvelleVente];
 
     if (!sauvegarderTransaction(
         produitsModifies,
@@ -523,7 +510,11 @@ function enregistrerVente() {
         return;
     }
 
-    afficherMessage("Vente enregistrée avec succès.");
+    afficherMessage(
+        reste > 0
+            ? "Vente enregistrée. La dette du client est créée."
+            : "Vente enregistrée avec succès."
+    );
 
     afficherRecu(nouvelleVente);
     reinitialiserVente();
@@ -531,13 +522,14 @@ function enregistrerVente() {
 }
 
 // ======================================
-// NOUVELLE VENTE
+// REINITIALISATION
 // ======================================
 
 function reinitialiserVente() {
     document.getElementById("nomClient").value = "";
     document.getElementById("telephoneClient").value = "";
-    document.getElementById("montantPaye").value = "";
+    document.getElementById("modePaiement").value = "cash";
+    document.getElementById("montantPaye").value = "0";
 
     document.getElementById("lignesVente").innerHTML = "";
 
@@ -556,7 +548,6 @@ function reinitialiserVente() {
 
 function afficherHistoriqueVentes() {
     const tableau = document.getElementById("historiqueVentes");
-
     if (!tableau) return;
 
     const recherche = (
@@ -564,41 +555,54 @@ function afficherHistoriqueVentes() {
     ).toLowerCase();
 
     const resultats = [...ventes]
-        .filter(vente => {
-            return (
-                String(vente.numero || "").toLowerCase().includes(recherche) ||
-                String(vente.client || "").toLowerCase().includes(recherche)
-            );
-        })
-        .sort((a, b) =>
-            new Date(b.date) - new Date(a.date)
-        );
+        .filter(vente =>
+            String(vente.numero || "").toLowerCase().includes(recherche) ||
+            String(vente.client || "").toLowerCase().includes(recherche)
+        )
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
 
     if (resultats.length === 0) {
         tableau.innerHTML = `
             <tr>
-                <td colspan="7">Aucune vente trouvée.</td>
+                <td colspan="8" class="vente-empty">
+                    Aucune vente trouvée.
+                </td>
             </tr>
         `;
         return;
     }
 
-    tableau.innerHTML = resultats.map(vente => `
-        <tr>
-            <td>${echapperHTML(vente.numero)}</td>
-            <td>${echapperHTML(formaterDate(vente.date))}</td>
-            <td>${echapperHTML(vente.client)}</td>
-            <td>${formaterArgent(vente.montantTotal)}</td>
-            <td>${formaterArgent(vente.montantPaye)}</td>
-            <td>${formaterArgent(vente.resteAPayer)}</td>
-            <td>
-                <button type="button"
-                    onclick="imprimerRecuParId(${Number(vente.id)})">
-                    Reçu
-                </button>
-            </td>
-        </tr>
-    `).join("");
+    tableau.innerHTML = resultats.map(vente => {
+        const statut = vente.statut === "payee"
+            ? "Payée"
+            : vente.statut === "partielle"
+                ? "Partiellement payée"
+                : "Non payée";
+
+        const classe = vente.statut === "payee"
+            ? "vente-payee"
+            : vente.statut === "partielle"
+                ? "vente-partielle"
+                : "vente-impayee";
+
+        return `
+            <tr>
+                <td>${echapperHTML(vente.numero)}</td>
+                <td>${echapperHTML(formaterDate(vente.date))}</td>
+                <td>${echapperHTML(vente.client)}</td>
+                <td>${formaterArgent(vente.montantTotal)}</td>
+                <td>${formaterArgent(vente.montantPaye)}</td>
+                <td>${formaterArgent(vente.resteAPayer)}</td>
+                <td><span class="vente-badge ${classe}">${statut}</span></td>
+                <td>
+                    <button type="button"
+                        onclick="imprimerRecuParId(${Number(vente.id)})">
+                        Reçu
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join("");
 }
 
 // ======================================
@@ -607,13 +611,11 @@ function afficherHistoriqueVentes() {
 
 function imprimerRecuParId(id) {
     const vente = ventes.find(v => Number(v.id) === Number(id));
-
     if (vente) afficherRecu(vente);
 }
 
 function afficherRecu(vente) {
     const zone = document.getElementById("zoneRecu");
-
     if (!zone) return;
 
     zone.innerHTML = `
@@ -637,7 +639,6 @@ function afficherRecu(vente) {
                         <th>Total</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     ${(vente.details || []).map(detail => `
                         <tr>
@@ -655,7 +656,6 @@ function afficherRecu(vente) {
             <p><strong>Total :</strong> ${formaterArgent(vente.montantTotal)}</p>
             <p><strong>Payé :</strong> ${formaterArgent(vente.montantPaye)}</p>
             <p><strong>Reste :</strong> ${formaterArgent(vente.resteAPayer)}</p>
-
             <p><strong>Statut :</strong> ${echapperHTML(vente.statut)}</p>
 
             <hr>
