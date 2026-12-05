@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Historique - QUINCAILLERIE MANAGER</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .history-container {
+            width: 95%;
+            max-width: 1250px;
+            margin: 25px auto;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .history-header h1 {
+            color: #173b67;
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .history-header p {
+            color: #718096;
+        }
+
+        .history-btn {
+            padding: 12px 17px;
+            border: none;
+            border-radius: 7px;
+            background: #1769aa;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .history-btn:hover {
+            background: #12558c;
+        }
+
+        .history-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .history-stat {
+            background: white;
+            padding: 22px;
+            border-radius: 11px;
+            border-left: 5px solid #1769aa;
+            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+        }
+
+        .history-stat h3 {
+            font-size: 14px;
+            color: #65758b;
+            margin: 0;
+        }
+
+        .history-stat strong {
+            display: block;
+            font-size: 23px;
+            color: #173b67;
+            margin-top: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .history-panel {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+        }
+
+        .history-panel h2 {
+            color: #173b67;
+            font-size: 19px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .history-filters {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 13px;
+            margin-bottom: 20px;
+        }
+
+        .history-filters input,
+        .history-filters select {
+            width: 100%;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #ccd5e0;
+            border-radius: 7px;
+            background: white;
+            font-size: 14px;
+        }
+
+        .history-filters input:focus,
+        .history-filters select:focus {
+            outline: none;
+            border-color: #1769aa;
+            box-shadow: 0 0 0 3px rgba(23,105,170,.10);
+        }
+
+        .history-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .history-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #e6eaf0;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .history-table th {
+            background: #edf3fa;
+            color: #173b67;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .history-table tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        .history-empty {
+            text-align: center !important;
+            padding: 28px !important;
+            color: #777;
+        }
+
+        .history-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .badge-vente {
+            background: #dcecff;
+            color: #15569a;
+        }
+
+        .badge-remboursement {
+            background: #d9f5e5;
+            color: #167044;
+        }
+
+        .badge-entree {
+            background: #e4f5e9;
+            color: #167044;
+        }
+
+        .badge-sortie {
+            background: #ffe2df;
+            color: #a52820;
+        }
+
+        /* Nouveau : ajustement de stock */
+        .badge-ajustement {
+            background: #eee7ff;
+            color: #6741a5;
+        }
+
+        @media(max-width: 750px) {
+            .history-container {
+                width: 94%;
+                margin: 15px auto;
+            }
+
+            .history-stats {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .history-filters {
+                grid-template-columns: 1fr;
+            }
+
+            .history-panel {
+                padding: 15px;
+            }
+
+            .history-header h1 {
+                font-size: 22px;
+            }
+
+            .history-header .history-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+<div class="history-container">
+
+    <header class="history-header">
+        <div>
+            <h1>Historique des opérations</h1>
+            <p>Consultez toutes les activités de votre quincaillerie.</p>
+        </div>
+
+        <a href="dashboard.html" class="history-btn">
+            ← Tableau de bord
+        </a>
+    </header>
+
+    <section class="history-stats">
+
+        <div class="history-stat">
+            <h3>Nombre d'opérations</h3>
+            <strong id="nombreOperations">0</strong>
+        </div>
+
+        <div class="history-stat">
+            <h3>Total des ventes</h3>
+            <strong id="totalHistoriqueVentes">0 FBu</strong>
+        </div>
+
+        <div class="history-stat">
+            <h3>Total des remboursements</h3>
+            <strong id="totalHistoriqueRemboursements">0 FBu</strong>
+        </div>
+
+    </section>
+
+    <section class="history-panel">
+
+        <h2>Liste des opérations</h2>
+
+        <div class="history-filters">
+
+            <input
+                type="search"
+                id="rechercheHistorique"
+                placeholder="Rechercher une opération..."
+            >
+
+            <select id="typeHistorique">
+                <option value="tous">Tous les types</option>
+                <option value="vente">Ventes</option>
+                <option value="remboursement">Remboursements</option>
+                <option value="entree">Entrées de stock</option>
+                <option value="sortie">Sorties de stock</option>
+                <option value="ajustement">Ajustements de stock</option>
+            </select>
+
+            <input
+                type="date"
+                id="dateHistorique"
+            >
+
+        </div>
+
+        <div class="history-table-wrapper">
+
+            <table class="history-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Référence</th>
+                        <th>Client / Produit</th>
+                        <th>Quantité</th>
+                        <th>Montant</th>
+                        <th>Détails</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tableauHistorique">
+                    <tr>
+                        <td colspan="7" class="history-empty">
+                            Chargement de l'historique...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script src="js/historique.js"></script>
+
+</body>
+</html>

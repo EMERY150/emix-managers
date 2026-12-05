@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sauvegarde - QUINCAILLERIE MANAGER</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .backup-container {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .backup-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.08);
+        }
+
+        .backup-card h2 {
+            color: #174b83;
+        }
+
+        .backup-card button,
+        .backup-card label {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            background: #1769aa;
+            color: white;
+        }
+
+        .backup-card input[type="file"] {
+            display: block;
+            margin-top: 15px;
+            max-width: 100%;
+        }
+
+        .backup-retour {
+            display: inline-block;
+            margin: 10px 0 25px;
+            color: #1769aa;
+            text-decoration: none;
+        }
+
+        #messageSauvegarde {
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .avertissement {
+            background: #fff4d6;
+            padding: 12px;
+            border-radius: 7px;
+            color: #775500;
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+    <header class="topbar">
+        <div class="topbar-brand">
+            QUINCAILLERIE MANAGER
+        </div>
+    </header>
+
+    <main class="backup-container">
+
+        <a href="dashboard.html" class="backup-retour">
+            ← Retour au tableau de bord
+        </a>
+
+        <section class="backup-card">
+            <h2>Créer une sauvegarde</h2>
+
+            <p>
+                Exportez toutes les données de votre application
+                dans un fichier JSON.
+            </p>
+
+            <button type="button" id="boutonSauvegarde">
+                Télécharger ma sauvegarde
+            </button>
+        </section>
+
+        <section class="backup-card">
+            <h2>Restaurer une sauvegarde</h2>
+
+            <p>
+                Sélectionnez un fichier JSON précédemment exporté.
+            </p>
+
+            <p class="avertissement">
+                Attention : la restauration remplacera les données
+                actuellement présentes dans l'application.
+            </p>
+
+            <input type="file" id="fichierSauvegarde"
+                   accept=".json,application/json">
+
+            <button type="button" id="boutonRestauration">
+                Restaurer les données
+            </button>
+        </section>
+
+        <p id="messageSauvegarde"></p>
+
+    </main>
+
+    <script src="js/sauvegarde.js"></script>
+
+</body>
+</html>

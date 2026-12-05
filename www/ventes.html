@@ -1,0 +1,573 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#063b70">
+
+    <title>Gestion des ventes - QUINCAILLERIE MANAGER</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .vente-container {
+            width: 94%;
+            max-width: 1250px;
+            margin: 30px auto;
+        }
+
+        .vente-intro {
+            margin-bottom: 25px;
+        }
+
+        .vente-intro h1 {
+            color: #063b70;
+            font-size: 29px;
+            margin-bottom: 8px;
+        }
+
+        .vente-intro p {
+            color: #64748b;
+        }
+
+        .vente-panel {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+            width: 100%;
+        }
+
+        .vente-panel h2,
+        .vente-panel h3 {
+            color: #063b70;
+            margin-bottom: 22px;
+            font-size: 21px;
+        }
+
+        /* INFORMATIONS CLIENT ET PAIEMENT */
+
+        .vente-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .vente-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .vente-field label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #344054;
+        }
+
+        .vente-field input,
+        .vente-field select {
+            width: 100%;
+            height: 47px;
+            padding: 12px;
+            border: 1px solid #d5dce5;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+        }
+
+        .vente-field input:focus,
+        .vente-field select:focus {
+            outline: none;
+            border-color: #1769aa;
+            box-shadow: 0 0 0 3px rgba(23,105,170,.10);
+        }
+
+        .vente-information {
+            margin-top: 17px;
+            padding: 13px;
+            background: #eff6ff;
+            border-radius: 8px;
+            color: #1e40af;
+            font-size: 13px;
+        }
+
+        /* TABLEAUX */
+
+        .vente-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .vente-table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+        }
+
+        .vente-table th,
+        .vente-table td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #e8edf3;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .vente-table th {
+            background: #063b70;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .vente-table tbody tr:hover {
+            background: #f5f8fc;
+        }
+
+        .vente-table input,
+        .vente-table select {
+            width: 100%;
+            min-width: 90px;
+            padding: 9px;
+            border: 1px solid #d5dce5;
+            border-radius: 6px;
+            background: white;
+        }
+
+        /* BOUTONS */
+
+        .vente-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .vente-btn {
+            display: inline-block;
+            width: auto !important;
+            min-width: 170px;
+            padding: 13px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #063b70;
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .vente-btn:hover {
+            opacity: .9;
+        }
+
+        .vente-btn.secondary {
+            background: #64748b;
+        }
+
+        .vente-btn.danger {
+            background: #dc2626;
+        }
+
+        .vente-btn.success {
+            background: #15803d;
+        }
+
+        /* TOTAL */
+
+        .vente-total {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        .vente-total-box {
+            width: 100%;
+            max-width: 380px;
+            background: #f1f5f9;
+            padding: 22px;
+            border-radius: 10px;
+        }
+
+        .vente-total-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #475569;
+        }
+
+        .vente-total-line strong {
+            color: #1e293b;
+        }
+
+        .vente-total-line.final {
+            border-top: 1px solid #cbd5e1;
+            padding-top: 16px;
+            margin-bottom: 0;
+            color: #063b70;
+            font-weight: bold;
+            font-size: 19px;
+        }
+
+        .vente-total-line.final strong {
+            color: #063b70;
+        }
+
+        .vente-message {
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* RECHERCHE */
+
+        .vente-search {
+            width: 100%;
+            max-width: 480px;
+            height: 46px;
+            padding: 12px;
+            border: 1px solid #d5dce5;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        /* STATUTS */
+
+        .vente-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .vente-payee {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .vente-partielle {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .vente-impayee {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .vente-empty {
+            text-align: center !important;
+            color: #718096;
+            padding: 25px !important;
+        }
+
+        /* RECU */
+
+        #zoneRecu {
+            display: none;
+        }
+
+        @media (max-width: 650px) {
+            .vente-container {
+                width: 95%;
+                margin: 18px auto;
+            }
+
+            .vente-panel {
+                padding: 17px;
+            }
+
+            .vente-grid {
+                grid-template-columns: 1fr;
+                gap: 17px;
+            }
+
+            .vente-intro h1 {
+                font-size: 23px;
+            }
+
+            .vente-actions {
+                flex-direction: column;
+            }
+
+            .vente-actions .vente-btn {
+                width: 100% !important;
+            }
+
+            .vente-total-box {
+                max-width: 100%;
+            }
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #zoneRecu,
+            #zoneRecu * {
+                visibility: visible;
+            }
+
+            #zoneRecu {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 20px;
+                color: black;
+                background: white;
+            }
+
+            #zoneRecu table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            #zoneRecu th,
+            #zoneRecu td {
+                border: 1px solid #999;
+                padding: 8px;
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+    <header class="topbar">
+        <div class="topbar-brand">
+            <div class="logo-icon">Q</div>
+            <div>
+                <h1>QUINCAILLERIE MANAGER</h1>
+                <span>Gestion des ventes</span>
+            </div>
+        </div>
+
+        <a href="dashboard.html"
+           style="color:white;text-decoration:none;font-weight:bold;">
+            RETOUR
+        </a>
+    </header>
+
+    <main class="vente-container">
+
+        <section class="vente-intro">
+            <h1>Gestion des ventes</h1>
+            <p>Enregistrer les ventes et suivre les paiements des clients.</p>
+        </section>
+
+        <!-- INFORMATIONS DE LA VENTE -->
+
+        <section class="vente-panel">
+
+            <h2>Nouvelle vente</h2>
+
+            <div class="vente-grid">
+
+                <div class="vente-field">
+                    <label for="modePaiement">Mode de paiement</label>
+                    <select id="modePaiement">
+                        <option value="cash">Comptant</option>
+                        <option value="credit">À crédit</option>
+                    </select>
+                </div>
+
+                <div class="vente-field">
+                    <label for="nomClient">Nom du client</label>
+                    <input
+                        type="text"
+                        id="nomClient"
+                        placeholder="Nom du client"
+                    >
+                </div>
+
+                <div class="vente-field">
+                    <label for="telephoneClient">Téléphone du client</label>
+                    <input
+                        type="tel"
+                        id="telephoneClient"
+                        placeholder="Téléphone facultatif"
+                    >
+                </div>
+
+                <div class="vente-field">
+                    <label for="montantPaye">Montant payé (FBu)</label>
+                    <input
+                        type="number"
+                        id="montantPaye"
+                        min="0"
+                        step="1"
+                        value="0"
+                    >
+                </div>
+
+            </div>
+
+            <p id="informationPaiement" class="vente-information">
+                Pour une vente au comptant, le montant payé doit couvrir le total.
+            </p>
+
+        </section>
+
+        <!-- PRODUITS VENDUS -->
+
+        <section class="vente-panel">
+
+            <h2>Produits vendus</h2>
+
+            <div class="vente-table-wrapper">
+
+                <table class="vente-table">
+
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Quantité</th>
+                            <th>Prix unitaire</th>
+                            <th>Sous-total</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="lignesVente">
+                        <tr>
+                            <td colspan="5" class="vente-empty">
+                                Ajoutez un produit pour commencer.
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="vente-actions">
+                <button type="button" class="vente-btn" id="ajouterLigne">
+                    + AJOUTER UN PRODUIT
+                </button>
+            </div>
+
+            <!-- RECAPITULATIF -->
+
+            <div class="vente-total">
+
+                <div class="vente-total-box">
+
+                    <div class="vente-total-line">
+                        <span>Montant total</span>
+                        <strong id="montantTotal">0 FBu</strong>
+                    </div>
+
+                    <div class="vente-total-line">
+                        <span>Montant payé</span>
+                        <strong id="montantPayeAffiche">0 FBu</strong>
+                    </div>
+
+                    <div class="vente-total-line final">
+                        <span>Reste à payer</span>
+                        <strong id="resteAPayer">0 FBu</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="vente-actions">
+
+                <button
+                    type="button"
+                    class="vente-btn success"
+                    id="enregistrerVente"
+                >
+                    ENREGISTRER LA VENTE
+                </button>
+
+                <button
+                    type="button"
+                    class="vente-btn secondary"
+                    id="nouvelleVente"
+                >
+                    ANNULER
+                </button>
+
+            </div>
+
+            <p id="venteMessage" class="vente-message"></p>
+
+        </section>
+
+        <!-- HISTORIQUE -->
+
+        <section class="vente-panel">
+
+            <h2>Historique des ventes</h2>
+
+            <input
+                type="search"
+                id="rechercheVente"
+                class="vente-search"
+                placeholder="Rechercher par numéro ou nom du client..."
+            >
+
+            <div class="vente-table-wrapper">
+
+                <table class="vente-table">
+
+                    <thead>
+                        <tr>
+                            <th>Numéro</th>
+                            <th>Date</th>
+                            <th>Client</th>
+                            <th>Total</th>
+                            <th>Payé</th>
+                            <th>Reste</th>
+                            <th>Statut</th>
+                            <th>Reçu</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="historiqueVentes">
+                        <tr>
+                            <td colspan="8" class="vente-empty">
+                                Chargement de l'historique...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer class="dashboard-footer">
+            <p>QUINCAILLERIE MANAGER</p>
+            <span>Gestion simple et efficace de votre quincaillerie.</span>
+            <span>Version 1.0.0</span>
+        </footer>
+
+    </main>
+
+    <!-- ZONE D'IMPRESSION DU RECU -->
+
+    <section id="zoneRecu"></section>
+
+    <script src="js/ventes.js"></script>
+
+</body>
+</html>

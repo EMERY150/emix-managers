@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#063b70">
+
+    <title>Gestion des produits - QUINCAILLERIE MANAGER</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .product-page {
+            width: 94%;
+            max-width: 1250px;
+            margin: 30px auto;
+        }
+
+        .product-intro {
+            margin-bottom: 25px;
+        }
+
+        .product-intro h1 {
+            color: #063b70;
+            font-size: 29px;
+            margin-bottom: 8px;
+        }
+
+        .product-intro p {
+            color: #64748b;
+        }
+
+        .product-panel {
+            background: #ffffff;
+            padding: 28px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            width: 100%;
+        }
+
+        .product-panel h2 {
+            color: #063b70;
+            font-size: 21px;
+            margin-bottom: 25px;
+        }
+
+        /* FORMULAIRE */
+
+        .product-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            width: 100%;
+        }
+
+        .product-field {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            min-width: 0;
+            gap: 8px;
+        }
+
+        .product-field label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #344054;
+        }
+
+        .product-field input,
+        .product-field select {
+            display: block;
+            width: 100%;
+            height: 47px;
+            padding: 12px 14px;
+            border: 1px solid #d5dce5;
+            border-radius: 8px;
+            background: #ffffff;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .product-field input:focus,
+        .product-field select:focus {
+            border-color: #1769aa;
+            box-shadow: 0 0 0 3px rgba(23,105,170,0.10);
+        }
+
+        .product-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .product-button {
+            display: inline-block;
+            width: auto !important;
+            min-width: 190px;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #063b70;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .product-button:hover {
+            background: #0b5598;
+        }
+
+        .product-button-cancel {
+            background: #64748b;
+        }
+
+        .product-message {
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        /* RECHERCHE */
+
+        .product-search {
+            width: 100%;
+            max-width: 450px;
+            height: 45px;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #d5dce5;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        /* TABLEAU */
+
+        .product-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .product-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        .product-table th,
+        .product-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #e8edf2;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .product-table th {
+            background: #063b70;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .product-table tbody tr:hover {
+            background: #f5f8fc;
+        }
+
+        @media (max-width: 650px) {
+            .product-page {
+                width: 95%;
+                margin: 18px auto;
+            }
+
+            .product-panel {
+                padding: 17px;
+            }
+
+            .product-form-grid {
+                grid-template-columns: 1fr;
+                gap: 17px;
+            }
+
+            .product-intro h1 {
+                font-size: 23px;
+            }
+
+            .product-button {
+                width: 100% !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+    <header class="topbar">
+        <div class="topbar-brand">
+            <div class="logo-icon">Q</div>
+            <div>
+                <h1>QUINCAILLERIE MANAGER</h1>
+                <span>Gestion des produits</span>
+            </div>
+        </div>
+
+        <a href="dashboard.html"
+           style="color:white;text-decoration:none;font-weight:bold;">
+            RETOUR
+        </a>
+    </header>
+
+    <main class="product-page">
+
+        <section class="product-intro">
+            <h1>Gestion des produits</h1>
+            <p>Enregistrer et gérer les articles de votre quincaillerie.</p>
+        </section>
+
+        <!-- FORMULAIRE -->
+
+        <section class="product-panel">
+
+            <h2 id="formTitle">Ajouter un produit</h2>
+
+            <form id="productForm">
+
+                <input type="hidden" id="productId">
+
+                <div class="product-form-grid">
+
+                    <div class="product-field">
+                        <label for="code">Code du produit</label>
+                        <input type="text" id="code"
+                               placeholder="Exemple : FER001">
+                    </div>
+
+                    <div class="product-field">
+                        <label for="nom">Nom du produit *</label>
+                        <input type="text" id="nom"
+                               placeholder="Exemple : Ciment"
+                               required>
+                    </div>
+
+                    <div class="product-field">
+                        <label for="categorie">Catégorie</label>
+                        <input type="text" id="categorie"
+                               placeholder="Exemple : Matériaux">
+                    </div>
+
+                    <div class="product-field">
+                        <label for="unite">Unité</label>
+                        <select id="unite">
+                            <option value="pièce">Pièce</option>
+                            <option value="sac">Sac</option>
+                            <option value="kg">Kilogramme</option>
+                            <option value="mètre">Mètre</option>
+                            <option value="litre">Litre</option>
+                            <option value="boîte">Boîte</option>
+                            <option value="paquet">Paquet</option>
+                        </select>
+                    </div>
+
+                    <div class="product-field">
+                        <label for="prixAchat">Prix d'achat (FBu) *</label>
+                        <input type="number" id="prixAchat"
+                               min="0" step="1" required>
+                    </div>
+
+                    <div class="product-field">
+                        <label for="prixVente">Prix de vente (FBu) *</label>
+                        <input type="number" id="prixVente"
+                               min="0" step="1" required>
+                    </div>
+
+                    <div class="product-field">
+                        <label for="quantite">Quantité initiale *</label>
+                        <input type="number" id="quantite"
+                               min="0" step="0.01" required>
+                    </div>
+
+                    <div class="product-field">
+                        <label for="stockMinimum">Seuil d'alerte *</label>
+                        <input type="number" id="stockMinimum"
+                               min="0" step="0.01" value="5" required>
+                    </div>
+
+                </div>
+
+                <div class="product-buttons">
+
+                    <button type="submit"
+                            id="saveButton"
+                            class="product-button">
+                        ENREGISTRER LE PRODUIT
+                    </button>
+
+                    <button type="button"
+                            id="cancelButton"
+                            class="product-button product-button-cancel"
+                            style="display:none;">
+                        ANNULER LA MODIFICATION
+                    </button>
+
+                </div>
+
+                <p id="productMessage" class="product-message"></p>
+
+            </form>
+
+        </section>
+
+        <!-- LISTE DES PRODUITS -->
+
+        <section class="product-panel">
+
+            <h2>Liste des produits</h2>
+
+            <input type="search"
+                   id="searchProduct"
+                   class="product-search"
+                   placeholder="Rechercher par nom ou code...">
+
+            <div class="product-table-wrapper">
+
+                <table class="product-table">
+
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Produit</th>
+                            <th>Prix achat</th>
+                            <th>Prix vente</th>
+                            <th>Quantité</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="productTable">
+                        <tr>
+                            <td colspan="7" style="text-align:center;">
+                                Aucun produit enregistré.
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="dashboard-footer">
+        QUINCAILLERIE MANAGER © 2026
+    </footer>
+
+    <script src="js/produits.js"></script>
+
+</body>
+</html>

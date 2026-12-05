@@ -1,0 +1,423 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dettes clients - QUINCAILLERIE MANAGER</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .dette-container {
+            width: 95%;
+            max-width: 1250px;
+            margin: 25px auto;
+        }
+
+        .dette-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .dette-header h1 {
+            color: #173b67;
+            margin: 0;
+            font-size: 27px;
+        }
+
+        .dette-header p {
+            color: #718096;
+            margin-bottom: 0;
+        }
+
+        .dette-btn {
+            border: none;
+            padding: 12px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            color: white;
+            background: #1769aa;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .dette-btn:hover {
+            background: #12558c;
+        }
+
+        .dette-panel {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 14px rgba(0,0,0,.06);
+        }
+
+        .dette-panel h2 {
+            color: #173b67;
+            font-size: 19px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .dette-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .dette-stat {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            border-left: 5px solid #1769aa;
+            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .dette-stat strong {
+            display: block;
+            font-size: 24px;
+            color: #173b67;
+            margin-top: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .dette-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .dette-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .dette-form-group label {
+            font-weight: 600;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .dette-form-group input,
+        .dette-form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5deea;
+            border-radius: 7px;
+            background: #fff;
+            font-size: 14px;
+        }
+
+        .dette-form-group input:focus,
+        .dette-form-group select:focus {
+            outline: none;
+            border-color: #1769aa;
+            box-shadow: 0 0 0 3px rgba(23,105,170,.10);
+        }
+
+        .dette-form-group input[readonly] {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .dette-full {
+            grid-column: 1 / -1;
+        }
+
+        .dette-submit {
+            width: 100%;
+            padding: 14px;
+            font-size: 15px;
+        }
+
+        .dette-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .dette-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 780px;
+        }
+
+        .dette-table th,
+        .dette-table td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #e8edf3;
+            text-align: left;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .dette-table th {
+            background: #edf3fa;
+            color: #173b67;
+            font-weight: 700;
+        }
+
+        .dette-table tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        .dette-badge {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            background: #fff0d6;
+            color: #8a5700;
+            font-weight: 600;
+        }
+
+        .dette-message {
+            margin-top: 12px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .dette-search {
+            width: 100%;
+            max-width: 420px;
+            padding: 12px;
+            border: 1px solid #d5deea;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .dette-empty {
+            text-align: center !important;
+            padding: 28px !important;
+            color: #8491a3;
+        }
+
+        .dette-info {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: -10px;
+            margin-bottom: 18px;
+        }
+
+        @media(max-width: 750px) {
+            .dette-container {
+                width: 94%;
+                margin: 15px auto;
+            }
+
+            .dette-stats {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .dette-form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dette-full {
+                grid-column: auto;
+            }
+
+            .dette-panel {
+                padding: 16px;
+            }
+
+            .dette-header h1 {
+                font-size: 22px;
+            }
+
+            .dette-header .dette-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+<div class="dette-container">
+
+    <header class="dette-header">
+        <div>
+            <h1>Gestion des dettes clients</h1>
+            <p>Suivi des crédits et des remboursements</p>
+        </div>
+
+        <a href="dashboard.html" class="dette-btn">
+            ← Tableau de bord
+        </a>
+    </header>
+
+    <section class="dette-stats">
+
+        <div class="dette-stat">
+            Dettes totales restantes
+            <strong id="totalDettes">0 FBu</strong>
+        </div>
+
+        <div class="dette-stat">
+            Nombre de ventes impayées
+            <strong id="nombreDettes">0</strong>
+        </div>
+
+        <div class="dette-stat">
+            Remboursements enregistrés
+            <strong id="totalRemboursements">0 FBu</strong>
+        </div>
+
+    </section>
+
+    <section class="dette-panel">
+
+        <h2>Enregistrer un remboursement</h2>
+        <p class="dette-info">
+            Sélectionne une vente à crédit puis indique le montant reçu.
+        </p>
+
+        <form id="remboursementForm">
+
+            <div class="dette-form-grid">
+
+                <div class="dette-form-group dette-full">
+                    <label for="venteDette">Dette du client</label>
+                    <select id="venteDette" required>
+                        <option value="">Choisir une dette client</option>
+                    </select>
+                </div>
+
+                <div class="dette-form-group">
+                    <label for="clientDette">Nom du client</label>
+                    <input type="text" id="clientDette" readonly>
+                </div>
+
+                <div class="dette-form-group">
+                    <label for="telephoneDette">Téléphone</label>
+                    <input type="text" id="telephoneDette" readonly>
+                </div>
+
+                <div class="dette-form-group">
+                    <label for="resteDette">Dette restante</label>
+                    <input type="text" id="resteDette" readonly>
+                </div>
+
+                <div class="dette-form-group">
+                    <label for="montantRemboursement">
+                        Montant remboursé (FBu)
+                    </label>
+                    <input
+                        type="number"
+                        id="montantRemboursement"
+                        min="1"
+                        step="1"
+                        required
+                        placeholder="Exemple : 50000"
+                    >
+                </div>
+
+                <div class="dette-form-group dette-full">
+                    <button type="submit" class="dette-btn dette-submit">
+                        Enregistrer le remboursement
+                    </button>
+
+                    <div id="remboursementMessage"
+                         class="dette-message"></div>
+                </div>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <section class="dette-panel">
+
+        <h2>Liste des dettes clients</h2>
+
+        <input
+            type="search"
+            id="rechercheDette"
+            class="dette-search"
+            placeholder="Rechercher un client ou une vente..."
+        >
+
+        <div class="dette-table-wrapper">
+            <table class="dette-table">
+
+                <thead>
+                    <tr>
+                        <th>Numéro</th>
+                        <th>Date</th>
+                        <th>Client</th>
+                        <th>Téléphone</th>
+                        <th>Montant total</th>
+                        <th>Déjà payé</th>
+                        <th>Reste</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tableauDettes">
+                    <tr>
+                        <td colspan="8" class="dette-empty">
+                            Chargement des dettes...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+        </div>
+
+    </section>
+
+    <section class="dette-panel">
+
+        <h2>Historique des remboursements</h2>
+
+        <div class="dette-table-wrapper">
+            <table class="dette-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Numéro de vente</th>
+                        <th>Client</th>
+                        <th>Téléphone</th>
+                        <th>Montant remboursé</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historiqueRemboursements">
+                    <tr>
+                        <td colspan="5" class="dette-empty">
+                            Aucun remboursement enregistré.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+        </div>
+
+    </section>
+
+</div>
+
+<script src="js/dettes.js"></script>
+
+</body>
+</html>

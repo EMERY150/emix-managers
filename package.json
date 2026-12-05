@@ -1,0 +1,15 @@
+{
+  "name": "quincaillerie-manager",
+  "displayName": "QUINCAILLERIE MANAGER",
+  "version": "1.0.0",
+  "description": "Application de gestion de quincaillerie hors ligne",
+  "private": true,
+  "devDependencies": {
+    "cordova-android": "^15.0.0"
+  },
+  "cordova": {
+    "platforms": [
+      "android"
+    ]
+  }
+}
