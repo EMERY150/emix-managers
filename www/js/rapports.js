@@ -2,7 +2,9 @@
 "use strict";
 
 // ========================================
-// INITIALISATION
+// QUINCAILLERIE MANAGER
+// RAPPORTS COMMERCIAUX ET FINANCIERS
+// Compatible Cordova Android
 // ========================================
 
 let rapportActuel = {
@@ -12,10 +14,22 @@ let rapportActuel = {
 
 let rapportsInitialises = false;
 
-document.addEventListener("deviceready", initialiserRapports, false);
+// ========================================
+// INITIALISATION
+// ========================================
+
+document.addEventListener(
+    "deviceready",
+    initialiserRapports,
+    false
+);
 
 if (!window.cordova) {
-    document.addEventListener("DOMContentLoaded", initialiserRapports);
+    document.addEventListener(
+        "DOMContentLoaded",
+        initialiserRapports,
+        false
+    );
 }
 
 function initialiserRapports() {
@@ -38,89 +52,28 @@ function initialiserRapports() {
     dateFin.addEventListener("change", genererRapport);
 
     afficherNomEtablissement();
+
     genererRapport();
 }
 
 // ========================================
-// DATE LOCALE
+// DATES
 // ========================================
 
 function obtenirDateLocale() {
 
     const date = new Date();
 
-    const annee = date.getFullYear();
-    const mois = String(date.getMonth() + 1).padStart(2, "0");
-    const jour = String(date.getDate()).padStart(2, "0");
-
-    return annee + "-" + mois + "-" + jour;
+    return [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0")
+    ].join("-");
 }
 
 function obtenirDateHeureLocale() {
 
     return new Date().toLocaleString("fr-FR");
-}
-
-// ========================================
-// LECTURE DES DONNEES
-// ========================================
-
-function lireDonnees(cle) {
-
-    try {
-
-        const donnees = JSON.parse(localStorage.getItem(cle));
-
-        if (cle === "quincaillerie_parametres") {
-
-            return donnees && typeof donnees === "object"
-                && !Array.isArray(donnees)
-                ? donnees
-                : {};
-        }
-
-        return Array.isArray(donnees) ? donnees : [];
-
-    } catch (erreur) {
-
-        console.error("Erreur de lecture :", cle, erreur);
-
-        return cle === "quincaillerie_parametres" ? {} : [];
-    }
-}
-
-function chargerDonneesRapport() {
-
-    return {
-        ventes: lireDonnees("quincaillerie_ventes"),
-        remboursements: lireDonnees("quincaillerie_remboursements"),
-        parametres: lireDonnees("quincaillerie_parametres")
-    };
-}
-
-// ========================================
-// NOM DE L'ETABLISSEMENT
-// ========================================
-
-function afficherNomEtablissement() {
-
-    const parametres = lireDonnees("quincaillerie_parametres");
-
-    afficherValeur(
-        "nomEtablissementRapport",
-        parametres.nom || "QUINCAILLERIE MANAGER"
-    );
-}
-
-// ========================================
-// FORMATAGE
-// ========================================
-
-function formaterMontant(montant) {
-
-    return (Number(montant) || 0).toLocaleString("fr-FR", {
-        maximumFractionDigits: 0
-    }) + " FBu";
 }
 
 function formaterDate(date) {
@@ -130,11 +83,11 @@ function formaterDate(date) {
     const texte = String(date).slice(0, 10);
     const morceaux = texte.split("-");
 
-    if (morceaux.length === 3) {
-        return morceaux[2] + "/" + morceaux[1] + "/" + morceaux[0];
-    }
+    if (morceaux.length !== 3) return "-";
 
-    return "-";
+    return morceaux[2] + "/" +
+           morceaux[1] + "/" +
+           morceaux[0];
 }
 
 function formaterDateHeure(date) {
@@ -150,35 +103,6 @@ function formaterDateHeure(date) {
     return valeur.toLocaleString("fr-FR");
 }
 
-function echapperHTML(valeur) {
-
-    return String(valeur ?? "").replace(/[&<>"']/g, function(c) {
-
-        const caracteres = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        };
-
-        return caracteres[c];
-    });
-}
-
-function afficherValeur(id, valeur) {
-
-    const element = document.getElementById(id);
-
-    if (element) {
-        element.textContent = valeur;
-    }
-}
-
-// ========================================
-// VERIFICATION DES DATES
-// ========================================
-
 function dateDansPeriode(date, debut, fin) {
 
     if (!date) return false;
@@ -191,14 +115,131 @@ function dateDansPeriode(date, debut, fin) {
     return true;
 }
 
+// ========================================
+// LECTURE DES DONNEES
+// ========================================
+
+function lireDonnees(cle) {
+
+    try {
+
+        const donnees = JSON.parse(
+            localStorage.getItem(cle)
+        );
+
+        if (cle === "quincaillerie_parametres") {
+
+            return donnees &&
+                   typeof donnees === "object" &&
+                   !Array.isArray(donnees)
+                ? donnees
+                : {};
+        }
+
+        return Array.isArray(donnees)
+            ? donnees
+            : [];
+
+    } catch (erreur) {
+
+        console.error(
+            "Erreur de lecture :",
+            cle,
+            erreur
+        );
+
+        return cle === "quincaillerie_parametres"
+            ? {}
+            : [];
+    }
+}
+
+function chargerDonneesRapport() {
+
+    return {
+        ventes: lireDonnees("quincaillerie_ventes"),
+
+        remboursements: lireDonnees(
+            "quincaillerie_remboursements"
+        ),
+
+        parametres: lireDonnees(
+            "quincaillerie_parametres"
+        )
+    };
+}
+
+// ========================================
+// AFFICHAGE ET FORMATAGE
+// ========================================
+
+function afficherValeur(id, valeur) {
+
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.textContent = valeur;
+    }
+}
+
+function formaterMontant(montant) {
+
+    return (Number(montant) || 0).toLocaleString(
+        "fr-FR",
+        { maximumFractionDigits: 0 }
+    ) + " FBu";
+}
+
+function echapperHTML(valeur) {
+
+    return String(valeur ?? "").replace(
+        /[&<>"']/g,
+        function(c) {
+
+            const caracteres = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            };
+
+            return caracteres[c];
+        }
+    );
+}
+
+function afficherNomEtablissement() {
+
+    const parametres = lireDonnees(
+        "quincaillerie_parametres"
+    );
+
+    afficherValeur(
+        "nomEtablissementRapport",
+        parametres.nom || "QUINCAILLERIE MANAGER"
+    );
+}
+
+// ========================================
+// VERIFICATION DE LA PERIODE
+// ========================================
+
 function verifierPeriode() {
 
-    const debut = document.getElementById("dateDebut").value;
-    const fin = document.getElementById("dateFin").value;
+    const dateDebut = document.getElementById("dateDebut");
+    const dateFin = document.getElementById("dateFin");
+
+    if (!dateDebut || !dateFin) return false;
+
+    const debut = dateDebut.value;
+    const fin = dateFin.value;
 
     if (debut && fin && debut > fin) {
 
-        alert("La date de début doit être antérieure à la date de fin.");
+        alert(
+            "La date de début doit être antérieure à la date de fin."
+        );
 
         return false;
     }
@@ -207,7 +248,7 @@ function verifierPeriode() {
 }
 
 // ========================================
-// CHOIX RAPIDE DE PERIODE
+// PERIODES RAPIDES
 // ========================================
 
 function choisirPeriode(type) {
@@ -236,7 +277,7 @@ function choisirPeriode(type) {
 }
 
 // ========================================
-// REMBOURSEMENTS PAR VENTE
+// CALCUL DES REMBOURSEMENTS
 // ========================================
 
 function calculerRemboursementsParVente(remboursements) {
@@ -245,9 +286,9 @@ function calculerRemboursementsParVente(remboursements) {
 
     remboursements.forEach(function(remboursement) {
 
-        const id = String(remboursement.venteId);
+        const id = String(remboursement.venteId || "");
 
-        if (!id || id === "undefined") return;
+        if (!id) return;
 
         resultat[id] = (resultat[id] || 0) +
             (Number(remboursement.montant) || 0);
@@ -257,7 +298,36 @@ function calculerRemboursementsParVente(remboursements) {
 }
 
 // ========================================
-// CALCUL DU BENEFICE BRUT
+// CALCUL DES PAIEMENTS INITIAUX
+// ========================================
+
+function calculerPaiementsInitiaux(
+    ventes,
+    remboursements
+) {
+
+    const remboursementsParVente =
+        calculerRemboursementsParVente(remboursements);
+
+    return ventes.reduce(function(total, vente) {
+
+        const id = String(vente.id || "");
+
+        const rembourse =
+            remboursementsParVente[id] || 0;
+
+        const paiementInitial = Math.max(
+            0,
+            (Number(vente.montantPaye) || 0) - rembourse
+        );
+
+        return total + paiementInitial;
+
+    }, 0);
+}
+
+// ========================================
+// CALCUL DU BENEFICE
 // ========================================
 
 function calculerBenefice(ventes) {
@@ -275,7 +345,9 @@ function calculerBenefice(ventes) {
         details.forEach(function(detail) {
 
             const quantite = Number(detail.quantite) || 0;
-            const prixVente = Number(detail.prixUnitaire) || 0;
+
+            const prixVente =
+                Number(detail.prixUnitaire) || 0;
 
             chiffreAffaires += prixVente * quantite;
 
@@ -290,7 +362,8 @@ function calculerBenefice(ventes) {
             } else {
 
                 coutAchats +=
-                    (Number(detail.prixAchat) || 0) * quantite;
+                    (Number(detail.prixAchat) || 0) *
+                    quantite;
             }
         });
     });
@@ -304,105 +377,82 @@ function calculerBenefice(ventes) {
 }
 
 // ========================================
-// CALCUL DES ENCAISSEMENTS
-// ========================================
-
-function calculerPaiementsInitiaux(ventes, remboursements) {
-
-    const remboursementsParVente =
-        calculerRemboursementsParVente(remboursements);
-
-    return ventes.reduce(function(total, vente) {
-
-        const rembourse =
-            remboursementsParVente[String(vente.id)] || 0;
-
-        const paiementInitial = Math.max(
-            0,
-            (Number(vente.montantPaye) || 0) - rembourse
-        );
-
-        return total + paiementInitial;
-
-    }, 0);
-}
-
-// ========================================
 // GENERATION DU RAPPORT
 // ========================================
 
 function genererRapport() {
 
+    if (!verifierPeriode()) return;
+
     const debut = document.getElementById("dateDebut").value;
     const fin = document.getElementById("dateFin").value;
 
-    if (!verifierPeriode()) return;
-
     const donnees = chargerDonneesRapport();
 
-    const ventes = donnees.ventes;
-    const remboursements = donnees.remboursements;
+    const ventesPeriode = donnees.ventes.filter(
+        function(vente) {
+            return dateDansPeriode(
+                vente.date,
+                debut,
+                fin
+            );
+        }
+    );
 
-    const ventesPeriode = ventes.filter(function(vente) {
-
-        return dateDansPeriode(vente.date, debut, fin);
-    });
-
-    const remboursementsPeriode = remboursements.filter(function(remboursement) {
-
-        return dateDansPeriode(remboursement.date, debut, fin);
-    });
+    const remboursementsPeriode =
+        donnees.remboursements.filter(
+            function(remboursement) {
+                return dateDansPeriode(
+                    remboursement.date,
+                    debut,
+                    fin
+                );
+            }
+        );
 
     rapportActuel = {
         ventes: ventesPeriode,
         remboursements: remboursementsPeriode
     };
 
-    // Chiffre d'affaires de la période
-
-    const chiffreAffaires = ventesPeriode.reduce(function(total, vente) {
-
-        return total + (Number(vente.montantTotal) || 0);
-
-    }, 0);
-
-    // Paiements initiaux des ventes de la période
-
-    const paiementsInitiaux = calculerPaiementsInitiaux(
-        ventesPeriode,
-        remboursements
+    const chiffreAffaires = ventesPeriode.reduce(
+        function(total, vente) {
+            return total +
+                (Number(vente.montantTotal) || 0);
+        },
+        0
     );
 
-    // Remboursements réellement effectués pendant la période
-
-    const totalRemboursements = remboursementsPeriode.reduce(
-        function(total, remboursement) {
-
-            return total + (Number(remboursement.montant) || 0);
-
-        }, 0
-    );
-
-    // Total des encaissements pendant la période
-
-    const montantEncaisse = paiementsInitiaux + totalRemboursements;
-
-    // Dettes restantes des ventes de la période
-
-    const dettesRestantes = ventesPeriode.reduce(function(total, vente) {
-
-        return total + Math.max(
-            0,
-            Number(vente.resteAPayer) || 0
+    const paiementsInitiaux =
+        calculerPaiementsInitiaux(
+            ventesPeriode,
+            donnees.remboursements
         );
 
-    }, 0);
+    const totalRemboursements =
+        remboursementsPeriode.reduce(
+            function(total, remboursement) {
+                return total +
+                    (Number(remboursement.montant) || 0);
+            },
+            0
+        );
 
-    // Bénéfice brut estimé
+    const montantEncaisse =
+        paiementsInitiaux + totalRemboursements;
 
-    const resultatBenefice = calculerBenefice(ventesPeriode);
+    const dettesRestantes = ventesPeriode.reduce(
+        function(total, vente) {
+            return total + Math.max(
+                0,
+                Number(vente.resteAPayer) || 0
+            );
+        },
+        0
+    );
 
-    // Affichage des indicateurs
+    const resultatBenefice =
+        calculerBenefice(ventesPeriode);
 
     afficherValeur(
         "chiffreAffaires",
@@ -429,35 +479,39 @@ function genererRapport() {
         formaterMontant(resultatBenefice.benefice)
     );
 
-    afficherValeur("nombreVentes", ventesPeriode.length);
+    afficherValeur(
+        "nombreVentes",
+        ventesPeriode.length
+    );
 
     afficherValeur(
         "nombreOperations",
-        ventesPeriode.length + remboursementsPeriode.length
+        ventesPeriode.length +
+        remboursementsPeriode.length
     );
 
-    const titre = document.getElementById("titrePeriode");
-
-    if (titre) {
-
-        titre.textContent =
-            (debut ? formaterDate(debut) : "Début") +
-            " au " +
-            (fin ? formaterDate(fin) : "Fin");
-    }
+    afficherValeur(
+        "titrePeriode",
+        (debut ? formaterDate(debut) : "Début") +
+        " au " +
+        (fin ? formaterDate(fin) : "Fin")
+    );
 
     afficherTableauVentes(ventesPeriode);
-    afficherTableauRemboursements(remboursementsPeriode);
 
-    const noteBenefice = document.getElementById("noteBenefice");
+    afficherTableauRemboursements(
+        remboursementsPeriode
+    );
 
-    if (noteBenefice) {
+    const note = document.getElementById("noteBenefice");
 
-        noteBenefice.textContent = resultatBenefice.incomplet
+    if (note) {
 
-            ? "Attention : certaines lignes de vente ne possèdent pas de prix d'achat enregistré. Le bénéfice affiché est incomplet."
+        note.textContent = resultatBenefice.incomplet
 
-            : "Bénéfice brut estimé : chiffre d'affaires moins coût d'achat des produits. Les autres charges ne sont pas déduites.";
+            ? "Attention : certaines lignes ne possèdent pas de prix d'achat. Le bénéfice affiché est incomplet."
+
+            : "Bénéfice brut estimé : chiffre d'affaires moins coût d'achat. Les autres charges ne sont pas déduites.";
     }
 }
 
@@ -467,7 +521,9 @@ function genererRapport() {
 
 function afficherTableauVentes(ventes) {
 
-    const tableau = document.getElementById("tableauRapportVentes");
+    const tableau = document.getElementById(
+        "tableauRapportVentes"
+    );
 
     if (!tableau) return;
 
@@ -530,139 +586,105 @@ function afficherTableauRemboursements(remboursements) {
         return;
     }
 
-    tableau.innerHTML = remboursements.map(function(remboursement) {
+    tableau.innerHTML = remboursements.map(
+        function(remboursement) {
 
-        return `
-            <tr>
-                <td>${formaterDateHeure(remboursement.date)}</td>
-                <td>${echapperHTML(remboursement.numeroVente || "-")}</td>
-                <td>${echapperHTML(remboursement.client || "-")}</td>
-                <td>${formaterMontant(remboursement.montant)}</td>
-            </tr>
-        `;
-
-    }).join("");
+            return `
+                <tr>
+                    <td>${formaterDateHeure(remboursement.date)}</td>
+                    <td>${echapperHTML(remboursement.numeroVente || "-")}</td>
+                    <td>${echapperHTML(remboursement.client || "-")}</td>
+                    <td>${formaterMontant(remboursement.montant)}</td>
+                </tr>
+            `;
+        }
+    ).join("");
 }
 
 // ========================================
-// CREATION DU CONTENU CSV
+// CREATION DU CSV
 // ========================================
 
 function creerContenuCSV() {
 
+    const donnees = chargerDonneesRapport();
+
     const debut = document.getElementById("dateDebut").value;
     const fin = document.getElementById("dateFin").value;
 
-    const donnees = chargerDonneesRapport();
-
-    const ventes = donnees.ventes;
-    const remboursements = donnees.remboursements;
-
-    const nomEtablissement =
-        donnees.parametres.nom || "QUINCAILLERIE MANAGER";
-
-    const ventesPeriode = ventes.filter(function(vente) {
-
-        return dateDansPeriode(vente.date, debut, fin);
-    });
-
-    const remboursementsPeriode = remboursements.filter(function(remboursement) {
-
-        return dateDansPeriode(remboursement.date, debut, fin);
-    });
-
-    const chiffreAffaires = ventesPeriode.reduce(function(total, vente) {
-
-        return total + (Number(vente.montantTotal) || 0);
-
-    }, 0);
-
-    const paiementsInitiaux = calculerPaiementsInitiaux(
-        ventesPeriode,
-        remboursements
+    const ventes = donnees.ventes.filter(
+        vente => dateDansPeriode(vente.date, debut, fin)
     );
 
-    const totalRemboursements = remboursementsPeriode.reduce(
-        function(total, remboursement) {
-
-            return total + (Number(remboursement.montant) || 0);
-
-        }, 0
+    const remboursements = donnees.remboursements.filter(
+        remboursement =>
+            dateDansPeriode(remboursement.date, debut, fin)
     );
 
-    const montantEncaisse = paiementsInitiaux + totalRemboursements;
-
-    const dettesRestantes = ventesPeriode.reduce(function(total, vente) {
-
-        return total + Math.max(
-            0,
-            Number(vente.resteAPayer) || 0
+    const paiementsInitiaux =
+        calculerPaiementsInitiaux(
+            ventes,
+            donnees.remboursements
         );
 
-    }, 0);
+    const totalRemboursements = remboursements.reduce(
+        (total, remboursement) =>
+            total + (Number(remboursement.montant) || 0),
+        0
+    );
 
-    const resultatBenefice = calculerBenefice(ventesPeriode);
+    const chiffreAffaires = ventes.reduce(
+        (total, vente) =>
+            total + (Number(vente.montantTotal) || 0),
+        0
+    );
 
-    const lignes = [];
+    const montantEncaisse =
+        paiementsInitiaux + totalRemboursements;
 
-    lignes.push(["QUINCAILLERIE MANAGER"]);
-    lignes.push([nomEtablissement]);
-    lignes.push(["RAPPORT FINANCIER ET COMMERCIAL"]);
+    const dettes = ventes.reduce(
+        (total, vente) =>
+            total + Math.max(
+                0,
+                Number(vente.resteAPayer) || 0
+            ),
+        0
+    );
 
-    lignes.push([
-        "PERIODE",
-        debut || "Toutes les dates",
-        "AU",
-        fin || "Toutes les dates"
-    ]);
+    const benefice = calculerBenefice(ventes);
 
-    lignes.push([
-        "DATE D'EDITION",
-        obtenirDateHeureLocale()
-    ]);
+    const lignes = [
+        ["QUINCAILLERIE MANAGER"],
+        [donnees.parametres.nom || "QUINCAILLERIE MANAGER"],
+        ["RAPPORT FINANCIER"],
+        ["Période", debut, "au", fin],
+        ["Date d'édition", obtenirDateHeureLocale()],
+        [],
+        ["RESUME FINANCIER"],
+        ["Indicateur", "Montant"],
+        ["Chiffre d'affaires", chiffreAffaires],
+        ["Paiements initiaux", paiementsInitiaux],
+        ["Remboursements", totalRemboursements],
+        ["Total encaissé", montantEncaisse],
+        ["Dettes restantes", dettes],
+        ["Coût d'achat estimé", benefice.coutAchats],
+        ["Bénéfice brut estimé", benefice.benefice],
+        [],
+        ["HISTORIQUE DES VENTES"],
+        [
+            "Date",
+            "Numéro",
+            "Client",
+            "Téléphone",
+            "Mode",
+            "Total FBu",
+            "Payé FBu",
+            "Reste FBu",
+            "Statut"
+        ]
+    ];
 
-    lignes.push([]);
-    lignes.push(["RESUME FINANCIER"]);
-    lignes.push(["INDICATEUR", "MONTANT / VALEUR"]);
-
-    lignes.push(["Chiffre d'affaires", chiffreAffaires]);
-    lignes.push(["Paiements initiaux", paiementsInitiaux]);
-    lignes.push(["Remboursements de la période", totalRemboursements]);
-    lignes.push(["Total des encaissements", montantEncaisse]);
-    lignes.push(["Dettes restantes sur la période", dettesRestantes]);
-    lignes.push(["Coût d'achat estimé", resultatBenefice.coutAchats]);
-    lignes.push(["Bénéfice brut estimé", resultatBenefice.benefice]);
-    lignes.push(["Nombre de ventes", ventesPeriode.length]);
-    lignes.push(["Nombre de remboursements", remboursementsPeriode.length]);
-
-    lignes.push([]);
-    lignes.push(["HISTORIQUE DES VENTES"]);
-
-    lignes.push([
-        "DATE",
-        "NUMERO",
-        "CLIENT",
-        "TELEPHONE",
-        "MODE DE PAIEMENT",
-        "TOTAL FBu",
-        "PAYE FBu",
-        "RESTE FBu",
-        "STATUT"
-    ]);
-
-    let totalGeneral = 0;
-    let totalPaye = 0;
-    let totalReste = 0;
-
-    ventesPeriode.forEach(function(vente) {
-
-        const montant = Number(vente.montantTotal) || 0;
-        const paye = Number(vente.montantPaye) || 0;
-        const reste = Number(vente.resteAPayer) || 0;
-
-        totalGeneral += montant;
-        totalPaye += paye;
-        totalReste += reste;
+    ventes.forEach(function(vente) {
 
         lignes.push([
             vente.date || "",
@@ -670,69 +692,41 @@ function creerContenuCSV() {
             vente.client || "",
             vente.telephone || "",
             vente.modePaiement || "",
-            montant,
-            paye,
-            reste,
+            Number(vente.montantTotal) || 0,
+            Number(vente.montantPaye) || 0,
+            Number(vente.resteAPayer) || 0,
             vente.statut || ""
         ]);
     });
-
-    lignes.push([
-        "",
-        "",
-        "",
-        "",
-        "TOTAL GENERAL",
-        totalGeneral,
-        totalPaye,
-        totalReste,
-        ""
-    ]);
 
     lignes.push([]);
     lignes.push(["HISTORIQUE DES REMBOURSEMENTS"]);
 
     lignes.push([
-        "DATE",
-        "REFERENCE VENTE",
-        "CLIENT",
-        "TELEPHONE",
-        "MONTANT REMBOURSE FBu"
+        "Date",
+        "Référence vente",
+        "Client",
+        "Téléphone",
+        "Montant FBu"
     ]);
 
-    let totalRembourse = 0;
-
-    remboursementsPeriode.forEach(function(remboursement) {
-
-        const montant = Number(remboursement.montant) || 0;
-
-        totalRembourse += montant;
+    remboursements.forEach(function(remboursement) {
 
         lignes.push([
             remboursement.date || "",
             remboursement.numeroVente || "",
             remboursement.client || "",
             remboursement.telephone || "",
-            montant
+            Number(remboursement.montant) || 0
         ]);
     });
 
-    lignes.push([
-        "",
-        "",
-        "",
-        "TOTAL GENERAL",
-        totalRembourse
-    ]);
-
-    lignes.push([]);
-    lignes.push(["FIN DU RAPPORT"]);
-    lignes.push([nomEtablissement]);
-    lignes.push(["Document généré par QUINCAILLERIE MANAGER"]);
-
     function formaterCellule(valeur) {
 
-        if (typeof valeur === "number" && Number.isFinite(valeur)) {
+        if (
+            typeof valeur === "number" &&
+            Number.isFinite(valeur)
+        ) {
             return String(valeur);
         }
 
@@ -745,11 +739,9 @@ function creerContenuCSV() {
         return '"' + texte.replace(/"/g, '""') + '"';
     }
 
-    return "\uFEFF" + lignes.map(function(ligne) {
-
-        return ligne.map(formaterCellule).join(";");
-
-    }).join("\r\n");
+    return "\uFEFF" + lignes.map(
+        ligne => ligne.map(formaterCellule).join(";")
+    ).join("\r\n");
 }
 
 // ========================================
@@ -760,26 +752,50 @@ function exporterRapportCSV() {
 
     if (!verifierPeriode()) return;
 
-    const contenu = creerContenuCSV();
+    try {
 
-    const fichier = new Blob(
-        [contenu],
-        { type: "text/csv;charset=utf-8;" }
-    );
+        const contenu = creerContenuCSV();
 
-    const nomFichier =
-        "RAPPORT_QUINCAILLERIE_" +
-        obtenirDateLocale() +
-        ".csv";
+        const blob = new Blob(
+            [contenu],
+            { type: "text/csv;charset=utf-8;" }
+        );
 
-    if (window.cordova) {
+        const nomFichier =
+            "RAPPORT_QUINCAILLERIE_" +
+            obtenirDateLocale() +
+            ".csv";
 
-        sauvegarderCSVAndroid(fichier, nomFichier);
+        if (window.cordova) {
 
-        return;
+            sauvegarderCSVAndroid(
+                blob,
+                nomFichier
+            );
+
+        } else {
+
+            telechargerDansNavigateur(
+                blob,
+                nomFichier
+            );
+        }
+
+    } catch (erreur) {
+
+        console.error(erreur);
+
+        alert("Impossible de générer le rapport CSV.");
     }
+}
 
-    const url = URL.createObjectURL(fichier);
+// ========================================
+// TELECHARGEMENT NAVIGATEUR
+// ========================================
+
+function telechargerDansNavigateur(blob, nomFichier) {
+
+    const url = URL.createObjectURL(blob);
 
     const lien = document.createElement("a");
 
@@ -796,14 +812,14 @@ function exporterRapportCSV() {
 
         URL.revokeObjectURL(url);
 
-    }, 2000);
+    }, 3000);
 }
 
 // ========================================
-// ENREGISTREMENT CSV SUR ANDROID
+// SAUVEGARDE CSV ANDROID
 // ========================================
 
-function sauvegarderCSVAndroid(fichier, nomFichier) {
+function sauvegarderCSVAndroid(blob, nomFichier) {
 
     if (
         !window.resolveLocalFileSystemURL ||
@@ -811,7 +827,7 @@ function sauvegarderCSVAndroid(fichier, nomFichier) {
         !cordova.file
     ) {
 
-        alert("Le service de fichiers Android n'est pas disponible.");
+        alert("Le service de fichiers Android est indisponible.");
 
         return;
     }
@@ -822,7 +838,7 @@ function sauvegarderCSVAndroid(fichier, nomFichier) {
 
     if (!dossier) {
 
-        alert("Impossible de trouver le dossier de sauvegarde.");
+        alert("Dossier de sauvegarde introuvable.");
 
         return;
     }
@@ -849,57 +865,18 @@ function sauvegarderCSVAndroid(fichier, nomFichier) {
 
                                 console.error(erreur);
 
-                                alert("Erreur pendant l'enregistrement du CSV.");
+                                alert("Erreur d'écriture du rapport CSV.");
                             };
 
                             writer.onwriteend = function() {
 
-                                const chemin = entreeFichier.nativeURL;
+                                const chemin =
+                                    entreeFichier.nativeURL;
 
-                                if (
-                                    window.plugins &&
-                                    window.plugins.socialsharing
-                                ) {
-
-                                    try {
-
-                                        const partage =
-                                            window.plugins.socialsharing.share(
-                                                "Voici le rapport de QUINCAILLERIE MANAGER.",
-                                                "Rapport de la quincaillerie",
-                                                chemin,
-                                                null
-                                            );
-
-                                        if (
-                                            partage &&
-                                            typeof partage.then === "function"
-                                        ) {
-
-                                            partage.catch(function(erreur) {
-
-                                                console.error(erreur);
-
-                                                alert("Le fichier est enregistré, mais le partage a échoué.");
-                                            });
-                                        }
-
-                                    } catch (erreur) {
-
-                                        console.error(erreur);
-
-                                        alert("Le fichier est enregistré, mais le partage a échoué.");
-                                    }
-
-                                } else {
-
-                                    alert(
-                                        "Le CSV est enregistré dans le stockage de l'application. Le service de partage est indisponible."
-                                    );
-                                }
+                                partagerFichierCSV(chemin);
                             };
 
-                            writer.write(fichier);
+                            writer.write(blob);
                         },
 
                         function(erreur) {
@@ -915,7 +892,7 @@ function sauvegarderCSVAndroid(fichier, nomFichier) {
 
                     console.error(erreur);
 
-                    alert("Impossible d'accéder au dossier de sauvegarde.");
+                    alert("Impossible d'accéder au fichier CSV.");
                 }
             );
         },
@@ -924,9 +901,212 @@ function sauvegarderCSVAndroid(fichier, nomFichier) {
 
             console.error(erreur);
 
-            alert("Impossible d'ouvrir le stockage Android.");
+            alert("Impossible d'accéder au stockage Android.");
         }
     );
+}
+
+// ========================================
+// PARTAGE DU FICHIER
+// ========================================
+
+function partagerFichierCSV(chemin) {
+
+    if (
+        !window.plugins ||
+        !window.plugins.socialsharing
+    ) {
+
+        alert(
+            "Le rapport est enregistré dans le stockage de l'application, mais le partage est indisponible."
+        );
+
+        return;
+    }
+
+    try {
+
+        const resultat =
+            window.plugins.socialsharing.share(
+                "Voici votre rapport QUINCAILLERIE MANAGER.",
+                "Rapport commercial",
+                chemin,
+                null
+            );
+
+        if (
+            resultat &&
+            typeof resultat.then === "function"
+        ) {
+
+            resultat.then(function() {
+
+                console.log("Partage terminé.");
+
+            }).catch(function(erreur) {
+
+                console.error(erreur);
+
+                alert("Le partage du rapport a échoué.");
+            });
+        }
+
+    } catch (erreur) {
+
+        console.error(erreur);
+
+        alert("Impossible d'ouvrir le partage Android.");
+    }
+}
+
+// ========================================
+// RAPPORT IMPRIMABLE
+// ========================================
+
+function creerHTMLRapportImprimable() {
+
+    genererRapport();
+
+    const debut = document.getElementById("dateDebut").value;
+    const fin = document.getElementById("dateFin").value;
+
+    const nom = lireDonnees(
+        "quincaillerie_parametres"
+    ).nom || "QUINCAILLERIE MANAGER";
+
+    const ventes = rapportActuel.ventes;
+    const remboursements = rapportActuel.remboursements;
+
+    const lignesVentes = ventes.map(function(vente) {
+
+        return `
+            <tr>
+                <td>${echapperHTML(vente.numero || "-")}</td>
+                <td>${formaterDate(vente.date)}</td>
+                <td>${echapperHTML(vente.client || "-")}</td>
+                <td>${formaterMontant(vente.montantTotal)}</td>
+                <td>${formaterMontant(vente.montantPaye)}</td>
+                <td>${formaterMontant(vente.resteAPayer)}</td>
+            </tr>
+        `;
+
+    }).join("");
+
+    const lignesRemboursements = remboursements.map(
+        function(remboursement) {
+
+            return `
+                <tr>
+                    <td>${formaterDate(remboursement.date)}</td>
+                    <td>${echapperHTML(remboursement.numeroVente || "-")}</td>
+                    <td>${echapperHTML(remboursement.client || "-")}</td>
+                    <td>${formaterMontant(remboursement.montant)}</td>
+                </tr>
+            `;
+        }
+    ).join("");
+
+    return `
+        <!DOCTYPE html>
+        <html lang="fr">
+        <head>
+            <meta charset="UTF-8">
+
+            <title>Rapport commercial</title>
+
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    padding: 20px;
+                    color: #222;
+                }
+
+                h1, h2 {
+                    color: #123b68;
+                }
+
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-bottom: 25px;
+                }
+
+                th, td {
+                    border: 1px solid #ccc;
+                    padding: 8px;
+                    font-size: 11px;
+                    text-align: left;
+                }
+
+                th {
+                    background: #e8f0fa;
+                }
+
+                @page {
+                    size: A4 landscape;
+                    margin: 12mm;
+                }
+            </style>
+        </head>
+
+        <body>
+
+            <h1>${echapperHTML(nom)}</h1>
+
+            <h2>RAPPORT COMMERCIAL ET FINANCIER</h2>
+
+            <p>
+                Période :
+                ${formaterDate(debut)}
+                au
+                ${formaterDate(fin)}
+            </p>
+
+            <p>
+                Édité le : ${obtenirDateHeureLocale()}
+            </p>
+
+            <h2>Historique des ventes</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Numéro</th>
+                        <th>Date</th>
+                        <th>Client</th>
+                        <th>Total</th>
+                        <th>Payé</th>
+                        <th>Reste</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${lignesVentes}
+                </tbody>
+            </table>
+
+            <h2>Historique des remboursements</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Vente</th>
+                        <th>Client</th>
+                        <th>Montant</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    ${lignesRemboursements}
+                </tbody>
+            </table>
+
+            <p>Document généré par QUINCAILLERIE MANAGER.</p>
+
+        </body>
+        </html>
+    `;
 }
 
 // ========================================
@@ -937,121 +1117,42 @@ function exporterRapportPDF() {
 
     if (!verifierPeriode()) return;
 
-    genererRapport();
+    try {
 
-    const contenu = document.body.cloneNode(true);
+        const html = creerHTMLRapportImprimable();
 
-    contenu.querySelectorAll(
-        "button, script, nav, .no-print"
-    ).forEach(function(element) {
+        if (window.cordova) {
 
-        element.remove();
-    });
+            alert(
+                "Le rapport imprimable est préparé. Pour obtenir un PDF sur Android, il faut utiliser une fonction de génération PDF compatible ou ouvrir ce document dans une application adaptée."
+            );
 
-    contenu.querySelectorAll("input").forEach(function(input) {
+            return;
+        }
 
-        const remplacement = document.createElement("span");
+        const fenetre = window.open("", "_blank");
 
-        remplacement.textContent = input.value || "-";
+        if (!fenetre) {
 
-        input.replaceWith(remplacement);
-    });
+            alert("Impossible d'ouvrir le rapport.");
 
-    let styles = `
-        <style>
-            body {
-                font-family: Arial, sans-serif;
-                color: #222;
-                background: white;
-                padding: 20px;
-            }
+            return;
+        }
 
-            h1, h2, h3 {
-                color: #123b68;
-            }
+        fenetre.document.open();
+        fenetre.document.write(html);
+        fenetre.document.close();
 
-            table {
-                width: 100%;
-                border-collapse: collapse;
-                margin-bottom: 20px;
-                font-size: 11px;
-            }
+        fenetre.onload = function() {
 
-            th, td {
-                border: 1px solid #ccc;
-                padding: 7px;
-                text-align: left;
-            }
+            fenetre.focus();
+            fenetre.print();
+        };
 
-            th {
-                background: #e8f0fa;
-            }
+    } catch (erreur) {
 
-            @page {
-                size: A4 landscape;
-                margin: 12mm;
-            }
+        console.error(erreur);
 
-            * {
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-        </style>
-    `;
-
-    document.querySelectorAll("style").forEach(function(style) {
-
-        styles += style.outerHTML;
-    });
-
-    const html = `
-        <!DOCTYPE html>
-        <html lang="fr">
-        <head>
-            <meta charset="UTF-8">
-            <title>Rapport QUINCAILLERIE MANAGER</title>
-            ${styles}
-        </head>
-        <body>
-            ${contenu.innerHTML}
-        </body>
-        </html>
-    `;
-
-    if (
-        window.cordova &&
-        cordova.plugins &&
-        cordova.plugins.printer
-    ) {
-
-        cordova.plugins.printer.print(
-            html,
-            {
-                name: "Rapport QUINCAILLERIE MANAGER",
-                orientation: "landscape",
-                monochrome: false
-            }
-        );
-
-        return;
+        alert("Impossible de préparer le rapport imprimable.");
     }
-
-    const fenetre = window.open("", "_blank");
-
-    if (!fenetre) {
-
-        alert("Autorisez l'ouverture de fenêtres pour imprimer le rapport.");
-
-        return;
-    }
-
-    fenetre.document.open();
-    fenetre.document.write(html);
-    fenetre.document.close();
-
-    fenetre.onload = function() {
-        fenetre.focus();
-
-        fenetre.print();
-    };
 }
