@@ -256,11 +256,11 @@
     <header class="dette-header">
         <div>
             <h1>Gestion des dettes clients</h1>
-            <p>Suivi des crÃ©dits et des remboursements</p>
+            <p>Suivi des crédits et des remboursements</p>
         </div>
 
         <a href="dashboard.html" class="dette-btn">
-            â† Tableau de bord
+            ← Tableau de bord
         </a>
     </header>
 
@@ -272,12 +272,12 @@
         </div>
 
         <div class="dette-stat">
-            Nombre de ventes impayÃ©es
+            Nombre de ventes impayées
             <strong id="nombreDettes">0</strong>
         </div>
 
         <div class="dette-stat">
-            Remboursements enregistrÃ©s
+            Remboursements enregistrés
             <strong id="totalRemboursements">0 FBu</strong>
         </div>
 
@@ -287,7 +287,7 @@
 
         <h2>Enregistrer un remboursement</h2>
         <p class="dette-info">
-            SÃ©lectionne une vente Ã  crÃ©dit puis indique le montant reÃ§u.
+            Sélectionne une vente à crédit puis indique le montant reçu.
         </p>
 
         <form id="remboursementForm">
@@ -307,7 +307,7 @@
                 </div>
 
                 <div class="dette-form-group">
-                    <label for="telephoneDette">TÃ©lÃ©phone</label>
+                    <label for="telephoneDette">Téléphone</label>
                     <input type="text" id="telephoneDette" readonly>
                 </div>
 
@@ -318,7 +318,7 @@
 
                 <div class="dette-form-group">
                     <label for="montantRemboursement">
-                        Montant remboursÃ© (FBu)
+                        Montant remboursé (FBu)
                     </label>
                     <input
                         type="number"
@@ -361,12 +361,12 @@
 
                 <thead>
                     <tr>
-                        <th>NumÃ©ro</th>
+                        <th>Numéro</th>
                         <th>Date</th>
                         <th>Client</th>
-                        <th>TÃ©lÃ©phone</th>
+                        <th>Téléphone</th>
                         <th>Montant total</th>
-                        <th>DÃ©jÃ  payÃ©</th>
+                        <th>Déjà payé</th>
                         <th>Reste</th>
                         <th>Statut</th>
                     </tr>
@@ -395,17 +395,17 @@
                 <thead>
                     <tr>
                         <th>Date</th>
-                        <th>NumÃ©ro de vente</th>
+                        <th>Numéro de vente</th>
                         <th>Client</th>
-                        <th>TÃ©lÃ©phone</th>
-                        <th>Montant remboursÃ©</th>
+                        <th>Téléphone</th>
+                        <th>Montant remboursé</th>
                     </tr>
                 </thead>
 
                 <tbody id="historiqueRemboursements">
                     <tr>
                         <td colspan="5" class="dette-empty">
-                            Aucun remboursement enregistrÃ©.
+                            Aucun remboursement enregistré.
                         </td>
                     </tr>
                 </tbody>
@@ -419,6 +419,8 @@
 
 <script src="js/dettes.js"></script>
 
+    <script src="js/profil.js"></script>
 </body>
 </html>
+
 

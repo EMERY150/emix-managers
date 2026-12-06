@@ -1,4 +1,4 @@
-﻿
+
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>ParamÃ¨tres - EMIX MANAGER</title>
+    <title>Paramètres - EMIX MANAGER</title>
 
     <link rel="stylesheet" href="css/style.css">
 
@@ -18,16 +18,23 @@
         }
 
         .parametres-card {
-            background: white;
+            background: #ffffff;
             padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,.08);
+            border-radius: 14px;
+            border-top: 4px solid #F5C928;
+            box-shadow: 0 5px 18px rgba(18, 59, 115, .08);
             margin-bottom: 25px;
         }
 
         .parametres-card h2 {
-            color: #174b83;
+            color: #123B73;
+            margin-bottom: 15px;
+        }
+
+        .parametres-card > p {
+            color: #64748b;
             margin-bottom: 20px;
+            line-height: 1.6;
         }
 
         .champ {
@@ -38,17 +45,26 @@
             display: block;
             margin-bottom: 7px;
             font-weight: 600;
+            color: #123B73;
         }
 
         .champ input,
         .champ textarea,
         .champ select {
             width: 100%;
-            padding: 12px;
+            padding: 13px;
             border: 1px solid #ccd5df;
-            border-radius: 7px;
+            border-radius: 8px;
             box-sizing: border-box;
             font-size: 15px;
+            background: #f8faff;
+        }
+
+        .champ input:focus,
+        .champ textarea:focus {
+            outline: none;
+            border-color: #1D5BA5;
+            box-shadow: 0 0 0 3px rgba(29, 91, 165, .12);
         }
 
         .actions {
@@ -60,27 +76,33 @@
 
         .actions button,
         .bouton-retour {
-            padding: 12px 18px;
+            padding: 13px 18px;
             border: none;
-            border-radius: 7px;
+            border-radius: 8px;
             cursor: pointer;
             text-decoration: none;
             display: inline-block;
+            font-weight: bold;
         }
 
         .bouton-enregistrer {
-            background: #1769aa;
+            background: #123B73;
             color: white;
         }
 
+        .bouton-enregistrer:hover {
+            background: #1D5BA5;
+        }
+
         .bouton-retour {
-            background: #e7edf3;
-            color: #173b5e;
+            background: #F5C928;
+            color: #123B73;
         }
 
         .settings-message {
             margin-top: 15px;
             font-weight: bold;
+            line-height: 1.5;
         }
 
         .settings-message.success {
@@ -92,16 +114,58 @@
         }
 
         .apercu-ligne {
-            padding: 12px;
+            padding: 13px;
             border-bottom: 1px solid #e5eaf0;
+            overflow-wrap: anywhere;
         }
 
         .apercu-ligne strong {
-            color: #174b83;
+            color: #123B73;
         }
 
         .apercu-ligne:last-child {
             border-bottom: none;
+        }
+
+        .compte-card {
+            border-top-color: #F5C928;
+        }
+
+        .securite-note {
+            background: #fff9df;
+            border-left: 4px solid #F5C928;
+            padding: 13px;
+            border-radius: 6px;
+            color: #123B73;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .topbar {
+            border-bottom: 4px solid #F5C928;
+        }
+
+        .topbar-brand {
+            color: white;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        @media (max-width: 550px) {
+            .parametres-container {
+                padding: 12px;
+                margin: 15px auto;
+            }
+
+            .parametres-card {
+                padding: 18px;
+            }
+
+            .actions button,
+            .bouton-retour {
+                width: 100%;
+                text-align: center;
+            }
         }
     </style>
 </head>
@@ -110,29 +174,31 @@
 
     <header class="topbar">
         <div class="topbar-brand">
-            EMIX MANAGER
+            <div>
+                <h1>EMIX</h1>
+                <span>MANAGER</span>
+            </div>
         </div>
     </header>
 
     <main class="parametres-container">
 
-        <!-- FORMULAIRE -->
+        <!-- INFORMATIONS DE L'ETABLISSEMENT -->
 
         <section class="parametres-card">
 
-            <h2>ParamÃ¨tres de l'Ã©tablissement</h2>
+            <h2>Paramètres de l'établissement</h2>
 
             <p>
                 Renseignez les informations de votre établissement.
-                Elles pourront apparaÃ®tre sur les documents de gestion.
+                Elles pourront apparaître sur les documents de gestion.
             </p>
 
             <form id="settingsForm">
 
                 <div class="champ">
-
                     <label for="nomEtablissement">
-                        Nom de l'Ã©tablissement *
+                        Nom de l'établissement *
                     </label>
 
                     <input
@@ -141,56 +207,40 @@
                         maxlength="100"
                         required
                     >
-
                 </div>
 
                 <div class="champ">
-
-                    <label for="nifEtablissement">
-                        NIF
-                    </label>
+                    <label for="nifEtablissement">NIF</label>
 
                     <input
                         type="text"
                         id="nifEtablissement"
                         maxlength="50"
                     >
-
                 </div>
 
                 <div class="champ">
-
-                    <label for="telephoneEtablissement">
-                        TÃ©lÃ©phone
-                    </label>
+                    <label for="telephoneEtablissement">Téléphone</label>
 
                     <input
                         type="tel"
                         id="telephoneEtablissement"
                         maxlength="30"
                     >
-
                 </div>
 
                 <div class="champ">
-
-                    <label for="adresseEtablissement">
-                        Adresse
-                    </label>
+                    <label for="adresseEtablissement">Adresse</label>
 
                     <textarea
                         id="adresseEtablissement"
                         rows="3"
                         maxlength="250"
                     ></textarea>
-
                 </div>
 
                 <div class="champ">
-
-                    <label for="deviseEtablissement">
-                        Devise *
-                    </label>
+                    <label for="deviseEtablissement">Devise *</label>
 
                     <input
                         type="text"
@@ -199,7 +249,6 @@
                         maxlength="10"
                         required
                     >
-
                 </div>
 
                 <div class="actions">
@@ -208,7 +257,7 @@
                         type="submit"
                         class="bouton-enregistrer"
                     >
-                        Enregistrer les paramÃ¨tres
+                        Enregistrer les paramètres
                     </button>
 
                     <a
@@ -230,30 +279,124 @@
 
         </section>
 
+        <!-- SECURITE ET IDENTIFIANTS -->
+
+        <section class="parametres-card compte-card">
+
+            <h2>🔐 Sécurité du compte EMIX</h2>
+
+            <p>
+                Modifiez le nom d'utilisateur et le mot de passe
+                utilisés pour accéder à EMIX MANAGER.
+            </p>
+
+            <div class="securite-note">
+                Pour votre sécurité, le mot de passe actuel est
+                obligatoire avant toute modification.
+            </div>
+
+            <form id="compteForm">
+
+                <div class="champ">
+                    <label for="nouvelUtilisateur">
+                        Nouveau nom d'utilisateur
+                    </label>
+
+                    <input
+                        type="text"
+                        id="nouvelUtilisateur"
+                        maxlength="40"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="champ">
+                    <label for="ancienMotDePasse">
+                        Mot de passe actuel
+                    </label>
+
+                    <input
+                        type="password"
+                        id="ancienMotDePasse"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <div class="champ">
+                    <label for="nouveauMotDePasse">
+                        Nouveau mot de passe
+                    </label>
+
+                    <input
+                        type="password"
+                        id="nouveauMotDePasse"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <div class="champ">
+                    <label for="confirmationMotDePasse">
+                        Confirmer le nouveau mot de passe
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirmationMotDePasse"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <div class="actions">
+
+                    <button
+                        type="submit"
+                        class="bouton-enregistrer"
+                    >
+                        Modifier mes identifiants
+                    </button>
+
+                </div>
+
+            </form>
+
+            <p
+                id="compteMessage"
+                class="settings-message"
+                aria-live="polite"
+            ></p>
+
+        </section>
+
         <!-- APERCU DES PARAMETRES -->
 
         <section class="parametres-card">
 
-            <h2>AperÃ§u des informations</h2>
+            <h2>Aperçu des informations</h2>
 
             <div class="apercu-ligne">
-                <strong>Ã‰tablissement :</strong>
-                <span id="apercuNom">Non configurÃ©</span>
+                <strong>Établissement :</strong>
+                <span id="apercuNom">Non configuré</span>
             </div>
 
             <div class="apercu-ligne">
                 <strong>NIF :</strong>
-                <span id="apercuNif">Non renseignÃ©</span>
+                <span id="apercuNif">Non renseigné</span>
             </div>
 
             <div class="apercu-ligne">
-                <strong>TÃ©lÃ©phone :</strong>
-                <span id="apercuTelephone">Non renseignÃ©</span>
+                <strong>Téléphone :</strong>
+                <span id="apercuTelephone">Non renseigné</span>
             </div>
 
             <div class="apercu-ligne">
                 <strong>Adresse :</strong>
-                <span id="apercuAdresse">Non renseignÃ©e</span>
+                <span id="apercuAdresse">Non renseignée</span>
             </div>
 
             <div class="apercu-ligne">
@@ -267,6 +410,6 @@
 
     <script src="js/parametres.js"></script>
 
+    <script src="js/profil.js"></script>
 </body>
 </html>
-

@@ -1,4 +1,4 @@
-﻿
+
 /* ==========================================
    EMIX MANAGER
    MODULE DE GESTION DES PRODUITS
@@ -142,7 +142,7 @@ function afficherProduits() {
         tableau.innerHTML = `
             <tr>
                 <td colspan="7" style="padding:20px;text-align:center;">
-                    Aucun produit trouvÃ©.
+                    Aucun produit trouvé.
                 </td>
             </tr>
         `;

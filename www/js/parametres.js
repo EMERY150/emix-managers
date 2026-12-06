@@ -7,6 +7,7 @@
 // ============================================
 
 const CLE_PARAMETRES = "quincaillerie_parametres";
+const CLE_IDENTIFIANTS = "emix_identifiants";
 
 // ============================================
 // INITIALISATION
@@ -18,20 +19,23 @@ function initialiserParametres() {
 
     const formulaire = document.getElementById("settingsForm");
 
-    if (!formulaire) {
-        console.error("Formulaire des paramÃ¨tres introuvable.");
-        return;
+    if (formulaire && formulaire.dataset.initialise !== "oui") {
+
+        formulaire.dataset.initialise = "oui";
+
+        chargerParametres();
+
+        formulaire.addEventListener("submit", enregistrerParametres);
     }
 
-    if (formulaire.dataset.initialise === "oui") {
-        return;
+    const compteForm = document.getElementById("compteForm");
+
+    if (compteForm && compteForm.dataset.initialise !== "oui") {
+
+        compteForm.dataset.initialise = "oui";
+
+        compteForm.addEventListener("submit", modifierIdentifiants);
     }
-
-    formulaire.dataset.initialise = "oui";
-
-    chargerParametres();
-
-    formulaire.addEventListener("submit", enregistrerParametres);
 }
 
 // ============================================
@@ -60,7 +64,7 @@ function lireParametres() {
 
     } catch (erreur) {
 
-        console.error("Erreur de lecture des paramÃ¨tres :", erreur);
+        console.error("Erreur de lecture des paramètres :", erreur);
 
         return {};
     }
@@ -75,10 +79,15 @@ function chargerParametres() {
     const parametres = lireParametres();
 
     const champs = {
+
         nomEtablissement: parametres.nom || "",
+
         telephoneEtablissement: parametres.telephone || "",
+
         nifEtablissement: parametres.nif || "",
+
         adresseEtablissement: parametres.adresse || "",
+
         deviseEtablissement: parametres.devise || "FBu"
     };
 
@@ -111,8 +120,6 @@ function enregistrerParametres(event) {
         return champ ? champ.value.trim() : "";
     };
 
-    const champDevise = document.getElementById("deviseEtablissement");
-
     const parametres = {
 
         nom: obtenirValeur("nomEtablissement"),
@@ -123,10 +130,8 @@ function enregistrerParametres(event) {
 
         adresse: obtenirValeur("adresseEtablissement"),
 
-        devise: champDevise ? champDevise.value : "FBu"
+        devise: obtenirValeur("deviseEtablissement") || "FBu"
     };
-
-    // VÃ©rifier le nom de l'Ã©tablissement
 
     if (!parametres.nom) {
 
@@ -138,19 +143,15 @@ function enregistrerParametres(event) {
         return;
     }
 
-    // VÃ©rifier la devise
-
     if (!parametres.devise) {
 
         afficherMessage(
-            "Veuillez sÃ©lectionner une devise.",
+            "Veuillez sélectionner une devise.",
             "error"
         );
 
         return;
     }
-
-    // Conserver les anciennes donnÃ©es en cas d'erreur
 
     const anciennesDonnees = localStorage.getItem(CLE_PARAMETRES);
 
@@ -170,21 +171,19 @@ function enregistrerParametres(event) {
             verification.nom !== parametres.nom ||
             verification.devise !== parametres.devise
         ) {
-            throw new Error("VÃ©rification de sauvegarde Ã©chouÃ©e.");
+            throw new Error("Vérification de sauvegarde échouée.");
         }
 
         afficherApercu(parametres);
 
         afficherMessage(
-            "Les paramÃ¨tres ont Ã©tÃ© enregistrÃ©s avec succÃ¨s.",
+            "Les paramètres ont été enregistrés avec succès.",
             "success"
         );
 
     } catch (erreur) {
 
         console.error("Erreur d'enregistrement :", erreur);
-
-        // Restaurer les anciennes donnÃ©es
 
         try {
 
@@ -202,41 +201,33 @@ function enregistrerParametres(event) {
 
         } catch (erreurRestauration) {
 
-            console.error(
-                "Erreur de restauration des paramÃ¨tres :",
-                erreurRestauration
-            );
+            console.error("Erreur de restauration :", erreurRestauration);
         }
 
         afficherMessage(
-            "Impossible d'enregistrer les paramÃ¨tres sur cet appareil.",
+            "Impossible d'enregistrer les paramètres sur cet appareil.",
             "error"
         );
     }
 }
 
 // ============================================
-// AFFICHER L'APERÃ‡U
+// AFFICHER L'APERCU
 // ============================================
 
 function afficherApercu(parametres) {
 
     const valeurs = {
 
-        apercuNom:
-            parametres.nom || "Non configurÃ©",
+        apercuNom: parametres.nom || "Non configuré",
 
-        apercuTelephone:
-            parametres.telephone || "Non renseignÃ©",
+        apercuTelephone: parametres.telephone || "Non renseigné",
 
-        apercuNif:
-            parametres.nif || "Non renseignÃ©",
+        apercuNif: parametres.nif || "Non renseigné",
 
-        apercuAdresse:
-            parametres.adresse || "Non renseignÃ©e",
+        apercuAdresse: parametres.adresse || "Non renseignée",
 
-        apercuDevise:
-            parametres.devise || "FBu"
+        apercuDevise: parametres.devise || "FBu"
     };
 
     Object.entries(valeurs).forEach(([id, valeur]) => {
@@ -250,7 +241,202 @@ function afficherApercu(parametres) {
 }
 
 // ============================================
-// AFFICHER UN MESSAGE
+// LIRE LES IDENTIFIANTS
+// ============================================
+
+function obtenirIdentifiants() {
+
+    try {
+
+        const donnees = localStorage.getItem(CLE_IDENTIFIANTS);
+
+        if (donnees) {
+
+            const identifiants = JSON.parse(donnees);
+
+            if (
+                identifiants &&
+                identifiants.utilisateur &&
+                identifiants.motDePasse
+            ) {
+                return identifiants;
+            }
+        }
+
+    } catch (erreur) {
+
+        console.error("Erreur de lecture des identifiants :", erreur);
+    }
+
+    return {
+        utilisateur: "GUSTAVE",
+        motDePasse: "12345678"
+    };
+}
+
+// ============================================
+// MODIFIER LE NOM ET LE MOT DE PASSE
+// ============================================
+
+function modifierIdentifiants(event) {
+
+    event.preventDefault();
+
+    const champUtilisateur =
+        document.getElementById("nouvelUtilisateur");
+
+    const champAncien =
+        document.getElementById("ancienMotDePasse");
+
+    const champNouveau =
+        document.getElementById("nouveauMotDePasse");
+
+    const champConfirmation =
+        document.getElementById("confirmationMotDePasse");
+
+    if (
+        !champUtilisateur ||
+        !champAncien ||
+        !champNouveau ||
+        !champConfirmation
+    ) {
+        afficherMessageCompte(
+            "Formulaire de sécurité introuvable.",
+            "error"
+        );
+
+        return;
+    }
+
+    const utilisateur = champUtilisateur.value.trim();
+
+    const ancien = champAncien.value;
+
+    const nouveau = champNouveau.value;
+
+    const confirmation = champConfirmation.value;
+
+    const identifiantsActuels = obtenirIdentifiants();
+
+    // Vérifier les champs
+
+    if (!utilisateur || !ancien || !nouveau || !confirmation) {
+
+        afficherMessageCompte(
+            "Veuillez remplir tous les champs.",
+            "error"
+        );
+
+        return;
+    }
+
+    // Vérifier le mot de passe actuel
+
+    if (ancien !== identifiantsActuels.motDePasse) {
+
+        afficherMessageCompte(
+            "Le mot de passe actuel est incorrect.",
+            "error"
+        );
+
+        return;
+    }
+
+    // Vérifier la longueur du nouveau mot de passe
+
+    if (nouveau.length < 8) {
+
+        afficherMessageCompte(
+            "Le nouveau mot de passe doit contenir au moins 8 caractères.",
+            "error"
+        );
+
+        return;
+    }
+
+    // Vérifier la confirmation
+
+    if (nouveau !== confirmation) {
+
+        afficherMessageCompte(
+            "Les deux nouveaux mots de passe ne correspondent pas.",
+            "error"
+        );
+
+        return;
+    }
+
+    // Préparer les nouveaux identifiants
+
+    const nouveauxIdentifiants = {
+
+        utilisateur: utilisateur,
+
+        motDePasse: nouveau
+    };
+
+    const anciennesDonnees =
+        localStorage.getItem(CLE_IDENTIFIANTS);
+
+    try {
+
+        localStorage.setItem(
+            CLE_IDENTIFIANTS,
+            JSON.stringify(nouveauxIdentifiants)
+        );
+
+        const verification = JSON.parse(
+            localStorage.getItem(CLE_IDENTIFIANTS)
+        );
+
+        if (
+            verification.utilisateur !== utilisateur ||
+            verification.motDePasse !== nouveau
+        ) {
+            throw new Error("Vérification des identifiants échouée.");
+        }
+
+        document.getElementById("compteForm").reset();
+
+        afficherMessageCompte(
+            "Identifiants modifiés avec succès. Utilisez-les à votre prochaine connexion.",
+            "success"
+        );
+
+    } catch (erreur) {
+
+        console.error("Erreur de modification :", erreur);
+
+        // Restaurer les anciens identifiants
+
+        try {
+
+            if (anciennesDonnees === null) {
+
+                localStorage.removeItem(CLE_IDENTIFIANTS);
+
+            } else {
+
+                localStorage.setItem(
+                    CLE_IDENTIFIANTS,
+                    anciennesDonnees
+                );
+            }
+
+        } catch (erreurRestauration) {
+
+            console.error("Erreur de restauration :", erreurRestauration);
+        }
+
+        afficherMessageCompte(
+            "Impossible d'enregistrer les nouveaux identifiants.",
+            "error"
+        );
+    }
+}
+
+// ============================================
+// AFFICHER LES MESSAGES
 // ============================================
 
 function afficherMessage(texte, type = "") {
@@ -268,12 +454,26 @@ function afficherMessage(texte, type = "") {
     }
 }
 
+function afficherMessageCompte(texte, type = "") {
+
+    const message = document.getElementById("compteMessage");
+
+    if (!message) return;
+
+    message.textContent = texte;
+
+    message.className = "settings-message";
+
+    if (type) {
+        message.classList.add(type);
+    }
+}
+
 // ============================================
-// REINITIALISER L'APERÃ‡U
+// REINITIALISER L'APERCU
 // ============================================
 
 function reinitialiserApercu() {
 
     chargerParametres();
 }
-

@@ -14,6 +14,10 @@ let rapportActuel = {
 
 let rapportsInitialises = false;
 
+const CLE_RAPPORT_VENTES = "quincaillerie_ventes";
+const CLE_RAPPORT_REMBOURSEMENTS = "quincaillerie_remboursements";
+const CLE_RAPPORT_PARAMETRES = "quincaillerie_parametres";
+
 // ========================================
 // INITIALISATION
 // ========================================
@@ -54,6 +58,43 @@ function initialiserRapports() {
     afficherNomEtablissement();
 
     genererRapport();
+}
+
+// ========================================
+// LECTURE DES DONNEES
+// ========================================
+
+function lireDonneesRapport(cle) {
+
+    try {
+
+        const donnees = JSON.parse(localStorage.getItem(cle));
+
+        return donnees;
+
+    } catch (erreur) {
+
+        console.error("Erreur de lecture :", cle, erreur);
+
+        return null;
+    }
+}
+
+function chargerDonneesRapport() {
+
+    const ventes = lireDonneesRapport(CLE_RAPPORT_VENTES);
+
+    const remboursements = lireDonneesRapport(
+        CLE_RAPPORT_REMBOURSEMENTS
+    );
+
+    rapportActuel.ventes = Array.isArray(ventes)
+        ? ventes
+        : [];
+
+    rapportActuel.remboursements = Array.isArray(remboursements)
+        ? remboursements
+        : [];
 }
 
 // ========================================
@@ -103,277 +144,164 @@ function formaterDateHeure(date) {
     return valeur.toLocaleString("fr-FR");
 }
 
+function obtenirDateOperation(date) {
+
+    if (!date) return "";
+
+    return String(date).slice(0, 10);
+}
+
 function dateDansPeriode(date, debut, fin) {
 
-    if (!date) return false;
+    const dateOperation = obtenirDateOperation(date);
 
-    const dateOperation = String(date).slice(0, 10);
+    if (!dateOperation) return false;
 
     if (debut && dateOperation < debut) return false;
+
     if (fin && dateOperation > fin) return false;
 
     return true;
 }
 
 // ========================================
-// LECTURE DES DONNEES
+// OUTILS
 // ========================================
 
-function lireDonnees(cle) {
+function nombre(valeur) {
 
-    try {
+    const resultat = Number(valeur);
 
-        const donnees = JSON.parse(
-            localStorage.getItem(cle)
-        );
-
-        if (cle === "quincaillerie_parametres") {
-
-            return donnees &&
-                   typeof donnees === "object" &&
-                   !Array.isArray(donnees)
-                ? donnees
-                : {};
-        }
-
-        return Array.isArray(donnees)
-            ? donnees
-            : [];
-
-    } catch (erreur) {
-
-        console.error(
-            "Erreur de lecture :",
-            cle,
-            erreur
-        );
-
-        return cle === "quincaillerie_parametres"
-            ? {}
-            : [];
-    }
+    return Number.isFinite(resultat) ? resultat : 0;
 }
 
-function chargerDonneesRapport() {
+function formaterArgent(montant) {
 
-    return {
-        ventes: lireDonnees("quincaillerie_ventes"),
-
-        remboursements: lireDonnees(
-            "quincaillerie_remboursements"
-        ),
-
-        parametres: lireDonnees(
-            "quincaillerie_parametres"
-        )
-    };
-}
-
-// ========================================
-// AFFICHAGE ET FORMATAGE
-// ========================================
-
-function afficherValeur(id, valeur) {
-
-    const element = document.getElementById(id);
-
-    if (element) {
-        element.textContent = valeur;
-    }
-}
-
-function formaterMontant(montant) {
-
-    return (Number(montant) || 0).toLocaleString(
-        "fr-FR",
-        { maximumFractionDigits: 0 }
-    ) + " FBu";
+    return nombre(montant).toLocaleString("fr-FR") + " FBu";
 }
 
 function echapperHTML(valeur) {
 
-    return String(valeur ?? "").replace(
-        /[&<>"']/g,
-        function(c) {
+    return String(valeur ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[caractere]);
+}
 
-            const caracteres = {
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            };
+function obtenirResteVente(vente) {
 
-            return caracteres[c];
-        }
+    if (vente.resteAPayer !== undefined &&
+        vente.resteAPayer !== null) {
+
+        return Math.max(0, nombre(vente.resteAPayer));
+    }
+
+    return Math.max(
+        0,
+        nombre(vente.montantTotal) -
+        nombre(vente.montantPaye)
     );
 }
+
+function obtenirTotalVente(vente) {
+
+    return nombre(vente.montantTotal);
+}
+
+// ========================================
+// NOM DE L'ETABLISSEMENT
+// ========================================
 
 function afficherNomEtablissement() {
 
-    const parametres = lireDonnees(
-        "quincaillerie_parametres"
+    const element = document.getElementById(
+        "nomEtablissementRapport"
     );
 
-    afficherValeur(
-        "nomEtablissementRapport",
-        parametres.nom || "EMIX MANAGER"
+    if (!element) return;
+
+    const parametres = lireDonneesRapport(
+        CLE_RAPPORT_PARAMETRES
     );
-}
 
-// ========================================
-// VERIFICATION DE LA PERIODE
-// ========================================
+    let nom = "EMIX MANAGER";
 
-function verifierPeriode() {
+    if (parametres && !Array.isArray(parametres)) {
 
-    const dateDebut = document.getElementById("dateDebut");
-    const dateFin = document.getElementById("dateFin");
-
-    if (!dateDebut || !dateFin) return false;
-
-    const debut = dateDebut.value;
-    const fin = dateFin.value;
-
-    if (debut && fin && debut > fin) {
-
-        alert(
-            "La date de dÃ©but doit Ãªtre antÃ©rieure Ã  la date de fin."
-        );
-
-        return false;
+        nom =
+            parametres.nom ||
+            parametres.nomEtablissement ||
+            parametres.nomEntreprise ||
+            nom;
     }
 
-    return true;
+    element.textContent = nom;
 }
 
 // ========================================
-// PERIODES RAPIDES
+// REMBOURSEMENTS D'UNE VENTE
 // ========================================
 
-function choisirPeriode(type) {
+function obtenirRemboursementsVente(vente) {
 
-    const fin = obtenirDateLocale();
+    return rapportActuel.remboursements.filter(remboursement => {
 
-    let debut = fin;
+        const memeId =
+            remboursement.venteId !== undefined &&
+            String(remboursement.venteId) === String(vente.id);
 
-    if (type === "jour") {
+        const memeNumero =
+            remboursement.numeroVente &&
+            vente.numero &&
+            String(remboursement.numeroVente) === String(vente.numero);
 
-        debut = fin;
-
-    } else if (type === "mois") {
-
-        debut = fin.slice(0, 7) + "-01";
-
-    } else if (type === "annee") {
-
-        debut = fin.slice(0, 4) + "-01-01";
-    }
-
-    document.getElementById("dateDebut").value = debut;
-    document.getElementById("dateFin").value = fin;
-
-    genererRapport();
-}
-
-// ========================================
-// CALCUL DES REMBOURSEMENTS
-// ========================================
-
-function calculerRemboursementsParVente(remboursements) {
-
-    const resultat = {};
-
-    remboursements.forEach(function(remboursement) {
-
-        const id = String(remboursement.venteId || "");
-
-        if (!id) return;
-
-        resultat[id] = (resultat[id] || 0) +
-            (Number(remboursement.montant) || 0);
+        return memeId || memeNumero;
     });
-
-    return resultat;
 }
 
-// ========================================
-// CALCUL DES PAIEMENTS INITIAUX
-// ========================================
+function calculerPaiementInitial(vente) {
 
-function calculerPaiementsInitiaux(
-    ventes,
-    remboursements
-) {
-
-    const remboursementsParVente =
-        calculerRemboursementsParVente(remboursements);
-
-    return ventes.reduce(function(total, vente) {
-
-        const id = String(vente.id || "");
-
-        const rembourse =
-            remboursementsParVente[id] || 0;
-
-        const paiementInitial = Math.max(
-            0,
-            (Number(vente.montantPaye) || 0) - rembourse
+    const totalRembourse =
+        obtenirRemboursementsVente(vente).reduce(
+            (somme, remboursement) => {
+                return somme + nombre(remboursement.montant);
+            },
+            0
         );
 
-        return total + paiementInitial;
-
-    }, 0);
+    return Math.max(
+        0,
+        nombre(vente.montantPaye) - totalRembourse
+    );
 }
 
 // ========================================
 // CALCUL DU BENEFICE
 // ========================================
 
-function calculerBenefice(ventes) {
+function calculerBeneficeVente(vente) {
 
-    let chiffreAffaires = 0;
-    let coutAchats = 0;
-    let lignesSansPrixAchat = 0;
+    if (!Array.isArray(vente.details)) return 0;
 
-    ventes.forEach(function(vente) {
+    return vente.details.reduce((total, detail) => {
 
-        const details = Array.isArray(vente.details)
-            ? vente.details
-            : [];
+        if (detail.benefice !== undefined &&
+            detail.benefice !== null) {
 
-        details.forEach(function(detail) {
+            return total + nombre(detail.benefice);
+        }
 
-            const quantite = Number(detail.quantite) || 0;
+        const prixVente = nombre(detail.prixUnitaire);
+        const prixAchat = nombre(detail.prixAchat);
+        const quantite = nombre(detail.quantite);
 
-            const prixVente =
-                Number(detail.prixUnitaire) || 0;
+        return total +
+            ((prixVente - prixAchat) * quantite);
 
-            chiffreAffaires += prixVente * quantite;
-
-            if (
-                detail.prixAchat === undefined ||
-                detail.prixAchat === null ||
-                detail.prixAchat === ""
-            ) {
-
-                lignesSansPrixAchat++;
-
-            } else {
-
-                coutAchats +=
-                    (Number(detail.prixAchat) || 0) *
-                    quantite;
-            }
-        });
-    });
-
-    return {
-        chiffreAffaires: chiffreAffaires,
-        coutAchats: coutAchats,
-        benefice: chiffreAffaires - coutAchats,
-        incomplet: lignesSansPrixAchat > 0
-    };
+    }, 0);
 }
 
 // ========================================
@@ -382,136 +310,146 @@ function calculerBenefice(ventes) {
 
 function genererRapport() {
 
-    if (!verifierPeriode()) return;
+    const champDebut = document.getElementById("dateDebut");
+    const champFin = document.getElementById("dateFin");
 
-    const debut = document.getElementById("dateDebut").value;
-    const fin = document.getElementById("dateFin").value;
+    if (!champDebut || !champFin) return;
 
-    const donnees = chargerDonneesRapport();
+    const debut = champDebut.value;
+    const fin = champFin.value;
 
-    const ventesPeriode = donnees.ventes.filter(
-        function(vente) {
-            return dateDansPeriode(
-                vente.date,
-                debut,
-                fin
-            );
-        }
+    if (debut && fin && debut > fin) {
+
+        alert("La date de début ne peut pas être après la date de fin.");
+
+        return;
+    }
+
+    chargerDonneesRapport();
+
+    const ventes = rapportActuel.ventes.filter(vente =>
+        dateDansPeriode(vente.date, debut, fin)
     );
 
-    const remboursementsPeriode =
-        donnees.remboursements.filter(
-            function(remboursement) {
-                return dateDansPeriode(
-                    remboursement.date,
-                    debut,
-                    fin
-                );
-            }
-        );
+    const remboursements = rapportActuel.remboursements.filter(
+        remboursement =>
+            dateDansPeriode(remboursement.date, debut, fin)
+    );
 
-    rapportActuel = {
-        ventes: ventesPeriode,
-        remboursements: remboursementsPeriode
-    };
+    calculerStatistiques(ventes, remboursements);
 
-    const chiffreAffaires = ventesPeriode.reduce(
-        function(total, vente) {
-            return total +
-                (Number(vente.montantTotal) || 0);
-        },
+    afficherTableauVentes(ventes);
+
+    afficherTableauRemboursements(remboursements);
+
+    afficherTitrePeriode(debut, fin);
+
+    rapportActuel.ventesFiltrees = ventes;
+    rapportActuel.remboursementsFiltres = remboursements;
+}
+
+// ========================================
+// STATISTIQUES
+// ========================================
+
+function calculerStatistiques(ventes, remboursements) {
+
+    const chiffreAffaires = ventes.reduce(
+        (somme, vente) =>
+            somme + obtenirTotalVente(vente),
         0
     );
 
-    const paiementsInitiaux =
-        calculerPaiementsInitiaux(
-            ventesPeriode,
-            donnees.remboursements
-        );
-
-    const totalRemboursements =
-        remboursementsPeriode.reduce(
-            function(total, remboursement) {
-                return total +
-                    (Number(remboursement.montant) || 0);
-            },
-            0
-        );
-
-    const montantEncaisse =
-        paiementsInitiaux + totalRemboursements;
-
-    const dettesRestantes = ventesPeriode.reduce(
-        function(total, vente) {
-            return total + Math.max(
-                0,
-                Number(vente.resteAPayer) || 0
-            );
-        },
+    const montantEncaisse = ventes.reduce(
+        (somme, vente) =>
+            somme + calculerPaiementInitial(vente),
         0
     );
 
-    const resultatBenefice =
-        calculerBenefice(ventesPeriode);
-
-    afficherValeur(
-        "chiffreAffaires",
-        formaterMontant(chiffreAffaires)
+    const dettesRestantes = ventes.reduce(
+        (somme, vente) =>
+            somme + obtenirResteVente(vente),
+        0
     );
 
-    afficherValeur(
-        "montantEncaisse",
-        formaterMontant(montantEncaisse)
+    const totalRemboursements = remboursements.reduce(
+        (somme, remboursement) =>
+            somme + nombre(remboursement.montant),
+        0
     );
 
-    afficherValeur(
-        "dettesRestantes",
-        formaterMontant(dettesRestantes)
+    const beneficeEstime = ventes.reduce(
+        (somme, vente) =>
+            somme + calculerBeneficeVente(vente),
+        0
     );
 
-    afficherValeur(
-        "totalRemboursements",
-        formaterMontant(totalRemboursements)
+    afficherValeur("chiffreAffaires", chiffreAffaires);
+
+    afficherValeur("montantEncaisse", montantEncaisse);
+
+    afficherValeur("dettesRestantes", dettesRestantes);
+
+    afficherValeur("totalRemboursements", totalRemboursements);
+
+    afficherValeur("beneficeEstime", beneficeEstime);
+
+    afficherNombre("nombreVentes", ventes.length);
+
+    const nombreOperations = document.getElementById(
+        "nombreOperations"
     );
 
-    afficherValeur(
-        "beneficeEstime",
-        formaterMontant(resultatBenefice.benefice)
-    );
+    if (nombreOperations) {
 
-    afficherValeur(
-        "nombreVentes",
-        ventesPeriode.length
-    );
+        nombreOperations.textContent =
+            ventes.length + " vente(s) enregistrée(s) et " +
+            remboursements.length + " remboursement(s)";
+    }
+}
 
-    afficherValeur(
-        "nombreOperations",
-        ventesPeriode.length +
-        remboursementsPeriode.length
-    );
+function afficherValeur(id, valeur) {
 
-    afficherValeur(
-        "titrePeriode",
-        (debut ? formaterDate(debut) : "DÃ©but") +
-        " au " +
-        (fin ? formaterDate(fin) : "Fin")
-    );
+    const element = document.getElementById(id);
 
-    afficherTableauVentes(ventesPeriode);
+    if (element) {
+        element.textContent = formaterArgent(valeur);
+    }
+}
 
-    afficherTableauRemboursements(
-        remboursementsPeriode
-    );
+function afficherNombre(id, valeur) {
 
-    const note = document.getElementById("noteBenefice");
+    const element = document.getElementById(id);
 
-    if (note) {
+    if (element) {
+        element.textContent = nombre(valeur).toLocaleString("fr-FR");
+    }
+}
 
-        note.textContent = resultatBenefice.incomplet
+// ========================================
+// TITRE DE LA PERIODE
+// ========================================
 
-            ? "Attention : certaines lignes ne possÃ¨dent pas de prix d'achat. Le bÃ©nÃ©fice affichÃ© est incomplet."
+function afficherTitrePeriode(debut, fin) {
 
-            : "BÃ©nÃ©fice brut estimÃ© : chiffre d'affaires moins coÃ»t d'achat. Les autres charges ne sont pas dÃ©duites.";
+    const element = document.getElementById("titrePeriode");
+
+    if (!element) return;
+
+    if (debut && fin && debut === fin) {
+
+        element.textContent =
+            "Résumé du " + formaterDate(debut);
+
+    } else if (debut && fin) {
+
+        element.textContent =
+            "Résumé du " + formaterDate(debut) +
+            " au " + formaterDate(fin);
+
+    } else {
+
+        element.textContent = "Résumé de la période";
     }
 }
 
@@ -531,8 +469,8 @@ function afficherTableauVentes(ventes) {
 
         tableau.innerHTML = `
             <tr>
-                <td colspan="7" style="text-align:center;padding:20px;">
-                    Aucune vente pour cette pÃ©riode.
+                <td colspan="7" class="report-empty">
+                    Aucune vente pour cette période.
                 </td>
             </tr>
         `;
@@ -540,21 +478,46 @@ function afficherTableauVentes(ventes) {
         return;
     }
 
-    tableau.innerHTML = ventes.map(function(vente) {
+    const resultats = [...ventes].sort(
+        (a, b) => new Date(b.date) - new Date(a.date)
+    );
+
+    tableau.innerHTML = resultats.map(vente => {
+
+        const total = obtenirTotalVente(vente);
+        const reste = obtenirResteVente(vente);
+
+        const remboursements =
+            obtenirRemboursementsVente(vente).reduce(
+                (somme, remboursement) =>
+                    somme + nombre(remboursement.montant),
+                0
+            );
+
+        const paye = Math.max(
+            0,
+            nombre(vente.montantPaye) - remboursements
+        );
 
         const mode = vente.modePaiement === "cash"
             ? "Comptant"
-            : "CrÃ©dit";
+            : "Crédit";
 
         return `
             <tr>
                 <td>${echapperHTML(vente.numero || "-")}</td>
-                <td>${formaterDateHeure(vente.date)}</td>
-                <td>${echapperHTML(vente.client || "-")}</td>
+
+                <td>${echapperHTML(formaterDate(vente.date))}</td>
+
+                <td>${echapperHTML(vente.client || "Client")}</td>
+
                 <td>${mode}</td>
-                <td>${formaterMontant(vente.montantTotal)}</td>
-                <td>${formaterMontant(vente.montantPaye)}</td>
-                <td>${formaterMontant(vente.resteAPayer)}</td>
+
+                <td>${formaterArgent(total)}</td>
+
+                <td>${formaterArgent(paye)}</td>
+
+                <td>${formaterArgent(reste)}</td>
             </tr>
         `;
 
@@ -577,8 +540,8 @@ function afficherTableauRemboursements(remboursements) {
 
         tableau.innerHTML = `
             <tr>
-                <td colspan="4" style="text-align:center;padding:20px;">
-                    Aucun remboursement pour cette pÃ©riode.
+                <td colspan="4" class="report-empty">
+                    Aucun remboursement pour cette période.
                 </td>
             </tr>
         `;
@@ -586,162 +549,72 @@ function afficherTableauRemboursements(remboursements) {
         return;
     }
 
-    tableau.innerHTML = remboursements.map(
-        function(remboursement) {
+    const resultats = [...remboursements].sort(
+        (a, b) => new Date(b.date) - new Date(a.date)
+    );
 
-            return `
-                <tr>
-                    <td>${formaterDateHeure(remboursement.date)}</td>
-                    <td>${echapperHTML(remboursement.numeroVente || "-")}</td>
-                    <td>${echapperHTML(remboursement.client || "-")}</td>
-                    <td>${formaterMontant(remboursement.montant)}</td>
-                </tr>
-            `;
-        }
-    ).join("");
+    tableau.innerHTML = resultats.map(remboursement => {
+
+        return `
+            <tr>
+
+                <td>
+                    ${echapperHTML(formaterDateHeure(remboursement.date))}
+                </td>
+
+                <td>
+                    ${echapperHTML(remboursement.numeroVente || "-")}
+                </td>
+
+                <td>
+                    ${echapperHTML(remboursement.client || "-")}
+                </td>
+
+                <td>
+                    <strong>
+                        ${formaterArgent(remboursement.montant)}
+                    </strong>
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
 }
 
 // ========================================
-// CREATION DU CSV
+// RACCOURCIS DE PERIODE
 // ========================================
 
-function creerContenuCSV() {
+function choisirPeriode(type) {
 
-    const donnees = chargerDonneesRapport();
+    const debut = document.getElementById("dateDebut");
+    const fin = document.getElementById("dateFin");
 
-    const debut = document.getElementById("dateDebut").value;
-    const fin = document.getElementById("dateFin").value;
+    if (!debut || !fin) return;
 
-    const ventes = donnees.ventes.filter(
-        vente => dateDansPeriode(vente.date, debut, fin)
-    );
+    const aujourdHui = obtenirDateLocale();
 
-    const remboursements = donnees.remboursements.filter(
-        remboursement =>
-            dateDansPeriode(remboursement.date, debut, fin)
-    );
+    const annee = aujourdHui.slice(0, 4);
+    const mois = aujourdHui.slice(0, 7);
 
-    const paiementsInitiaux =
-        calculerPaiementsInitiaux(
-            ventes,
-            donnees.remboursements
-        );
+    if (type === "jour") {
 
-    const totalRemboursements = remboursements.reduce(
-        (total, remboursement) =>
-            total + (Number(remboursement.montant) || 0),
-        0
-    );
+        debut.value = aujourdHui;
+        fin.value = aujourdHui;
 
-    const chiffreAffaires = ventes.reduce(
-        (total, vente) =>
-            total + (Number(vente.montantTotal) || 0),
-        0
-    );
+    } else if (type === "mois") {
 
-    const montantEncaisse =
-        paiementsInitiaux + totalRemboursements;
+        debut.value = mois + "-01";
+        fin.value = aujourdHui;
 
-    const dettes = ventes.reduce(
-        (total, vente) =>
-            total + Math.max(
-                0,
-                Number(vente.resteAPayer) || 0
-            ),
-        0
-    );
+    } else if (type === "annee") {
 
-    const benefice = calculerBenefice(ventes);
-
-    const lignes = [
-        ["EMIX MANAGER"],
-        [donnees.parametres.nom || "EMIX MANAGER"],
-        ["RAPPORT FINANCIER"],
-        ["PÃ©riode", debut, "au", fin],
-        ["Date d'Ã©dition", obtenirDateHeureLocale()],
-        [],
-        ["RESUME FINANCIER"],
-        ["Indicateur", "Montant"],
-        ["Chiffre d'affaires", chiffreAffaires],
-        ["Paiements initiaux", paiementsInitiaux],
-        ["Remboursements", totalRemboursements],
-        ["Total encaissÃ©", montantEncaisse],
-        ["Dettes restantes", dettes],
-        ["CoÃ»t d'achat estimÃ©", benefice.coutAchats],
-        ["BÃ©nÃ©fice brut estimÃ©", benefice.benefice],
-        [],
-        ["HISTORIQUE DES VENTES"],
-        [
-            "Date",
-            "NumÃ©ro",
-            "Client",
-            "TÃ©lÃ©phone",
-            "Mode",
-            "Total FBu",
-            "PayÃ© FBu",
-            "Reste FBu",
-            "Statut"
-        ]
-    ];
-
-    ventes.forEach(function(vente) {
-
-        lignes.push([
-            vente.date || "",
-            vente.numero || "",
-            vente.client || "",
-            vente.telephone || "",
-            vente.modePaiement || "",
-            Number(vente.montantTotal) || 0,
-            Number(vente.montantPaye) || 0,
-            Number(vente.resteAPayer) || 0,
-            vente.statut || ""
-        ]);
-    });
-
-    lignes.push([]);
-    lignes.push(["HISTORIQUE DES REMBOURSEMENTS"]);
-
-    lignes.push([
-        "Date",
-        "RÃ©fÃ©rence vente",
-        "Client",
-        "TÃ©lÃ©phone",
-        "Montant FBu"
-    ]);
-
-    remboursements.forEach(function(remboursement) {
-
-        lignes.push([
-            remboursement.date || "",
-            remboursement.numeroVente || "",
-            remboursement.client || "",
-            remboursement.telephone || "",
-            Number(remboursement.montant) || 0
-        ]);
-    });
-
-    function formaterCellule(valeur) {
-
-        if (
-            typeof valeur === "number" &&
-            Number.isFinite(valeur)
-        ) {
-            return String(valeur);
-        }
-
-        let texte = String(valeur ?? "");
-
-        if (/^[\s]*[=+\-@]/.test(texte)) {
-            texte = "'" + texte;
-        }
-
-        return '"' + texte.replace(/"/g, '""') + '"';
+        debut.value = annee + "-01-01";
+        fin.value = aujourdHui;
     }
 
-    return "\uFEFF" + lignes.map(
-        ligne => ligne.map(formaterCellule).join(";")
-    ).join("\r\n");
+    genererRapport();
 }
 
 // ========================================
@@ -750,57 +623,157 @@ function creerContenuCSV() {
 
 function exporterRapportCSV() {
 
-    if (!verifierPeriode()) return;
-
-    try {
-
-        const contenu = creerContenuCSV();
-
-        const blob = new Blob(
-            [contenu],
-            { type: "text/csv;charset=utf-8;" }
-        );
-
-        const nomFichier =
-            "RAPPORT_EMIX_" +
-            obtenirDateLocale() +
-            ".csv";
-
-        if (window.cordova) {
-
-            sauvegarderCSVAndroid(
-                blob,
-                nomFichier
-            );
-
-        } else {
-
-            telechargerDansNavigateur(
-                blob,
-                nomFichier
-            );
-        }
-
-    } catch (erreur) {
-
-        console.error(erreur);
-
-        alert("Impossible de gÃ©nÃ©rer le rapport CSV.");
+    if (!rapportActuel.ventesFiltrees) {
+        genererRapport();
     }
-}
 
-// ========================================
-// TELECHARGEMENT NAVIGATEUR
-// ========================================
+    const ventes = rapportActuel.ventesFiltrees || [];
+    const remboursements =
+        rapportActuel.remboursementsFiltres || [];
 
-function telechargerDansNavigateur(blob, nomFichier) {
+    const debut = document.getElementById("dateDebut")?.value || "";
+    const fin = document.getElementById("dateFin")?.value || "";
 
-    const url = URL.createObjectURL(blob);
+    const lignesCSV = [];
+
+    function ajouterLigne(valeurs) {
+
+        lignesCSV.push(
+            valeurs.map(valeur => {
+
+                const texte = String(valeur ?? "");
+
+                return '"' + texte.replace(/"/g, '""') + '"';
+
+            }).join(";")
+        );
+    }
+
+    const nomEtablissement =
+        document.getElementById("nomEtablissementRapport")?.textContent ||
+        "EMIX MANAGER";
+
+    ajouterLigne([nomEtablissement]);
+    ajouterLigne(["RAPPORT COMMERCIAL ET FINANCIER"]);
+    ajouterLigne(["Date de génération", obtenirDateHeureLocale()]);
+    ajouterLigne(["Période", formaterDate(debut) + " au " + formaterDate(fin)]);
+    ajouterLigne([]);
+
+    ajouterLigne(["STATISTIQUES"]);
+    ajouterLigne(["Indicateur", "Montant"]);
+
+    ajouterLigne([
+        "Chiffre d'affaires",
+        calculerTotalCSV(ventes, obtenirTotalVente)
+    ]);
+
+    ajouterLigne([
+        "Paiements initiaux",
+        calculerTotalCSV(ventes, calculerPaiementInitial)
+    ]);
+
+    ajouterLigne([
+        "Dettes restantes",
+        calculerTotalCSV(ventes, obtenirResteVente)
+    ]);
+
+    ajouterLigne([
+        "Remboursements reçus",
+        remboursements.reduce(
+            (somme, remboursement) =>
+                somme + nombre(remboursement.montant),
+            0
+        )
+    ]);
+
+    ajouterLigne([
+        "Bénéfice brut estimé",
+        ventes.reduce(
+            (somme, vente) =>
+                somme + calculerBeneficeVente(vente),
+            0
+        )
+    ]);
+
+    ajouterLigne(["Nombre de ventes", ventes.length]);
+
+    ajouterLigne([]);
+    ajouterLigne(["DETAIL DES VENTES"]);
+
+    ajouterLigne([
+        "Numéro",
+        "Date",
+        "Client",
+        "Téléphone",
+        "Mode",
+        "Total",
+        "Payé initialement",
+        "Reste"
+    ]);
+
+    ventes.forEach(vente => {
+
+        const totalRembourse =
+            obtenirRemboursementsVente(vente).reduce(
+                (somme, remboursement) =>
+                    somme + nombre(remboursement.montant),
+                0
+            );
+
+        ajouterLigne([
+            vente.numero || "",
+            formaterDateHeure(vente.date),
+            vente.client || "",
+            vente.telephone || "",
+            vente.modePaiement || "",
+            nombre(vente.montantTotal),
+            Math.max(0, nombre(vente.montantPaye) - totalRembourse),
+            obtenirResteVente(vente)
+        ]);
+    });
+
+    ajouterLigne([]);
+    ajouterLigne(["DETAIL DES REMBOURSEMENTS"]);
+
+    ajouterLigne([
+        "Date",
+        "Numéro de vente",
+        "Client",
+        "Téléphone",
+        "Montant"
+    ]);
+
+    remboursements.forEach(remboursement => {
+
+        ajouterLigne([
+            formaterDateHeure(remboursement.date),
+            remboursement.numeroVente || "",
+            remboursement.client || "",
+            remboursement.telephone || "",
+            nombre(remboursement.montant)
+        ]);
+    });
+
+    const contenu =
+        "\uFEFF" + lignesCSV.join("\r\n");
+
+    const fichier = new Blob(
+        [contenu],
+        { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(fichier);
 
     const lien = document.createElement("a");
 
     lien.href = url;
-    lien.download = nomFichier;
+
+    lien.download =
+        "EMIX_RAPPORT_" +
+        (debut || "debut") +
+        "_" +
+        (fin || "fin") +
+        ".csv";
 
     document.body.appendChild(lien);
 
@@ -808,305 +781,16 @@ function telechargerDansNavigateur(blob, nomFichier) {
 
     lien.remove();
 
-    setTimeout(function() {
-
-        URL.revokeObjectURL(url);
-
-    }, 3000);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// ========================================
-// SAUVEGARDE CSV ANDROID
-// ========================================
+function calculerTotalCSV(ventes, fonction) {
 
-function sauvegarderCSVAndroid(blob, nomFichier) {
-
-    if (
-        !window.resolveLocalFileSystemURL ||
-        !window.cordova ||
-        !cordova.file
-    ) {
-
-        alert("Le service de fichiers Android est indisponible.");
-
-        return;
-    }
-
-    const dossier =
-        cordova.file.externalDataDirectory ||
-        cordova.file.dataDirectory;
-
-    if (!dossier) {
-
-        alert("Dossier de sauvegarde introuvable.");
-
-        return;
-    }
-
-    window.resolveLocalFileSystemURL(
-
-        dossier,
-
-        function(repertoire) {
-
-            repertoire.getFile(
-
-                nomFichier,
-
-                { create: true, exclusive: false },
-
-                function(entreeFichier) {
-
-                    entreeFichier.createWriter(
-
-                        function(writer) {
-
-                            writer.onerror = function(erreur) {
-
-                                console.error(erreur);
-
-                                alert("Erreur d'Ã©criture du rapport CSV.");
-                            };
-
-                            writer.onwriteend = function() {
-
-                                const chemin =
-                                    entreeFichier.nativeURL;
-
-                                partagerFichierCSV(chemin);
-                            };
-
-                            writer.write(blob);
-                        },
-
-                        function(erreur) {
-
-                            console.error(erreur);
-
-                            alert("Impossible de crÃ©er le fichier CSV.");
-                        }
-                    );
-                },
-
-                function(erreur) {
-
-                    console.error(erreur);
-
-                    alert("Impossible d'accÃ©der au fichier CSV.");
-                }
-            );
-        },
-
-        function(erreur) {
-
-            console.error(erreur);
-
-            alert("Impossible d'accÃ©der au stockage Android.");
-        }
+    return ventes.reduce(
+        (somme, vente) =>
+            somme + nombre(fonction(vente)),
+        0
     );
-}
-
-// ========================================
-// PARTAGE DU FICHIER
-// ========================================
-
-function partagerFichierCSV(chemin) {
-
-    if (
-        !window.plugins ||
-        !window.plugins.socialsharing
-    ) {
-
-        alert(
-            "Le rapport est enregistrÃ© dans le stockage de l'application, mais le partage est indisponible."
-        );
-
-        return;
-    }
-
-    try {
-
-        const resultat =
-            window.plugins.socialsharing.share(
-                "Voici votre rapport EMIX MANAGER.",
-                "Rapport commercial",
-                chemin,
-                null
-            );
-
-        if (
-            resultat &&
-            typeof resultat.then === "function"
-        ) {
-
-            resultat.then(function() {
-
-                console.log("Partage terminÃ©.");
-
-            }).catch(function(erreur) {
-
-                console.error(erreur);
-
-                alert("Le partage du rapport a Ã©chouÃ©.");
-            });
-        }
-
-    } catch (erreur) {
-
-        console.error(erreur);
-
-        alert("Impossible d'ouvrir le partage Android.");
-    }
-}
-
-// ========================================
-// RAPPORT IMPRIMABLE
-// ========================================
-
-function creerHTMLRapportImprimable() {
-
-    genererRapport();
-
-    const debut = document.getElementById("dateDebut").value;
-    const fin = document.getElementById("dateFin").value;
-
-    const nom = lireDonnees(
-        "quincaillerie_parametres"
-    ).nom || "EMIX MANAGER";
-
-    const ventes = rapportActuel.ventes;
-    const remboursements = rapportActuel.remboursements;
-
-    const lignesVentes = ventes.map(function(vente) {
-
-        return `
-            <tr>
-                <td>${echapperHTML(vente.numero || "-")}</td>
-                <td>${formaterDate(vente.date)}</td>
-                <td>${echapperHTML(vente.client || "-")}</td>
-                <td>${formaterMontant(vente.montantTotal)}</td>
-                <td>${formaterMontant(vente.montantPaye)}</td>
-                <td>${formaterMontant(vente.resteAPayer)}</td>
-            </tr>
-        `;
-
-    }).join("");
-
-    const lignesRemboursements = remboursements.map(
-        function(remboursement) {
-
-            return `
-                <tr>
-                    <td>${formaterDate(remboursement.date)}</td>
-                    <td>${echapperHTML(remboursement.numeroVente || "-")}</td>
-                    <td>${echapperHTML(remboursement.client || "-")}</td>
-                    <td>${formaterMontant(remboursement.montant)}</td>
-                </tr>
-            `;
-        }
-    ).join("");
-
-    return `
-        <!DOCTYPE html>
-        <html lang="fr">
-        <head>
-            <meta charset="UTF-8">
-
-            <title>Rapport commercial</title>
-
-            <style>
-                body {
-                    font-family: Arial, sans-serif;
-                    padding: 20px;
-                    color: #222;
-                }
-
-                h1, h2 {
-                    color: #123b68;
-                }
-
-                table {
-                    width: 100%;
-                    border-collapse: collapse;
-                    margin-bottom: 25px;
-                }
-
-                th, td {
-                    border: 1px solid #ccc;
-                    padding: 8px;
-                    font-size: 11px;
-                    text-align: left;
-                }
-
-                th {
-                    background: #e8f0fa;
-                }
-
-                @page {
-                    size: A4 landscape;
-                    margin: 12mm;
-                }
-            </style>
-        </head>
-
-        <body>
-
-            <h1>${echapperHTML(nom)}</h1>
-
-            <h2>RAPPORT COMMERCIAL ET FINANCIER</h2>
-
-            <p>
-                PÃ©riode :
-                ${formaterDate(debut)}
-                au
-                ${formaterDate(fin)}
-            </p>
-
-            <p>
-                Ã‰ditÃ© le : ${obtenirDateHeureLocale()}
-            </p>
-
-            <h2>Historique des ventes</h2>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>NumÃ©ro</th>
-                        <th>Date</th>
-                        <th>Client</th>
-                        <th>Total</th>
-                        <th>PayÃ©</th>
-                        <th>Reste</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    ${lignesVentes}
-                </tbody>
-            </table>
-
-            <h2>Historique des remboursements</h2>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Vente</th>
-                        <th>Client</th>
-                        <th>Montant</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    ${lignesRemboursements}
-                </tbody>
-            </table>
-
-            <p>Document gÃ©nÃ©rÃ© par EMIX MANAGER.</p>
-
-        </body>
-        </html>
-    `;
 }
 
 // ========================================
@@ -1115,45 +799,17 @@ function creerHTMLRapportImprimable() {
 
 function exporterRapportPDF() {
 
-    if (!verifierPeriode()) return;
+    genererRapport();
 
-    try {
-
-        const html = creerHTMLRapportImprimable();
-
-        if (window.cordova) {
-
-            alert(
-                "Le rapport imprimable est prÃ©parÃ©. Pour obtenir un PDF sur Android, il faut utiliser une fonction de gÃ©nÃ©ration PDF compatible ou ouvrir ce document dans une application adaptÃ©e."
-            );
-
-            return;
-        }
-
-        const fenetre = window.open("", "_blank");
-
-        if (!fenetre) {
-
-            alert("Impossible d'ouvrir le rapport.");
-
-            return;
-        }
-
-        fenetre.document.open();
-        fenetre.document.write(html);
-        fenetre.document.close();
-
-        fenetre.onload = function() {
-
-            fenetre.focus();
-            fenetre.print();
-        };
-
-    } catch (erreur) {
-
-        console.error(erreur);
-
-        alert("Impossible de prÃ©parer le rapport imprimable.");
-    }
+    window.print();
 }
 
+// ========================================
+// MISE A JOUR AVANT IMPRESSION
+// ========================================
+
+window.addEventListener("beforeprint", function() {
+
+    genererRapport();
+
+});

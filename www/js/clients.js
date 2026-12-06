@@ -1,4 +1,4 @@
-﻿
+
 const CLE_CLIENTS = "quincaillerie_clients";
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -46,13 +46,13 @@ function enregistrerClient(e) {
     const message = document.getElementById("clientMessage");
 
     if (!nom || !telephone) {
-        afficherMessage("Veuillez remplir le nom et le tÃ©lÃ©phone.", "red");
+        afficherMessage("Veuillez remplir le nom et le téléphone.", "red");
         return;
     }
 
     let clients = lireClients();
 
-    // VÃ©rifier si le numÃ©ro existe dÃ©jÃ  chez un autre client
+    // Vérifier si le numéro existe dÃ©jÃ  chez un autre client
     const numeroExiste = clients.some(function(client) {
 
         return client.telephone === telephone &&
@@ -61,7 +61,7 @@ function enregistrerClient(e) {
     });
 
     if (numeroExiste) {
-        afficherMessage("Ce numÃ©ro de tÃ©lÃ©phone existe dÃ©jÃ .", "red");
+        afficherMessage("Ce numéro de téléphone existe dÃ©jÃ .", "red");
         return;
     }
 
@@ -84,7 +84,7 @@ function enregistrerClient(e) {
             observation: observation
         };
 
-        afficherMessage("Client modifiÃ© avec succÃ¨s.", "green");
+        afficherMessage("Client modifié avec succès.", "green");
 
     } else {
 
@@ -99,13 +99,13 @@ function enregistrerClient(e) {
 
         clients.push(nouveauClient);
 
-        afficherMessage("Client enregistrÃ© avec succÃ¨s.", "green");
+        afficherMessage("Client enregistré avec succès.", "green");
     }
 
     try {
         sauvegarderClients(clients);
     } catch (erreur) {
-        afficherMessage("Impossible d'enregistrer les donnÃ©es.", "red");
+        afficherMessage("Impossible d'enregistrer les données.", "red");
         return;
     }
 
@@ -143,7 +143,7 @@ function afficherClients() {
         tableau.innerHTML = `
             <tr>
                 <td colspan="5" style="text-align:center">
-                    Aucun client trouvÃ©.
+                    Aucun client trouvé.
                 </td>
             </tr>
         `;
@@ -249,7 +249,7 @@ function supprimerClient(id) {
     try {
         sauvegarderClients(nouveauxClients);
         afficherClients();
-        afficherMessage("Client supprimÃ©.", "green");
+        afficherMessage("Client supprimé.", "green");
     } catch (erreur) {
         afficherMessage("Erreur pendant la suppression.", "red");
     }

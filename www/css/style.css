@@ -1,10 +1,36 @@
 ﻿
-/* =========================================
+/* =====================================================
    EMIX MANAGER
-   FEUILLE DE STYLE COMPLETE ET CORRIGEE
-   ========================================= */
+   DESIGN PROFESSIONNEL
+   BLEU - JAUNE - BLANC
+   Compatible Cordova Android et navigateur
+===================================================== */
 
-/* 1. REINITIALISATION GENERALE */
+/* =====================================================
+   1. VARIABLES GENERALES
+===================================================== */
+
+:root {
+    --primary: #063b70;
+    --primary-dark: #04294e;
+    --primary-light: #eaf2fa;
+    --yellow: #f2c230;
+    --yellow-dark: #d9a900;
+    --white: #ffffff;
+    --background: #f4f7fb;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #dce4ed;
+    --success: #15803d;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --shadow: 0 5px 20px rgba(15, 42, 70, 0.08);
+    --radius: 12px;
+}
+
+/* =====================================================
+   2. RESET
+===================================================== */
 
 * {
     margin: 0;
@@ -12,9 +38,16 @@
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
-    font-family: Arial, sans-serif;
-    color: #243447;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    font-size: 14px;
     line-height: 1.5;
 }
 
@@ -23,183 +56,39 @@ input,
 select,
 textarea {
     font-family: inherit;
+    font-size: inherit;
 }
 
-
-/* =========================================
-   2. PAGE DE CONNEXION
-   ========================================= */
-
-body:not(.dashboard-body) {
-    background: linear-gradient(135deg, #063b70, #0879c9);
-    min-height: 100vh;
-}
-
-.login-container {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-}
-
-.login-card {
-    background: #ffffff;
-    width: 100%;
-    max-width: 420px;
-    padding: 35px 25px;
-    border-radius: 18px;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
-}
-
-.logo {
-    text-align: center;
-    margin-bottom: 35px;
-}
-
-.logo-icon {
-    width: 55px;
-    height: 55px;
-    background: #0879c9;
-    color: white;
-    font-size: 30px;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-}
-
-.logo-icon {
-    flex-shrink: 0;
-}
-
-.login-card .logo-icon {
-    width: 65px;
-    height: 65px;
-    font-size: 38px;
-    margin: auto auto 12px;
-}
-
-.logo h1 {
-    font-size: 21px;
-    color: #063b70;
-    letter-spacing: 1px;
-}
-
-.logo p {
-    color: #0879c9;
-    font-weight: bold;
-    letter-spacing: 5px;
-    margin-top: 5px;
-}
-
-.welcome {
-    margin-bottom: 25px;
-}
-
-.welcome h2 {
-    font-size: 24px;
-    color: #063b70;
-    margin-bottom: 8px;
-}
-
-.welcome p {
-    font-size: 14px;
-    color: #718096;
-    line-height: 1.5;
-}
-
-.form-group {
-    margin-bottom: 20px;
-}
-
-.form-group label {
-    display: block;
-    font-size: 14px;
-    font-weight: bold;
-    margin-bottom: 9px;
-}
-
-.form-group input {
-    width: 100%;
-    padding: 15px;
-    border: 1px solid #dce3eb;
-    border-radius: 9px;
-    font-size: 15px;
-    outline: none;
-    background: #f8fafc;
-}
-
-.form-group input:focus {
-    border-color: #0879c9;
-    background: white;
-}
-
-.login-card button {
-    width: 100%;
-    padding: 16px;
-    border: none;
-    border-radius: 9px;
-    background: #0879c9;
-    color: white;
-    font-size: 15px;
-    font-weight: bold;
+button {
     cursor: pointer;
-    margin-top: 8px;
 }
 
-.login-card button:active {
-    background: #063b70;
+a {
+    color: inherit;
+    text-decoration: none;
 }
 
-.message {
-    text-align: center;
-    font-size: 13px;
-    margin-top: 15px;
-    color: #c0392b;
+img {
+    max-width: 100%;
 }
 
-.login-footer {
-    border-top: 1px solid #edf0f4;
-    margin-top: 30px;
-    padding-top: 20px;
-    text-align: center;
-    color: #718096;
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-.login-footer span {
-    display: block;
-    margin-top: 8px;
-    color: #0879c9;
-    font-weight: bold;
-}
-
-
-/* =========================================
-   3. TABLEAU DE BORD
-   ========================================= */
-
-.dashboard-body {
-    background: #f1f5f9;
-    min-height: 100vh;
-    color: #243447;
-}
-
-
-/* BARRE SUPERIEURE */
+/* =====================================================
+   3. BARRE SUPERIEURE
+===================================================== */
 
 .topbar {
-    background: #063b70;
-    color: #ffffff;
-    padding: 15px 25px;
+    position: relative;
+    z-index: 100;
+    width: 100%;
+    min-height: 76px;
+    padding: 12px 28px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     gap: 15px;
-    min-height: 78px;
+    background: var(--white);
+    border-bottom: 3px solid var(--yellow);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
 }
 
 .topbar-brand {
@@ -208,364 +97,769 @@ body:not(.dashboard-body) {
     gap: 12px;
 }
 
-.topbar-brand .logo-icon {
-    background: #ffffff;
-    color: #063b70;
-    width: 45px;
-    height: 45px;
-    font-size: 26px;
-    border-radius: 10px;
-}
-
-.topbar-brand h1 {
-    color: #ffffff;
-    font-size: 18px;
-    line-height: 1.2;
-}
-
-.topbar-brand span {
-    color: #cbdcf0;
-    font-size: 12px;
-    letter-spacing: 4px;
-    font-weight: bold;
-}
-
-.admin-info {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: rgba(255,255,255,0.12);
-    color: #ffffff;
-    padding: 8px 13px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: bold;
-}
-
-.admin-avatar {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: #ffffff;
-    color: #063b70;
+.logo-icon {
+    width: 46px;
+    height: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 15px;
+    background: var(--primary);
+    color: var(--white);
+    border-radius: 12px;
+    border: 2px solid var(--yellow);
+    font-size: 23px;
+    font-weight: 900;
+}
+
+.topbar-brand h1 {
+    color: var(--primary);
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.topbar-brand span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+/* =====================================================
+   4. PROFIL DISCRET
+===================================================== */
+
+.emix-profile {
+    position: relative;
+    display: inline-block;
+    z-index: 1000;
+}
+
+.emix-profile-button {
+    width: 46px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--white);
+    color: var(--primary);
+    transition: 0.2s ease;
+}
+
+.emix-profile-button:hover,
+.emix-profile-button:focus {
+    background: #fff8df;
+    border-color: var(--yellow);
+    outline: none;
+}
+
+.emix-profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary);
+}
+
+.profile-arrow {
+    font-size: 9px;
+}
+
+.emix-profile-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 310px;
+    max-width: calc(100vw - 30px);
+    padding: 20px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.17);
+    z-index: 99999;
+}
+
+.emix-profile-menu.active {
+    display: block;
+    animation: emixProfileAppear 0.2s ease;
+}
+
+.emix-profile-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 7px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid var(--border);
+}
+
+.profile-large-avatar {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary);
+    color: var(--white);
+    border: 3px solid var(--yellow);
+    border-radius: 50%;
+    font-size: 20px;
     font-weight: bold;
 }
 
-
-/* CONTENEUR PRINCIPAL */
-
-.dashboard-container {
-    width: 100%;
-    max-width: 1200px;
-    margin: auto;
-    padding: 25px;
+.emix-profile-header strong {
+    color: var(--primary);
+    font-size: 16px;
 }
 
+.emix-profile-header span {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
 
-/* BIENVENUE */
+.emix-profile-details {
+    padding: 16px 0 5px;
+}
+
+.emix-profile-detail {
+    color: var(--text);
+    font-size: 13px;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.emix-profile-actions button {
+    width: 100%;
+    padding: 12px;
+    background: var(--primary);
+    color: var(--white);
+    border: none;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: bold;
+    transition: 0.2s ease;
+}
+
+.emix-profile-actions button:hover {
+    background: var(--yellow);
+    color: var(--primary);
+}
+
+/* =====================================================
+   5. LIENS DE RETOUR
+===================================================== */
+
+.return-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+    background: var(--primary);
+    color: var(--white);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: bold;
+    transition: 0.2s ease;
+}
+
+.return-link:hover {
+    background: var(--yellow);
+    color: var(--primary);
+}
+
+/* =====================================================
+   6. CONTENEUR PRINCIPAL
+===================================================== */
+
+.dashboard-container,
+.page-container,
+.main-container {
+    width: 100%;
+    max-width: 1450px;
+    margin: 0 auto;
+    padding: 28px;
+}
 
 .welcome-section {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 25px;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 28px;
 }
 
 .welcome-section h2 {
-    color: #063b70;
-    font-size: 27px;
-    margin-bottom: 5px;
+    color: var(--primary);
+    font-size: 25px;
+    font-weight: 800;
 }
 
 .welcome-section p {
-    color: #64748b;
-    font-size: 14px;
-}
-
-.welcome-date {
-    color: #64748b;
+    margin-top: 5px;
+    color: var(--muted);
     font-size: 13px;
-    text-transform: capitalize;
 }
 
+.current-date {
+    padding: 10px 14px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--yellow);
+    border-radius: 8px;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: bold;
+}
 
-/* =========================================
-   4. CARTES STATISTIQUES
-   ========================================= */
+/* =====================================================
+   7. STATISTIQUES
+===================================================== */
 
 .statistics-section {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
-    width: 100%;
+    margin-bottom: 35px;
 }
 
 .stat-card {
-    min-width: 0;
-    min-height: 125px;
-    background: #ffffff;
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
-    border: 1px solid #e8edf3;
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 16px;
+    min-height: 110px;
+    padding: 20px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
 }
 
 .stat-icon {
     width: 48px;
     height: 48px;
     flex-shrink: 0;
-    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 25px;
-}
-
-.stat-icon.blue {
-    background: #e0efff;
-}
-
-.stat-icon.green {
-    background: #dcfce7;
-}
-
-.stat-icon.purple {
-    background: #ede9fe;
-}
-
-.stat-icon.orange {
-    background: #ffedd5;
-}
-
-.stat-icon.red {
-    background: #fee2e2;
-}
-
-.stat-icon.teal {
-    background: #ccfbf1;
-}
-
-.stat-card > div:last-child {
-    min-width: 0;
-}
-
-.stat-card p {
-    color: #718096;
-    font-size: 13px;
-    margin-bottom: 5px;
+    background: var(--primary-light);
+    border-radius: 12px;
+    font-size: 23px;
 }
 
 .stat-card h3 {
-    color: #063b70;
-    font-size: 23px;
-    font-weight: bold;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.stat-card p {
+    margin-top: 5px;
+    color: var(--primary);
+    font-size: 20px;
+    font-weight: 800;
     overflow-wrap: anywhere;
 }
 
-
-/* =========================================
-   5. MODULES DE GESTION
-   ========================================= */
+/* =====================================================
+   8. MODULES
+===================================================== */
 
 .modules-section {
-    margin-top: 35px;
+    margin-bottom: 30px;
 }
 
 .section-heading {
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
 .section-heading h2 {
-    color: #063b70;
-    font-size: 22px;
-    margin-bottom: 5px;
+    color: var(--primary);
+    font-size: 21px;
 }
 
 .section-heading p {
-    color: #718096;
+    margin-top: 4px;
+    color: var(--muted);
     font-size: 13px;
 }
 
 .modules-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
 }
 
 .module-card {
-    display: block;
-    min-width: 0;
-    background: #ffffff;
-    padding: 20px;
-    border-radius: 12px;
-    text-decoration: none;
-    color: #243447;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.04);
-    transition: 0.2s;
+    min-height: 155px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: 0.2s ease;
 }
 
 .module-card:hover {
-    transform: translateY(-3px);
-    border-color: #0879c9;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.09);
-}
-
-.module-card:active {
-    background: #eaf4ff;
+    transform: translateY(-4px);
+    border-color: var(--yellow);
+    box-shadow: 0 8px 24px rgba(6, 59, 112, 0.12);
 }
 
 .module-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
+    width: 43px;
+    height: 43px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 25px;
-    margin-bottom: 12px;
-}
-
-.module-icon.blue {
-    background: #e0efff;
-}
-
-.module-icon.green {
-    background: #dcfce7;
-}
-
-.module-icon.purple {
-    background: #ede9fe;
-}
-
-.module-icon.orange {
-    background: #ffedd5;
-}
-
-.module-icon.red {
-    background: #fee2e2;
-}
-
-.module-icon.teal {
-    background: #ccfbf1;
-}
-
-.module-icon.gray {
-    background: #e2e8f0;
+    background: var(--primary-light);
+    border-radius: 11px;
+    font-size: 22px;
 }
 
 .module-card h3 {
-    color: #063b70;
-    font-size: 16px;
-    margin-bottom: 7px;
+    color: var(--primary);
+    font-size: 15px;
 }
 
 .module-card p {
-    color: #718096;
-    font-size: 13px;
-    line-height: 1.5;
-    margin-bottom: 12px;
-}
-
-.module-card > span {
-    display: inline-block;
-    color: #0879c9;
+    color: var(--muted);
     font-size: 12px;
-    font-weight: bold;
 }
 
-
-/* =========================================
-   6. ALERTE DU TABLEAU DE BORD
-   ========================================= */
+/* =====================================================
+   9. NOTIFICATIONS
+===================================================== */
 
 .notice-section {
     display: flex;
     align-items: center;
     gap: 15px;
-    flex-wrap: wrap;
-    background: #eaf4ff;
-    color: #24527a;
-    border-radius: 10px;
-    padding: 20px;
-    margin-top: 30px;
+    padding: 18px;
+    background: #fff9e6;
+    border: 1px solid #f4d778;
+    border-left: 5px solid var(--yellow);
+    border-radius: var(--radius);
 }
 
 .notice-icon {
-    font-size: 28px;
-}
-
-.notice-section > div:nth-child(2) {
-    flex: 1;
-    min-width: 180px;
+    font-size: 25px;
 }
 
 .notice-section h3 {
-    font-size: 15px;
-    margin-bottom: 5px;
+    color: var(--primary);
+    font-size: 14px;
 }
 
 .notice-section p {
-    font-size: 13px;
-}
-
-.notice-section a {
-    color: #0879c9;
-    font-size: 13px;
-    font-weight: bold;
-    text-decoration: none;
-}
-
-
-/* =========================================
-   7. PIED DE PAGE
-   ========================================= */
-
-.dashboard-footer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    text-align: center;
-    padding: 28px 15px;
-    color: #718096;
+    margin-top: 4px;
+    color: var(--muted);
     font-size: 12px;
 }
 
-.dashboard-footer p {
-    color: #063b70;
+/* =====================================================
+   10. PIED DE PAGE
+===================================================== */
+
+.dashboard-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 20px 28px;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* =====================================================
+   11. FORMULAIRES GENERAUX
+===================================================== */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 16px;
+}
+
+label {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    color: var(--text);
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(6, 59, 112, 0.08);
+}
+
+/* =====================================================
+   12. BOUTONS GENERAUX
+===================================================== */
+
+button,
+.btn {
+    transition: 0.2s ease;
+}
+
+.btn,
+.btn-primary,
+button.primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 10px 16px;
+    background: var(--primary);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
     font-weight: bold;
 }
 
-
-/* =========================================
-   8. PAGES DE GESTION
-   ========================================= */
-
-.dashboard-body .stock-container {
-    width: 94%;
-    max-width: 1200px;
-    margin: 25px auto;
+.btn:hover,
+.btn-primary:hover,
+button.primary:hover {
+    background: var(--yellow);
+    color: var(--primary);
 }
 
-.dashboard-body .stock-panel,
-.dashboard-body .stock-card {
-    background: #ffffff;
+.btn-secondary {
+    background: #e2e8f0;
+    color: var(--text);
 }
 
+.btn-success {
+    background: var(--success);
+    color: var(--white);
+}
 
-/* =========================================
-   9. RESPONSIVE TABLETTES
-   ========================================= */
+.btn-danger {
+    background: var(--danger);
+    color: var(--white);
+}
+
+.btn-warning {
+    background: var(--yellow);
+    color: var(--primary);
+}
+
+/* =====================================================
+   13. CARTES ET PANNEAUX
+===================================================== */
+
+.card,
+.panel,
+.content-card {
+    padding: 20px;
+    margin-bottom: 20px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.card h2,
+.panel h2,
+.content-card h2 {
+    margin-bottom: 15px;
+    color: var(--primary);
+}
+
+/* =====================================================
+   14. TABLEAUX
+===================================================== */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+}
+
+th {
+    padding: 13px 12px;
+    background: var(--primary);
+    color: var(--white);
+    text-align: left;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+}
+
+tr:hover td {
+    background: #f8fafc;
+}
+
+/* =====================================================
+   15. BADGES ET ETATS
+===================================================== */
+
+.badge,
+.status-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.badge-success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge-danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.badge-warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-info {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+/* =====================================================
+   16. RECHERCHE ET FILTRES
+===================================================== */
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.search-box input {
+    flex: 1;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+/* =====================================================
+   17. PAGE DE CONNEXION
+===================================================== */
+
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+}
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 35px;
+    background: var(--white);
+    border-radius: 18px;
+    border-top: 5px solid var(--yellow);
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.2);
+}
+
+.login-container h1 {
+    margin-bottom: 8px;
+    color: var(--primary);
+    text-align: center;
+    font-size: 25px;
+}
+
+.login-container p {
+    margin-bottom: 25px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 13px;
+}
+
+.login-container button {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 12px;
+}
+
+/* =====================================================
+   18. MODIFICATION DU PROFIL
+===================================================== */
+
+.emix-profil-modal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    background: rgba(3, 20, 40, 0.65);
+    z-index: 100000;
+}
+
+.emix-profil-modal-content {
+    width: 100%;
+    max-width: 430px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+    animation: emixProfileAppear 0.2s ease;
+}
+
+.emix-profil-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.emix-profil-modal-header h2 {
+    margin-bottom: 6px;
+    color: var(--primary);
+}
+
+.emix-profil-modal-header p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.emix-modal-close {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 27px;
+}
+
+#emixProfilForm {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+#emixProfilForm label {
+    margin-top: 8px;
+}
+
+#emixProfilForm input {
+    width: 100%;
+    min-height: 43px;
+}
+
+.emix-profil-modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.emix-profil-modal-actions button {
+    flex: 1;
+    min-height: 43px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.profil-annuler {
+    background: #e2e8f0;
+    color: var(--text);
+}
+
+.profil-enregistrer {
+    background: var(--primary);
+    color: var(--white);
+}
+
+.profil-enregistrer:hover {
+    background: var(--yellow);
+    color: var(--primary);
+}
+
+/* =====================================================
+   19. ANIMATIONS
+===================================================== */
+
+@keyframes emixProfileAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =====================================================
+   20. RESPONSIVE TABLETTE
+===================================================== */
 
 @media (max-width: 900px) {
 
@@ -577,141 +871,145 @@ body:not(.dashboard-body) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .dashboard-container {
+    .dashboard-container,
+    .page-container,
+    .main-container {
         padding: 20px;
     }
+
 }
 
+/* =====================================================
+   21. RESPONSIVE TELEPHONE
+===================================================== */
 
-/* =========================================
-   10. RESPONSIVE TELEPHONES
-   ========================================= */
+@media (max-width: 600px) {
 
-@media (max-width: 550px) {
+    body {
+        font-size: 13px;
+    }
 
     .topbar {
-        padding: 12px 15px;
+        min-height: 65px;
+        padding: 10px 14px;
+    }
+
+    .topbar-brand {
+        gap: 8px;
+    }
+
+    .logo-icon {
+        width: 39px;
+        height: 39px;
+        font-size: 20px;
     }
 
     .topbar-brand h1 {
-        font-size: 14px;
+        font-size: 15px;
     }
 
     .topbar-brand span {
-        font-size: 10px;
+        font-size: 9px;
     }
 
-    .topbar-brand .logo-icon {
-        width: 38px;
-        height: 38px;
-        font-size: 22px;
+    .topbar-actions {
+        gap: 5px;
     }
 
-    .admin-info {
-        font-size: 10px;
-        padding: 6px 8px;
-        gap: 6px;
-    }
-
-    .admin-avatar {
-        width: 28px;
-        height: 28px;
-    }
-
-    .dashboard-container {
+    .dashboard-container,
+    .page-container,
+    .main-container {
         padding: 15px;
     }
 
     .welcome-section {
-        margin-bottom: 18px;
-    }
-
-    .welcome-section h2 {
-        font-size: 22px;
-    }
-
-    .welcome-date {
-        font-size: 11px;
-    }
-
-    .statistics-section {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    .stat-card {
-        min-height: 105px;
-        padding: 12px;
-        gap: 9px;
         flex-direction: column;
         align-items: flex-start;
     }
 
-    .stat-icon {
-        width: 36px;
-        height: 36px;
-        font-size: 20px;
+    .welcome-section h2 {
+        font-size: 21px;
     }
 
-    .stat-card p {
-        font-size: 11px;
-    }
-
-    .stat-card h3 {
-        font-size: 18px;
-    }
-
-    .modules-section {
-        margin-top: 25px;
-    }
-
-    .section-heading h2 {
-        font-size: 19px;
-    }
-
-    .modules-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    .module-card {
-        padding: 13px;
-    }
-
-    .module-icon {
-        width: 38px;
-        height: 38px;
-        font-size: 20px;
-    }
-
-    .module-card h3 {
-        font-size: 13px;
-    }
-
-    .module-card p {
-        font-size: 11px;
-    }
-
-    .notice-section {
-        padding: 14px;
-    }
-}
-
-
-/* =========================================
-   11. PETITS ECRANS
-   ========================================= */
-
-@media (max-width: 350px) {
-
-    .statistics-section,
-    .modules-grid {
+    .statistics-section {
         grid-template-columns: 1fr;
+        gap: 12px;
     }
 
     .stat-card {
-        flex-direction: row;
-        align-items: center;
+        min-height: 85px;
+        padding: 15px;
     }
+
+    .stat-card p {
+        font-size: 18px;
+    }
+
+    .modules-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .module-card {
+        min-height: 120px;
+        padding: 17px;
+    }
+
+    .dashboard-footer {
+        flex-direction: column;
+        padding: 17px;
+        text-align: center;
+    }
+
+    .emix-profile-menu {
+        right: -5px;
+        width: 290px;
+    }
+
+    .emix-profil-modal-content {
+        padding: 18px;
+    }
+
+    .notice-section {
+        align-items: flex-start;
+    }
+
+    .search-box,
+    .filters {
+        flex-direction: column;
+    }
+
 }
 
+/* =====================================================
+   22. PETITS ECRANS
+===================================================== */
+
+@media (max-width: 360px) {
+
+    .topbar-brand h1 {
+        font-size: 13px;
+    }
+
+    .topbar-brand span {
+        display: none;
+    }
+
+    .emix-profile-button {
+        width: 42px;
+        height: 40px;
+    }
+
+    .emix-profile-menu {
+        width: 270px;
+    }
+
+    .dashboard-container {
+        padding: 12px;
+    }
+
+}
+
+/* =====================================================
+   FIN DU STYLE EMIX MANAGER
+===================================================== */

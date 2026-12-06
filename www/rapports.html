@@ -1,10 +1,10 @@
-﻿
+
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="theme-color" content="#063b70">
 
     <title>Rapports - EMIX MANAGER</title>
 
@@ -324,339 +324,203 @@
 <body class="dashboard-body">
 
     <header class="topbar">
-
         <div class="topbar-brand">
-
-            <div class="logo-icon">Q</div>
-
+            <div class="logo-icon">E</div>
             <div>
                 <h1>EMIX</h1>
                 <span>MANAGER</span>
             </div>
-
         </div>
 
         <div class="admin-info">
-            <span>Administrateur</span>
-            <div class="admin-avatar">A</div>
+            <span>Gestion commerciale</span>
+            <div class="admin-avatar">E</div>
         </div>
-
     </header>
 
     <main class="report-container">
 
         <a href="dashboard.html" class="report-back">
-            â† Retour au tableau de bord
+            ← Retour au tableau de bord
         </a>
 
-        <!-- EN-TETE -->
-
         <div class="report-header">
-
             <div>
-
-                <div
-                    class="report-establishment"
-                    id="nomEtablissementRapport">
-
+                <div class="report-establishment" id="nomEtablissementRapport">
                     EMIX MANAGER
-
                 </div>
 
                 <h2>Rapports et statistiques</h2>
 
                 <p>
-                    Analyse des activitÃ©s et des rÃ©sultats de votre établissement.
+                    Analyse des activités et des résultats de votre établissement.
                 </p>
-
             </div>
 
-            <!-- EXPORTATION -->
-
             <div class="report-actions">
-
                 <button
                     class="report-btn green"
                     type="button"
                     onclick="exporterRapportCSV()">
-
-                    ðŸ“Š TÃ©lÃ©charger le rapport CSV
-
+                    📊 Télécharger le rapport CSV
                 </button>
 
                 <button
                     class="report-btn secondary"
                     type="button"
                     onclick="exporterRapportPDF()">
-
-                    ðŸ“„ Imprimer / Enregistrer en PDF
-
+                    📄 Imprimer / Enregistrer en PDF
                 </button>
-
             </div>
-
         </div>
 
-        <!-- FILTRES -->
-
         <section class="report-filter">
-
-            <h3>PÃ©riode du rapport</h3>
+            <h3>Période du rapport</h3>
 
             <div class="filter-fields">
-
                 <div class="filter-group">
-
-                    <label for="dateDebut">
-                        Date de dÃ©but
-                    </label>
-
-                    <input
-                        type="date"
-                        id="dateDebut">
-
+                    <label for="dateDebut">Date de début</label>
+                    <input type="date" id="dateDebut">
                 </div>
 
                 <div class="filter-group">
-
-                    <label for="dateFin">
-                        Date de fin
-                    </label>
-
-                    <input
-                        type="date"
-                        id="dateFin">
-
+                    <label for="dateFin">Date de fin</label>
+                    <input type="date" id="dateFin">
                 </div>
 
                 <button
                     class="report-btn"
                     type="button"
                     onclick="genererRapport()">
-
-                    GÃ©nÃ©rer le rapport
-
+                    Générer le rapport
                 </button>
-
             </div>
 
             <div class="report-shortcuts">
-
-                <button
-                    type="button"
-                    onclick="choisirPeriode('jour')">
-
+                <button type="button" onclick="choisirPeriode('jour')">
                     Aujourd'hui
-
                 </button>
 
-                <button
-                    type="button"
-                    onclick="choisirPeriode('mois')">
-
+                <button type="button" onclick="choisirPeriode('mois')">
                     Ce mois
-
                 </button>
 
-                <button
-                    type="button"
-                    onclick="choisirPeriode('annee')">
-
-                    Cette annÃ©e
-
+                <button type="button" onclick="choisirPeriode('annee')">
+                    Cette année
                 </button>
-
             </div>
-
         </section>
-
-        <!-- RESUME -->
 
         <section class="report-section">
-
-            <h3 id="titrePeriode">
-                RÃ©sumÃ© de la pÃ©riode
-            </h3>
-
-            <p id="nombreOperations">
-                0 vente enregistrÃ©e
-            </p>
-
+            <h3 id="titrePeriode">Résumé de la période</h3>
+            <p id="nombreOperations">0 vente enregistrée</p>
         </section>
-
-        <!-- STATISTIQUES -->
 
         <section class="report-summary">
 
             <div class="report-card">
-
                 <p>Chiffre d'affaires</p>
-
-                <h3 id="chiffreAffaires">
-                    0 FBu
-                </h3>
-
+                <h3 id="chiffreAffaires">0 FBu</h3>
             </div>
 
             <div class="report-card">
-
                 <p>Paiements initiaux des ventes</p>
-
-                <h3 id="montantEncaisse">
-                    0 FBu
-                </h3>
-
+                <h3 id="montantEncaisse">0 FBu</h3>
             </div>
 
             <div class="report-card">
-
                 <p>Dettes restantes sur les ventes</p>
-
-                <h3 id="dettesRestantes">
-                    0 FBu
-                </h3>
-
+                <h3 id="dettesRestantes">0 FBu</h3>
             </div>
 
             <div class="report-card">
-
-                <p>Remboursements reÃ§us pendant la pÃ©riode</p>
-
-                <h3 id="totalRemboursements">
-                    0 FBu
-                </h3>
-
+                <p>Remboursements reçus pendant la période</p>
+                <h3 id="totalRemboursements">0 FBu</h3>
             </div>
 
             <div class="report-card">
-
-                <p>BÃ©nÃ©fice brut estimÃ©</p>
-
-                <h3 id="beneficeEstime">
-                    0 FBu
-                </h3>
-
+                <p>Bénéfice brut estimé</p>
+                <h3 id="beneficeEstime">0 FBu</h3>
             </div>
 
             <div class="report-card">
-
                 <p>Nombre de ventes</p>
-
-                <h3 id="nombreVentes">
-                    0
-                </h3>
-
+                <h3 id="nombreVentes">0</h3>
             </div>
 
         </section>
 
-        <!-- TABLEAU DES VENTES -->
-
         <section class="report-section">
-
-            <h3>DÃ©tail des ventes</h3>
+            <h3>Détail des ventes</h3>
 
             <div class="report-table-wrapper">
-
                 <table class="report-table">
-
                     <thead>
                         <tr>
-                            <th>NÂ° vente</th>
+                            <th>N° vente</th>
                             <th>Date</th>
                             <th>Client</th>
                             <th>Mode</th>
                             <th>Total</th>
-                            <th>PayÃ©</th>
+                            <th>Payé</th>
                             <th>Reste</th>
                         </tr>
                     </thead>
 
                     <tbody id="tableauRapportVentes">
-
                         <tr>
                             <td colspan="7" class="report-empty">
-                                Aucune vente pour cette pÃ©riode.
+                                Aucune vente pour cette période.
                             </td>
                         </tr>
-
                     </tbody>
-
                 </table>
-
             </div>
-
         </section>
 
-        <!-- TABLEAU DES REMBOURSEMENTS -->
-
         <section class="report-section">
-
-            <h3>DÃ©tail des remboursements</h3>
+            <h3>Détail des remboursements</h3>
 
             <div class="report-table-wrapper">
-
                 <table class="report-table">
-
                     <thead>
                         <tr>
                             <th>Date</th>
-                            <th>NÂ° vente</th>
+                            <th>N° vente</th>
                             <th>Client</th>
-                            <th>Montant remboursÃ©</th>
+                            <th>Montant remboursé</th>
                         </tr>
                     </thead>
 
                     <tbody id="tableauRapportRemboursements">
-
                         <tr>
                             <td colspan="4" class="report-empty">
-                                Aucun remboursement pour cette pÃ©riode.
+                                Aucun remboursement pour cette période.
                             </td>
                         </tr>
-
                     </tbody>
-
                 </table>
-
             </div>
-
         </section>
 
-        <!-- NOTE -->
-
         <p class="report-note" id="noteBenefice">
-
-            Remarque : le bÃ©nÃ©fice brut est une estimation calculÃ©e Ã  partir
-            du prix d'achat enregistrÃ© pour chaque produit. Il ne tient pas
-            compte des autres dÃ©penses de l'Ã©tablissement. Les remboursements
-            sont affichÃ©s sÃ©parÃ©ment des paiements initiaux des ventes.
-
+            Remarque : le bénéfice brut est une estimation calculée à partir
+            du prix d'achat enregistré pour chaque produit. Il ne tient pas
+            compte des autres dépenses de l'établissement. Les remboursements
+            sont affichés séparément des paiements initiaux des ventes.
         </p>
 
-        <!-- PIED DE PAGE -->
-
         <footer class="dashboard-footer">
-
             <p>EMIX MANAGER</p>
-
             <span>Rapports de gestion</span>
-
             <span>Version 1.0.0</span>
-
         </footer>
 
     </main>
 
-    <!-- CORDOVA -->
-
     <script src="cordova.js"></script>
-
-    <!-- JAVASCRIPT DES RAPPORTS -->
-
     <script src="js/rapports.js"></script>
+    <script src="js/profil.js"></script>
 
 </body>
-
 </html>
-

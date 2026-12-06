@@ -1,8 +1,8 @@
-
+﻿
 "use strict";
 
 // ============================================
-// QUINCAILLERIE MANAGER
+// EMIX MANAGER
 // MODULE SAUVEGARDE ET RESTAURATION
 // ============================================
 
@@ -14,6 +14,9 @@ const CLES_SAUVEGARDE = [
     "quincaillerie_mouvements",
     "quincaillerie_parametres"
 ];
+
+const NOM_APPLICATION = "EMIX MANAGER";
+const ANCIEN_NOM_APPLICATION = "QUINCAILLERIE MANAGER";
 
 let sauvegardeEnCours = false;
 let restaurationEnCours = false;
@@ -31,7 +34,8 @@ document.addEventListener(
 if (!window.cordova) {
     document.addEventListener(
         "DOMContentLoaded",
-        initialiserSauvegarde
+        initialiserSauvegarde,
+        false
     );
 }
 
@@ -65,7 +69,7 @@ function initialiserSauvegarde() {
         restaurerSauvegarde
     );
 
-    console.log("Module de sauvegarde initialisé.");
+    console.log("Module de sauvegarde EMIX initialisé.");
 }
 
 // ============================================
@@ -95,7 +99,6 @@ function lireValeur(cle) {
     const valeur = localStorage.getItem(cle);
 
     if (valeur === null) {
-
         return cle === "quincaillerie_parametres"
             ? {}
             : [];
@@ -142,13 +145,9 @@ function collecterDonnees() {
 function creerObjetSauvegarde() {
 
     return {
-
-        application: "QUINCAILLERIE MANAGER",
-
+        application: NOM_APPLICATION,
         version: 1,
-
         dateSauvegarde: new Date().toISOString(),
-
         donnees: collecterDonnees()
     };
 }
@@ -180,7 +179,7 @@ function creerSauvegarde() {
         );
 
         const nomFichier =
-            "QUINCAILLERIE_SAUVEGARDE_" +
+            "EMIX_SAUVEGARDE_" +
             new Date().toISOString().replace(/[:.]/g, "-") +
             ".json";
 
@@ -226,20 +225,27 @@ function creerSauvegarde() {
 
 function sauvegarderSurAndroid(nomFichier, contenu) {
 
-    const dossier =
-        cordova.file.externalDataDirectory ||
-        cordova.file.dataDirectory;
-
-    if (!dossier) {
+    if (
+        !cordova.file.externalDataDirectory &&
+        !cordova.file.dataDirectory
+    ) {
 
         afficherMessage(
-            "Dossier de sauvegarde indisponible.",
+            "Aucun dossier de sauvegarde Android disponible.",
             "error"
         );
 
         terminerSauvegarde();
         return;
     }
+
+    // Dossier privé de l'application.
+    // Le partage permettra d'envoyer le fichier
+    // vers un emplacement accessible à l'utilisateur.
+
+    const dossier =
+        cordova.file.externalDataDirectory ||
+        cordova.file.dataDirectory;
 
     window.resolveLocalFileSystemURL(
 
@@ -253,7 +259,7 @@ function sauvegarderSurAndroid(nomFichier, contenu) {
 
                 {
                     create: true,
-                    exclusive: true
+                    exclusive: false
                 },
 
                 function(fichier) {
@@ -262,14 +268,30 @@ function sauvegarderSurAndroid(nomFichier, contenu) {
 
                         function(writer) {
 
+                            writer.onerror = function(erreur) {
+
+                                console.error(
+                                    "Erreur écriture du fichier :",
+                                    erreur
+                                );
+
+                                afficherMessage(
+                                    "Échec de l'écriture de la sauvegarde.",
+                                    "error"
+                                );
+
+                                terminerSauvegarde();
+                            };
+
                             writer.onwriteend = function() {
 
                                 const urlFichier =
-                                    fichier.nativeURL || fichier.toURL();
+                                    fichier.nativeURL ||
+                                    fichier.toURL();
 
-                                afficherMessage(
-                                    "Fichier de sauvegarde créé. Choisissez où le conserver.",
-                                    "success"
+                                console.log(
+                                    "Sauvegarde Android créée :",
+                                    urlFichier
                                 );
 
                                 terminerSauvegarde();
@@ -279,27 +301,12 @@ function sauvegarderSurAndroid(nomFichier, contenu) {
                                 );
                             };
 
-                            writer.onerror = function(erreur) {
-
-                                console.error(
-                                    "Erreur écriture :",
-                                    erreur
-                                );
-
-                                afficherMessage(
-                                    "Erreur pendant la création du fichier.",
-                                    "error"
-                                );
-
-                                terminerSauvegarde();
-                            };
-
                             try {
 
                                 const blob = new Blob(
                                     [contenu],
                                     {
-                                        type: "application/json;charset=utf-8"
+                                        type: "application/json"
                                     }
                                 );
 
@@ -310,7 +317,7 @@ function sauvegarderSurAndroid(nomFichier, contenu) {
                                 console.error(erreur);
 
                                 afficherMessage(
-                                    "Impossible d'écrire le fichier.",
+                                    "Impossible d'écrire le fichier JSON.",
                                     "error"
                                 );
 
@@ -323,7 +330,7 @@ function sauvegarderSurAndroid(nomFichier, contenu) {
                             console.error(erreur);
 
                             afficherMessage(
-                                "Impossible de créer le fichier.",
+                                "Impossible de créer le fichier JSON.",
                                 "error"
                             );
 
@@ -337,7 +344,7 @@ function sauvegarderSurAndroid(nomFichier, contenu) {
                     console.error(erreur);
 
                     afficherMessage(
-                        "Impossible d'accéder au fichier.",
+                        "Impossible d'accéder au fichier de sauvegarde.",
                         "error"
                     );
 
@@ -351,7 +358,7 @@ function sauvegarderSurAndroid(nomFichier, contenu) {
             console.error(erreur);
 
             afficherMessage(
-                "Impossible d'accéder au dossier de sauvegarde.",
+                "Impossible d'accéder au dossier Android.",
                 "error"
             );
 
@@ -361,7 +368,7 @@ function sauvegarderSurAndroid(nomFichier, contenu) {
 }
 
 // ============================================
-// PARTAGER LE FICHIER ANDROID
+// PARTAGE DU FICHIER ANDROID
 // ============================================
 
 function partagerFichier(urlFichier) {
@@ -372,40 +379,56 @@ function partagerFichier(urlFichier) {
         typeof window.plugins.socialsharing.share === "function"
     ) {
 
-        window.plugins.socialsharing.share(
+        try {
 
-            "Conservez ce fichier pour protéger les données de votre quincaillerie.",
+            window.plugins.socialsharing.share(
 
-            "Sauvegarde QUINCAILLERIE MANAGER",
+                "Voici la sauvegarde de vos données EMIX MANAGER. Conservez ce fichier JSON.",
 
-            urlFichier,
+                "Sauvegarde EMIX MANAGER",
 
-            null,
+                urlFichier,
 
-            function() {
+                null,
 
-                console.log("Partage terminé ou ouvert.");
+                function() {
 
-            },
+                    afficherMessage(
+                        "Sauvegarde créée. Vous pouvez maintenant conserver ou partager le fichier.",
+                        "success"
+                    );
 
-            function(erreur) {
+                    console.log("Partage Android terminé ou ouvert.");
+                },
 
-                console.error(
-                    "Erreur de partage :",
-                    erreur
-                );
+                function(erreur) {
 
-                afficherMessage(
-                    "Fichier créé, mais partage impossible. Réessayez.",
-                    "error"
-                );
-            }
-        );
+                    console.error(
+                        "Erreur de partage :",
+                        erreur
+                    );
+
+                    afficherMessage(
+                        "Le fichier a été créé, mais le partage a échoué. Vérifiez le plugin de partage.",
+                        "error"
+                    );
+                }
+            );
+
+        } catch (erreur) {
+
+            console.error(erreur);
+
+            afficherMessage(
+                "Fichier créé, mais impossible d'ouvrir le partage Android.",
+                "error"
+            );
+        }
 
     } else {
 
         afficherMessage(
-            "Fichier créé dans le dossier de l'application, mais le partage Android est indisponible.",
+            "Sauvegarde créée dans le dossier privé de l'application. Le plugin de partage Android n'est pas installé.",
             "error"
         );
     }
@@ -427,15 +450,13 @@ function terminerSauvegarde() {
 }
 
 // ============================================
-// TELECHARGEMENT NAVIGATEUR
+// TELECHARGEMENT SUR ORDINATEUR
 // ============================================
 
 function telechargerDansNavigateur(nomFichier, contenu) {
 
     const fichier = new Blob(
-
         [contenu],
-
         {
             type: "application/json;charset=utf-8"
         }
@@ -446,7 +467,6 @@ function telechargerDansNavigateur(nomFichier, contenu) {
     const lien = document.createElement("a");
 
     lien.href = url;
-
     lien.download = nomFichier;
 
     document.body.appendChild(lien);
@@ -456,9 +476,7 @@ function telechargerDansNavigateur(nomFichier, contenu) {
     lien.remove();
 
     setTimeout(function() {
-
         URL.revokeObjectURL(url);
-
     }, 2000);
 
     afficherMessage(
@@ -479,8 +497,10 @@ function validerSauvegarde(objet) {
         return false;
     }
 
+    // Accepter les nouvelles et anciennes sauvegardes.
     if (
-        objet.application !== "QUINCAILLERIE MANAGER"
+        objet.application !== NOM_APPLICATION &&
+        objet.application !== ANCIEN_NOM_APPLICATION
     ) {
         return false;
     }
@@ -535,19 +555,16 @@ function lireFichier(file) {
         const lecteur = new FileReader();
 
         lecteur.onload = function() {
-
             resolve(lecteur.result);
         };
 
         lecteur.onerror = function() {
-
             reject(
                 new Error("Lecture du fichier impossible.")
             );
         };
 
         lecteur.onabort = function() {
-
             reject(
                 new Error("Lecture du fichier annulée.")
             );
@@ -570,11 +587,8 @@ function restaurerAnciennesDonnees(anciennesValeurs) {
         try {
 
             if (ancienne === null) {
-
                 localStorage.removeItem(cle);
-
             } else {
-
                 localStorage.setItem(cle, ancienne);
             }
 
@@ -600,7 +614,7 @@ async function restaurerSauvegarde() {
         "fichierSauvegarde"
     );
 
-    if (!input.files || !input.files[0]) {
+    if (!input || !input.files || !input.files[0]) {
 
         afficherMessage(
             "Sélectionnez d'abord un fichier JSON.",
@@ -674,33 +688,25 @@ async function restaurerSauvegarde() {
             return;
         }
 
-        // Conserver les anciennes données
         const anciennesValeurs = {};
 
         CLES_SAUVEGARDE.forEach(cle => {
-
             anciennesValeurs[cle] =
                 localStorage.getItem(cle);
         });
 
         try {
 
-            // Installer les nouvelles données
             CLES_SAUVEGARDE.forEach(cle => {
 
                 localStorage.setItem(
-
                     cle,
-
-                    JSON.stringify(
-                        sauvegarde.donnees[cle]
-                    )
+                    JSON.stringify(sauvegarde.donnees[cle])
                 );
             });
 
         } catch (erreur) {
 
-            // Annuler si une écriture échoue
             restaurerAnciennesDonnees(
                 anciennesValeurs
             );
@@ -711,7 +717,7 @@ async function restaurerSauvegarde() {
         input.value = "";
 
         afficherMessage(
-            "Restauration réussie. Rechargez l'application pour afficher les données.",
+            "Restauration réussie. Rechargez EMIX MANAGER pour afficher les données.",
             "success"
         );
 

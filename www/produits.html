@@ -1,4 +1,4 @@
-﻿
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -14,6 +14,124 @@
         * {
             box-sizing: border-box;
         }
+
+        /* EN-TETE */
+
+        .topbar {
+            position: relative;
+            z-index: 1000;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .return-link {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* PROFIL */
+
+        .emix-profile {
+            position: relative;
+        }
+
+        .emix-profile-button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border: 1px solid rgba(255,255,255,.25);
+            border-radius: 9px;
+            background: rgba(255,255,255,.12);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .emix-profile-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f5c400;
+            color: #063b70;
+            font-weight: bold;
+        }
+
+        .emix-profile-name {
+            font-size: 13px;
+        }
+
+        .emix-profile-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 290px;
+            background: white;
+            color: #263445;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.2);
+            overflow: hidden;
+            z-index: 2000;
+        }
+
+        .emix-profile-menu.active {
+            display: block;
+        }
+
+        .emix-profile-header {
+            padding: 18px;
+            background: #063b70;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .emix-profile-header span {
+            font-size: 12px;
+            color: #f5c400;
+        }
+
+        .emix-profile-details {
+            padding: 15px;
+        }
+
+        .emix-profile-detail {
+            font-size: 13px;
+            margin-bottom: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .emix-profile-actions {
+            padding: 0 15px 15px;
+        }
+
+        .emix-profile-actions button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 7px;
+            background: #063b70;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .emix-profile-actions button:hover {
+            background: #0b5598;
+        }
+
+        /* PAGE PRODUITS */
 
         .product-page {
             width: 94%;
@@ -170,7 +288,31 @@
             background: #f5f8fc;
         }
 
+        /* RESPONSIVE */
+
         @media (max-width: 650px) {
+            .topbar {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .topbar-actions {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+
+            .emix-profile-name {
+                max-width: 130px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .emix-profile-menu {
+                width: min(290px, 90vw);
+            }
+
             .product-page {
                 width: 95%;
                 margin: 18px auto;
@@ -198,29 +340,92 @@
 
 <body class="dashboard-body">
 
+    <!-- EN-TETE -->
+
     <header class="topbar">
+
         <div class="topbar-brand">
-            <div class="logo-icon">Q</div>
+            <div class="logo-icon">E</div>
+
             <div>
                 <h1>EMIX MANAGER</h1>
                 <span>Gestion des produits</span>
             </div>
         </div>
 
-        <a href="dashboard.html"
-           style="color:white;text-decoration:none;font-weight:bold;">
-            RETOUR
-        </a>
+        <div class="topbar-actions">
+
+            <a href="dashboard.html" class="return-link">
+                RETOUR
+            </a>
+
+            <!-- MENU PROFIL -->
+
+            <div class="emix-profile">
+
+                <button type="button"
+                        class="emix-profile-button"
+                        id="emixProfileButton"
+                        aria-expanded="false">
+
+                    <span class="emix-profile-avatar">NE</span>
+
+                    <span class="emix-profile-name">
+                        NIYOMUKIZA EMERY
+                    </span>
+
+                    <span>▼</span>
+
+                </button>
+
+                <div class="emix-profile-menu" id="emixProfileMenu">
+
+                    <div class="emix-profile-header">
+                        <strong class="profil-nom">
+                            NIYOMUKIZA EMERY
+                        </strong>
+
+                        <span>Administrateur</span>
+                    </div>
+
+                    <div class="emix-profile-details">
+
+                        <div class="emix-profile-detail profil-email">
+                            E-mail : emeryniyomukiza8@gmail.com
+                        </div>
+
+                        <div class="emix-profile-detail profil-telephone">
+                            Téléphone : 68389102
+                        </div>
+
+                    </div>
+
+                    <div class="emix-profile-actions">
+                        <button type="button" id="modifierProfil">
+                            MODIFIER LE PROFIL
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
     </header>
+
+    <!-- CONTENU PRINCIPAL -->
 
     <main class="product-page">
 
         <section class="product-intro">
             <h1>Gestion des produits</h1>
-            <p>Enregistrer et gÃ©rer les articles de votre établissement.</p>
+            <p>
+                Enregistrer et gérer les articles de votre établissement.
+            </p>
         </section>
 
-        <!-- FORMULAIRE -->
+        <!-- FORMULAIRE PRODUIT -->
 
         <section class="product-panel">
 
@@ -234,58 +439,74 @@
 
                     <div class="product-field">
                         <label for="code">Code du produit</label>
-                        <input type="text" id="code"
+                        <input type="text"
+                               id="code"
                                placeholder="Exemple : FER001">
                     </div>
 
                     <div class="product-field">
                         <label for="nom">Nom du produit *</label>
-                        <input type="text" id="nom"
+                        <input type="text"
+                               id="nom"
                                placeholder="Exemple : Ciment"
                                required>
                     </div>
 
                     <div class="product-field">
-                        <label for="categorie">CatÃ©gorie</label>
-                        <input type="text" id="categorie"
-                               placeholder="Exemple : MatÃ©riaux">
+                        <label for="categorie">Catégorie</label>
+                        <input type="text"
+                               id="categorie"
+                               placeholder="Exemple : Matériaux">
                     </div>
 
                     <div class="product-field">
-                        <label for="unite">UnitÃ©</label>
+                        <label for="unite">Unité</label>
                         <select id="unite">
-                            <option value="piÃ¨ce">PiÃ¨ce</option>
+                            <option value="pièce">Pièce</option>
                             <option value="sac">Sac</option>
                             <option value="kg">Kilogramme</option>
-                            <option value="mÃ¨tre">MÃ¨tre</option>
+                            <option value="mètre">Mètre</option>
                             <option value="litre">Litre</option>
-                            <option value="boÃ®te">BoÃ®te</option>
+                            <option value="boîte">Boîte</option>
                             <option value="paquet">Paquet</option>
                         </select>
                     </div>
 
                     <div class="product-field">
                         <label for="prixAchat">Prix d'achat (FBu) *</label>
-                        <input type="number" id="prixAchat"
-                               min="0" step="1" required>
+                        <input type="number"
+                               id="prixAchat"
+                               min="0"
+                               step="1"
+                               required>
                     </div>
 
                     <div class="product-field">
                         <label for="prixVente">Prix de vente (FBu) *</label>
-                        <input type="number" id="prixVente"
-                               min="0" step="1" required>
+                        <input type="number"
+                               id="prixVente"
+                               min="0"
+                               step="1"
+                               required>
                     </div>
 
                     <div class="product-field">
-                        <label for="quantite">QuantitÃ© initiale *</label>
-                        <input type="number" id="quantite"
-                               min="0" step="0.01" required>
+                        <label for="quantite">Quantité initiale *</label>
+                        <input type="number"
+                               id="quantite"
+                               min="0"
+                               step="0.01"
+                               required>
                     </div>
 
                     <div class="product-field">
                         <label for="stockMinimum">Seuil d'alerte *</label>
-                        <input type="number" id="stockMinimum"
-                               min="0" step="0.01" value="5" required>
+                        <input type="number"
+                               id="stockMinimum"
+                               min="0"
+                               step="0.01"
+                               value="5"
+                               required>
                     </div>
 
                 </div>
@@ -334,18 +555,20 @@
                             <th>Produit</th>
                             <th>Prix achat</th>
                             <th>Prix vente</th>
-                            <th>QuantitÃ©</th>
+                            <th>Quantité</th>
                             <th>Statut</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
 
                     <tbody id="productTable">
+
                         <tr>
                             <td colspan="7" style="text-align:center;">
-                                Aucun produit enregistrÃ©.
+                                Aucun produit enregistré.
                             </td>
                         </tr>
+
                     </tbody>
 
                 </table>
@@ -356,12 +579,16 @@
 
     </main>
 
+    <!-- PIED DE PAGE -->
+
     <footer class="dashboard-footer">
-        EMIX MANAGER Â© 2026
+        EMIX MANAGER © 2026
     </footer>
 
+    <!-- SCRIPTS -->
+
+    <script src="js/profil.js"></script>
     <script src="js/produits.js"></script>
 
 </body>
 </html>
-

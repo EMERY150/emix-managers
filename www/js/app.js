@@ -2,158 +2,215 @@
 "use strict";
 
 // ============================================
-// EMIX MANAGER
-// GESTION DE LA CONNEXION
+// EMIX MANAGER - CONNEXION
 // ============================================
 
-// Initialisation Android avec Cordova
-document.addEventListener(
-    "deviceready",
-    initialiserApplication,
-    false
-);
+const CLE_IDENTIFIANTS = "emix_identifiants";
 
-// Initialisation dans le navigateur
+document.addEventListener("deviceready", initialiserApplication, false);
+
 if (!window.cordova) {
-    document.addEventListener(
-        "DOMContentLoaded",
-        initialiserApplication,
-        false
-    );
+    document.addEventListener("DOMContentLoaded", initialiserApplication, false);
 }
 
-// ============================================
-// INITIALISATION
-// ============================================
-
 function initialiserApplication() {
-
-    console.log("EMIX MANAGER est prÃªte.");
-
+    console.log("EMIX MANAGER est prête.");
     configurerConnexion();
 }
 
-// ============================================
-// CONFIGURATION DU FORMULAIRE
-// ============================================
+function obtenirIdentifiants() {
+    try {
+        const donnees = localStorage.getItem(CLE_IDENTIFIANTS);
 
-function configurerConnexion() {
+        if (donnees) {
+            const identifiants = JSON.parse(donnees);
 
-    const formulaire = document.getElementById("loginForm");
-
-    if (!formulaire) {
-        return;
+            if (identifiants.utilisateur && identifiants.motDePasse) {
+                return identifiants;
+            }
+        }
+    } catch (erreur) {
+        console.error("Erreur de lecture des identifiants :", erreur);
     }
 
-    // EmpÃªcher une double initialisation
-    if (formulaire.dataset.initialise === "oui") {
+    // Identifiants initiaux
+    return {
+        utilisateur: "GUSTAVE",
+        motDePasse: "12345678"
+    };
+}
+
+function configurerConnexion() {
+    const formulaire = document.getElementById("loginForm");
+
+    if (!formulaire || formulaire.dataset.initialise === "oui") {
         return;
     }
 
     formulaire.dataset.initialise = "oui";
-
     formulaire.addEventListener("submit", traiterConnexion);
 }
 
-// ============================================
-// TRAITEMENT DE LA CONNEXION
-// ============================================
-
 function traiterConnexion(event) {
-
     event.preventDefault();
 
-    const champUtilisateur =
-        document.getElementById("username");
+    const champUtilisateur = document.getElementById("username");
+    const champMotDePasse = document.getElementById("password");
+    const bouton = document.getElementById("loginButton");
 
-    const champMotDePasse =
-        document.getElementById("password");
-
-    const message =
-        document.getElementById("message");
-
-    const bouton =
-        document.getElementById("loginButton");
-
-    if (!champUtilisateur || !champMotDePasse || !message) {
-        console.error("Ã‰lÃ©ments du formulaire introuvables.");
+    if (!champUtilisateur || !champMotDePasse) {
         return;
     }
 
     const utilisateur = champUtilisateur.value.trim();
     const motDePasse = champMotDePasse.value;
+    const identifiants = obtenirIdentifiants();
 
-    // RÃ©initialiser le message
-    message.textContent = "";
-    message.className = "message";
+    afficherMessage("", "");
 
-    // VÃ©rification des champs
     if (!utilisateur || !motDePasse) {
-
-        afficherMessage(
-            "Veuillez remplir tous les champs.",
-            "error"
-        );
-
+        afficherMessage("Veuillez remplir tous les champs.", "error");
         return;
     }
 
-    // ========================================
-    // IDENTIFIANTS ACTUELS
-    // ========================================
+    const utilisateurValide =
+        utilisateur.toLowerCase() === identifiants.utilisateur.toLowerCase();
 
-    const utilisateurCorrect = "GUSTAVE";
-    const motDePasseCorrect = "12345678";
+    const motDePasseValide =
+        motDePasse === identifiants.motDePasse;
 
-    // ========================================
-    // VÃ‰RIFICATION
-    // ========================================
-
-    if (
-        utilisateur === utilisateurCorrect &&
-        motDePasse === motDePasseCorrect
-    ) {
-
-        afficherMessage(
-            "Connexion rÃ©ussie.",
-            "success"
-        );
+    if (utilisateurValide && motDePasseValide) {
+        afficherMessage("Connexion réussie.", "success");
 
         if (bouton) {
             bouton.disabled = true;
             bouton.textContent = "CONNEXION...";
         }
 
-        // AccÃ©der au tableau de bord
-        window.location.replace("dashboard.html");
+        // Mémoriser uniquement le nom de l'utilisateur connecté
+        try {
+            sessionStorage.setItem("emix_utilisateur_connecte", utilisateur);
+        } catch (erreur) {
+            console.error("Session indisponible :", erreur);
+        }
+
+        afficherTransitionConnexion();
 
     } else {
-
         afficherMessage(
             "Nom d'utilisateur ou mot de passe incorrect.",
             "error"
         );
 
-        // Effacer le mot de passe
         champMotDePasse.value = "";
         champMotDePasse.focus();
-
     }
 }
 
 // ============================================
-// AFFICHAGE DES MESSAGES
+// TRANSITION EMIX DE 3 SECONDES
+// ============================================
+
+function afficherTransitionConnexion() {
+    let overlay = document.getElementById("emixTransition");
+
+    if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "emixTransition";
+
+        overlay.innerHTML = `
+            <div class="emix-transition-content">
+                <img src="img/emix.png" alt="EMIX">
+                <h2>EMIX MANAGER</h2>
+                <p>Préparation de votre espace de gestion...</p>
+                <div class="emix-loader"></div>
+            </div>
+        `;
+
+        const style = document.createElement("style");
+
+        style.textContent = `
+            #emixTransition {
+                position: fixed;
+                inset: 0;
+                z-index: 999999;
+                background: #123B73;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                animation: emixFadeIn .35s ease;
+            }
+
+            .emix-transition-content {
+                text-align: center;
+                color: white;
+                padding: 25px;
+                animation: emixZoom 1s ease;
+            }
+
+            .emix-transition-content img {
+                width: 125px;
+                height: 125px;
+                object-fit: contain;
+                margin-bottom: 18px;
+            }
+
+            .emix-transition-content h2 {
+                color: #F5C928;
+                font-size: 25px;
+                letter-spacing: 3px;
+            }
+
+            .emix-transition-content p {
+                margin-top: 12px;
+                font-size: 14px;
+            }
+
+            .emix-loader {
+                width: 42px;
+                height: 42px;
+                border: 4px solid rgba(255,255,255,.25);
+                border-top-color: #F5C928;
+                border-radius: 50%;
+                margin: 25px auto 0;
+                animation: emixSpin .8s linear infinite;
+            }
+
+            @keyframes emixSpin {
+                to { transform: rotate(360deg); }
+            }
+
+            @keyframes emixZoom {
+                from { opacity: 0; transform: scale(.85); }
+                to { opacity: 1; transform: scale(1); }
+            }
+
+            @keyframes emixFadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+        `;
+
+        document.head.appendChild(style);
+        document.body.appendChild(overlay);
+    }
+
+    overlay.style.display = "flex";
+
+    setTimeout(function () {
+        window.location.replace("dashboard.html");
+    }, 3000);
+}
+
+// ============================================
+// MESSAGES
 // ============================================
 
 function afficherMessage(texte, type) {
-
     const message = document.getElementById("message");
 
-    if (!message) {
-        return;
-    }
+    if (!message) return;
 
     message.textContent = texte;
-    message.className = "message " + type;
+    message.className = "message " + (type || "");
 }
-
