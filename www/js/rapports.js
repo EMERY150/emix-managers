@@ -4,12 +4,14 @@
 // ========================================
 // EMIX MANAGER
 // RAPPORTS COMMERCIAUX ET FINANCIERS
-// Compatible Cordova Android
+// Cordova Android et navigateur
 // ========================================
 
 let rapportActuel = {
     ventes: [],
-    remboursements: []
+    remboursements: [],
+    ventesFiltrees: [],
+    remboursementsFiltres: []
 };
 
 let rapportsInitialises = false;
@@ -28,13 +30,15 @@ document.addEventListener(
     false
 );
 
-if (!window.cordova) {
-    document.addEventListener(
-        "DOMContentLoaded",
-        initialiserRapports,
-        false
-    );
-}
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+        if (!window.cordova) {
+            initialiserRapports();
+        }
+    },
+    false
+);
 
 function initialiserRapports() {
 
@@ -58,6 +62,8 @@ function initialiserRapports() {
     afficherNomEtablissement();
 
     genererRapport();
+
+    console.log("EMIX MANAGER : rapports initialisés.");
 }
 
 // ========================================
@@ -68,9 +74,13 @@ function lireDonneesRapport(cle) {
 
     try {
 
-        const donnees = JSON.parse(localStorage.getItem(cle));
+        const valeur = localStorage.getItem(cle);
 
-        return donnees;
+        if (valeur === null) {
+            return cle === CLE_RAPPORT_PARAMETRES ? {} : [];
+        }
+
+        return JSON.parse(valeur);
 
     } catch (erreur) {
 
@@ -127,8 +137,8 @@ function formaterDate(date) {
     if (morceaux.length !== 3) return "-";
 
     return morceaux[2] + "/" +
-           morceaux[1] + "/" +
-           morceaux[0];
+        morceaux[1] + "/" +
+        morceaux[0];
 }
 
 function formaterDateHeure(date) {
@@ -193,9 +203,10 @@ function echapperHTML(valeur) {
 
 function obtenirResteVente(vente) {
 
-    if (vente.resteAPayer !== undefined &&
-        vente.resteAPayer !== null) {
-
+    if (
+        vente.resteAPayer !== undefined &&
+        vente.resteAPayer !== null
+    ) {
         return Math.max(0, nombre(vente.resteAPayer));
     }
 
@@ -288,9 +299,10 @@ function calculerBeneficeVente(vente) {
 
     return vente.details.reduce((total, detail) => {
 
-        if (detail.benefice !== undefined &&
-            detail.benefice !== null) {
-
+        if (
+            detail.benefice !== undefined &&
+            detail.benefice !== null
+        ) {
             return total + nombre(detail.benefice);
         }
 
@@ -320,7 +332,9 @@ function genererRapport() {
 
     if (debut && fin && debut > fin) {
 
-        alert("La date de début ne peut pas être après la date de fin.");
+        alert(
+            "La date de début ne peut pas être après la date de fin."
+        );
 
         return;
     }
@@ -336,6 +350,9 @@ function genererRapport() {
             dateDansPeriode(remboursement.date, debut, fin)
     );
 
+    rapportActuel.ventesFiltrees = ventes;
+    rapportActuel.remboursementsFiltres = remboursements;
+
     calculerStatistiques(ventes, remboursements);
 
     afficherTableauVentes(ventes);
@@ -343,9 +360,6 @@ function genererRapport() {
     afficherTableauRemboursements(remboursements);
 
     afficherTitrePeriode(debut, fin);
-
-    rapportActuel.ventesFiltrees = ventes;
-    rapportActuel.remboursementsFiltres = remboursements;
 }
 
 // ========================================
@@ -385,13 +399,9 @@ function calculerStatistiques(ventes, remboursements) {
     );
 
     afficherValeur("chiffreAffaires", chiffreAffaires);
-
     afficherValeur("montantEncaisse", montantEncaisse);
-
     afficherValeur("dettesRestantes", dettesRestantes);
-
     afficherValeur("totalRemboursements", totalRemboursements);
-
     afficherValeur("beneficeEstime", beneficeEstime);
 
     afficherNombre("nombreVentes", ventes.length);
@@ -422,7 +432,8 @@ function afficherNombre(id, valeur) {
     const element = document.getElementById(id);
 
     if (element) {
-        element.textContent = nombre(valeur).toLocaleString("fr-FR");
+        element.textContent =
+            nombre(valeur).toLocaleString("fr-FR");
     }
 }
 
@@ -506,17 +517,11 @@ function afficherTableauVentes(ventes) {
         return `
             <tr>
                 <td>${echapperHTML(vente.numero || "-")}</td>
-
                 <td>${echapperHTML(formaterDate(vente.date))}</td>
-
                 <td>${echapperHTML(vente.client || "Client")}</td>
-
                 <td>${mode}</td>
-
                 <td>${formaterArgent(total)}</td>
-
                 <td>${formaterArgent(paye)}</td>
-
                 <td>${formaterArgent(reste)}</td>
             </tr>
         `;
@@ -557,25 +562,20 @@ function afficherTableauRemboursements(remboursements) {
 
         return `
             <tr>
-
                 <td>
                     ${echapperHTML(formaterDateHeure(remboursement.date))}
                 </td>
-
                 <td>
                     ${echapperHTML(remboursement.numeroVente || "-")}
                 </td>
-
                 <td>
                     ${echapperHTML(remboursement.client || "-")}
                 </td>
-
                 <td>
                     <strong>
                         ${formaterArgent(remboursement.montant)}
                     </strong>
                 </td>
-
             </tr>
         `;
 
@@ -618,21 +618,82 @@ function choisirPeriode(type) {
 }
 
 // ========================================
+// OUTILS EXPORT
+// ========================================
+
+function calculerTotalCSV(ventes, fonction) {
+
+    return ventes.reduce(
+        (somme, vente) =>
+            somme + nombre(fonction(vente)),
+        0
+    );
+}
+
+function obtenirNomFichierRapport(extension) {
+
+    const debut =
+        document.getElementById("dateDebut")?.value || "debut";
+
+    const fin =
+        document.getElementById("dateFin")?.value || "fin";
+
+    return "EMIX_RAPPORT_" +
+        debut + "_" + fin + "." + extension;
+}
+
+function afficherMessageRapport(message, type) {
+
+    let element = document.getElementById("messageExportRapport");
+
+    if (!element) {
+
+        element = document.createElement("p");
+
+        element.id = "messageExportRapport";
+        element.setAttribute("role", "status");
+
+        const boutons = document.querySelector(
+            'button[onclick*="exporterRapportCSV"]'
+        );
+
+        if (boutons && boutons.parentNode) {
+            boutons.parentNode.appendChild(element);
+        } else {
+            document.body.appendChild(element);
+        }
+    }
+
+    element.textContent = message;
+
+    element.style.padding = "10px";
+    element.style.marginTop = "10px";
+    element.style.fontWeight = "bold";
+
+    element.style.color =
+        type === "success" ? "#16803c" :
+        type === "warning" ? "#a56b00" :
+        "#c62828";
+}
+
+// ========================================
 // EXPORTATION CSV
 // ========================================
 
 function exporterRapportCSV() {
 
-    if (!rapportActuel.ventesFiltrees) {
-        genererRapport();
-    }
+    genererRapport();
 
     const ventes = rapportActuel.ventesFiltrees || [];
+
     const remboursements =
         rapportActuel.remboursementsFiltres || [];
 
-    const debut = document.getElementById("dateDebut")?.value || "";
-    const fin = document.getElementById("dateFin")?.value || "";
+    const debut =
+        document.getElementById("dateDebut")?.value || "";
+
+    const fin =
+        document.getElementById("dateFin")?.value || "";
 
     const lignesCSV = [];
 
@@ -656,9 +717,12 @@ function exporterRapportCSV() {
     ajouterLigne([nomEtablissement]);
     ajouterLigne(["RAPPORT COMMERCIAL ET FINANCIER"]);
     ajouterLigne(["Date de génération", obtenirDateHeureLocale()]);
-    ajouterLigne(["Période", formaterDate(debut) + " au " + formaterDate(fin)]);
-    ajouterLigne([]);
+    ajouterLigne([
+        "Période",
+        formaterDate(debut) + " au " + formaterDate(fin)
+    ]);
 
+    ajouterLigne([]);
     ajouterLigne(["STATISTIQUES"]);
     ajouterLigne(["Indicateur", "Montant"]);
 
@@ -727,7 +791,10 @@ function exporterRapportCSV() {
             vente.telephone || "",
             vente.modePaiement || "",
             nombre(vente.montantTotal),
-            Math.max(0, nombre(vente.montantPaye) - totalRembourse),
+            Math.max(
+                0,
+                nombre(vente.montantPaye) - totalRembourse
+            ),
             obtenirResteVente(vente)
         ]);
     });
@@ -757,49 +824,318 @@ function exporterRapportCSV() {
     const contenu =
         "\uFEFF" + lignesCSV.join("\r\n");
 
-    const fichier = new Blob(
-        [contenu],
-        { type: "text/csv;charset=utf-8;" }
-    );
+    const nomFichier = obtenirNomFichierRapport("csv");
 
-    const url = URL.createObjectURL(fichier);
+    // Android Cordova : créer le fichier puis le partager.
+    if (
+        window.cordova &&
+        window.cordova.file &&
+        window.resolveLocalFileSystemURL
+    ) {
+        enregistrerEtPartagerCSV(
+            nomFichier,
+            contenu
+        );
 
-    const lien = document.createElement("a");
+        return;
+    }
 
-    lien.href = url;
-
-    lien.download =
-        "EMIX_RAPPORT_" +
-        (debut || "debut") +
-        "_" +
-        (fin || "fin") +
-        ".csv";
-
-    document.body.appendChild(lien);
-
-    lien.click();
-
-    lien.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function calculerTotalCSV(ventes, fonction) {
-
-    return ventes.reduce(
-        (somme, vente) =>
-            somme + nombre(fonction(vente)),
-        0
+    // Navigateur classique.
+    telechargerCSVNavigateur(
+        nomFichier,
+        contenu
     );
 }
 
 // ========================================
-// EXPORTATION PDF / IMPRESSION
+// CREATION DU CSV SUR ANDROID
+// ========================================
+
+function enregistrerEtPartagerCSV(nomFichier, contenu) {
+
+    const dossier =
+        cordova.file.cacheDirectory ||
+        cordova.file.externalDataDirectory ||
+        cordova.file.dataDirectory;
+
+    if (!dossier) {
+
+        afficherMessageRapport(
+            "Stockage Android indisponible.",
+            "error"
+        );
+
+        return;
+    }
+
+    afficherMessageRapport(
+        "Préparation du fichier CSV...",
+        "warning"
+    );
+
+    window.resolveLocalFileSystemURL(
+        dossier,
+
+        function (repertoire) {
+
+            repertoire.getFile(
+                nomFichier,
+                {
+                    create: true,
+                    exclusive: false
+                },
+
+                function (fichier) {
+
+                    fichier.createWriter(
+
+                        function (writer) {
+
+                            writer.onerror = function (erreur) {
+
+                                console.error(erreur);
+
+                                afficherMessageRapport(
+                                    "Erreur pendant la création du CSV.",
+                                    "error"
+                                );
+                            };
+
+                            writer.onwriteend = function () {
+
+                                partagerCSVAndroid(
+                                    fichier.nativeURL ||
+                                    fichier.toURL(),
+                                    nomFichier
+                                );
+                            };
+
+                            const blob = new Blob(
+                                [contenu],
+                                {
+                                    type: "text/csv;charset=utf-8"
+                                }
+                            );
+
+                            writer.write(blob);
+                        },
+
+                        function (erreur) {
+
+                            console.error(erreur);
+
+                            afficherMessageRapport(
+                                "Impossible de créer le fichier CSV.",
+                                "error"
+                            );
+                        }
+                    );
+                },
+
+                function (erreur) {
+
+                    console.error(erreur);
+
+                    afficherMessageRapport(
+                        "Impossible d'accéder au dossier de stockage.",
+                        "error"
+                    );
+                }
+            );
+        },
+
+        function (erreur) {
+
+            console.error(erreur);
+
+            afficherMessageRapport(
+                "Stockage Android inaccessible.",
+                "error"
+            );
+        }
+    );
+}
+
+// ========================================
+// PARTAGE DU CSV
+// ========================================
+
+function partagerCSVAndroid(chemin, nomFichier) {
+
+    const social =
+        window.plugins &&
+        window.plugins.socialsharing;
+
+    if (!social || typeof social.share !== "function") {
+
+        afficherMessageRapport(
+            "Le fichier CSV a été créé, mais le partage Android est indisponible.",
+            "warning"
+        );
+
+        return;
+    }
+
+    social.share(
+        "Rapport commercial et financier EMIX MANAGER",
+        nomFichier,
+        chemin,
+        null,
+
+        function () {
+
+            afficherMessageRapport(
+                "Fichier CSV créé. Choisissez Excel ou une autre application " +
+                "pour l'ouvrir ou l'enregistrer.",
+                "success"
+            );
+        },
+
+        function (erreur) {
+
+            console.error("Erreur partage CSV :", erreur);
+
+            afficherMessageRapport(
+                "Le fichier CSV existe, mais le partage a échoué.",
+                "warning"
+            );
+        }
+    );
+}
+
+// ========================================
+// TELECHARGEMENT CSV NAVIGATEUR
+// ========================================
+
+function telechargerCSVNavigateur(nomFichier, contenu) {
+
+    try {
+
+        const blob = new Blob(
+            [contenu],
+            {
+                type: "text/csv;charset=utf-8;"
+            }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const lien = document.createElement("a");
+
+        lien.href = url;
+        lien.download = nomFichier;
+
+        document.body.appendChild(lien);
+
+        lien.click();
+
+        lien.remove();
+
+        setTimeout(function () {
+            URL.revokeObjectURL(url);
+        }, 2000);
+
+        afficherMessageRapport(
+            "Rapport CSV téléchargé.",
+            "success"
+        );
+
+    } catch (erreur) {
+
+        console.error(erreur);
+
+        afficherMessageRapport(
+            "Impossible de télécharger le CSV.",
+            "error"
+        );
+    }
+}
+
+// ========================================
+// EXPORTATION PDF
 // ========================================
 
 function exporterRapportPDF() {
 
     genererRapport();
+
+    const nomFichier = obtenirNomFichierRapport("pdf");
+
+    // Si le plugin Printer est installé ultérieurement,
+    // il pourra ouvrir l'impression native Android.
+    const imprimante =
+        window.cordova &&
+        window.cordova.plugins &&
+        window.cordova.plugins.printer;
+
+    if (
+        imprimante &&
+        typeof imprimante.print === "function"
+    ) {
+
+        const contenu = `
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>${echapperHTML(nomFichier)}</title>
+                <style>
+                    body {
+                        font-family: Arial, sans-serif;
+                        padding: 20px;
+                        color: #222;
+                    }
+
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-bottom: 20px;
+                    }
+
+                    th, td {
+                        border: 1px solid #ccc;
+                        padding: 7px;
+                        text-align: left;
+                        font-size: 11px;
+                    }
+
+                    th {
+                        background: #eaf1f8;
+                    }
+
+                    h1, h2 {
+                        color: #174b83;
+                    }
+                </style>
+            </head>
+            <body>
+                ${document.body.innerHTML}
+            </body>
+            </html>
+        `;
+
+        imprimante.print(
+            contenu,
+            {
+                name: nomFichier,
+                duplex: false
+            },
+            function () {
+                afficherMessageRapport(
+                    "Impression terminée ou envoyée au service d'impression.",
+                    "success"
+                );
+            }
+        );
+
+        return;
+    }
+
+    // Sans plugin Printer : impression du navigateur ou de la WebView.
+    afficherMessageRapport(
+        "Ouverture de l'impression. Si l'option est disponible, " +
+        "choisissez « Enregistrer au format PDF ».",
+        "warning"
+    );
 
     window.print();
 }
@@ -808,8 +1144,9 @@ function exporterRapportPDF() {
 // MISE A JOUR AVANT IMPRESSION
 // ========================================
 
-window.addEventListener("beforeprint", function() {
-
-    genererRapport();
-
-});
+window.addEventListener(
+    "beforeprint",
+    function () {
+        genererRapport();
+    }
+);
