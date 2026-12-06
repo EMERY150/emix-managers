@@ -1,4 +1,4 @@
-
+﻿
 document.addEventListener("DOMContentLoaded", chargerDashboard);
 window.addEventListener("pageshow", chargerDashboard);
 
@@ -121,7 +121,7 @@ function afficherStatistiquesVentes() {
 
     }, 0);
 
-    // Montant payé sur toutes les ventes
+    // Montant payÃ© sur toutes les ventes
     const montantPaye = ventes.reduce(function(total, vente) {
 
         return total + (Number(vente.montantPaye) || 0);
@@ -135,7 +135,7 @@ function afficherStatistiquesVentes() {
         formaterMontant(chiffreAffaires)
     );
 
-    // Mise à jour facultative si cet élément existe
+    // Mise Ã  jour facultative si cet Ã©lÃ©ment existe
     mettreAJour(
         "montantEncaisse",
         formaterMontant(montantPaye)
@@ -189,3 +189,4 @@ function mettreAJour(id, valeur) {
         element.textContent = valeur;
     }
 }
+

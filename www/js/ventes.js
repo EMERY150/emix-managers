@@ -1,4 +1,4 @@
-
+﻿
 document.addEventListener("DOMContentLoaded", initialiserVentes);
 
 let produits = [];
@@ -155,7 +155,7 @@ function ajouterLigne() {
     tr.innerHTML = `
         <td>
             <select class="produit-select">
-                <option value="">Sélectionner un produit</option>
+                <option value="">SÃ©lectionner un produit</option>
                 ${produits.map(p => `
                     <option value="${echapperHTML(p.id)}">
                         ${echapperHTML(p.nom)} - Stock : ${Number(p.quantite) || 0}
@@ -294,14 +294,14 @@ function changerModePaiement() {
 
         if (information) {
             information.textContent =
-                "Le paiement au comptant doit être intégral.";
+                "Le paiement au comptant doit Ãªtre intÃ©gral.";
         }
     } else {
         montant.readOnly = false;
 
         if (information) {
             information.textContent =
-                "Indiquez le montant déjà payé. Le reste sera enregistré comme dette.";
+                "Indiquez le montant dÃ©jÃ  payÃ©. Le reste sera enregistrÃ© comme dette.";
         }
     }
 
@@ -350,24 +350,24 @@ function enregistrerVente() {
         : Number(document.getElementById("montantPaye").value);
 
     if (!Number.isSafeInteger(total) || total <= 0) {
-        afficherMessage("Le montant total doit être un nombre entier positif.", "error");
+        afficherMessage("Le montant total doit Ãªtre un nombre entier positif.", "error");
         return;
     }
 
     if (mode === "credit" && !nomClient) {
-        afficherMessage("Le nom du client est obligatoire pour une vente à crédit.", "error");
+        afficherMessage("Le nom du client est obligatoire pour une vente Ã  crÃ©dit.", "error");
         return;
     }
 
     if (!Number.isSafeInteger(montantPaye) ||
         montantPaye < 0 ||
         montantPaye > total) {
-        afficherMessage("Vérifiez le montant payé.", "error");
+        afficherMessage("VÃ©rifiez le montant payÃ©.", "error");
         return;
     }
 
     if (mode === "cash" && montantPaye !== total) {
-        afficherMessage("Le paiement comptant doit être intégral.", "error");
+        afficherMessage("Le paiement comptant doit Ãªtre intÃ©gral.", "error");
         return;
     }
 
@@ -379,7 +379,7 @@ function enregistrerVente() {
             ligne.quantite <= 0 ||
             !Number.isSafeInteger(ligne.prix) ||
             ligne.prix <= 0) {
-            afficherMessage("Vérifiez les produits, quantités et prix.", "error");
+            afficherMessage("VÃ©rifiez les produits, quantitÃ©s et prix.", "error");
             return;
         }
 
@@ -388,7 +388,7 @@ function enregistrerVente() {
         );
 
         if (!produit) {
-            afficherMessage("Un produit sélectionné est introuvable.", "error");
+            afficherMessage("Un produit sÃ©lectionnÃ© est introuvable.", "error");
             return;
         }
 
@@ -493,7 +493,7 @@ function enregistrerVente() {
     const confirmation = confirm(
         "Confirmer la vente " + numeroVente + " ?\n\n" +
         "Total : " + formaterArgent(total) + "\n" +
-        "Payé : " + formaterArgent(montantPaye) + "\n" +
+        "PayÃ© : " + formaterArgent(montantPaye) + "\n" +
         "Reste : " + formaterArgent(reste)
     );
 
@@ -506,14 +506,14 @@ function enregistrerVente() {
         ventesModifiees,
         mouvements
     )) {
-        afficherMessage("Erreur : la vente n'a pas été sauvegardée.", "error");
+        afficherMessage("Erreur : la vente n'a pas Ã©tÃ© sauvegardÃ©e.", "error");
         return;
     }
 
     afficherMessage(
         reste > 0
-            ? "Vente enregistrée. La dette du client est créée."
-            : "Vente enregistrée avec succès."
+            ? "Vente enregistrÃ©e. La dette du client est crÃ©Ã©e."
+            : "Vente enregistrÃ©e avec succÃ¨s."
     );
 
     afficherRecu(nouvelleVente);
@@ -565,7 +565,7 @@ function afficherHistoriqueVentes() {
         tableau.innerHTML = `
             <tr>
                 <td colspan="8" class="vente-empty">
-                    Aucune vente trouvée.
+                    Aucune vente trouvÃ©e.
                 </td>
             </tr>
         `;
@@ -574,10 +574,10 @@ function afficherHistoriqueVentes() {
 
     tableau.innerHTML = resultats.map(vente => {
         const statut = vente.statut === "payee"
-            ? "Payée"
+            ? "PayÃ©e"
             : vente.statut === "partielle"
-                ? "Partiellement payée"
-                : "Non payée";
+                ? "Partiellement payÃ©e"
+                : "Non payÃ©e";
 
         const classe = vente.statut === "payee"
             ? "vente-payee"
@@ -597,7 +597,7 @@ function afficherHistoriqueVentes() {
                 <td>
                     <button type="button"
                         onclick="imprimerRecuParId(${Number(vente.id)})">
-                        Reçu
+                        ReÃ§u
                     </button>
                 </td>
             </tr>
@@ -620,13 +620,13 @@ function afficherRecu(vente) {
 
     zone.innerHTML = `
         <div class="recu-impression">
-            <h2>QUINCAILLERIE MANAGER</h2>
-            <h3>REÇU DE VENTE</h3>
+            <h2>EMIX MANAGER</h2>
+            <h3>REÃ‡U DE VENTE</h3>
 
-            <p><strong>Numéro :</strong> ${echapperHTML(vente.numero)}</p>
+            <p><strong>NumÃ©ro :</strong> ${echapperHTML(vente.numero)}</p>
             <p><strong>Date :</strong> ${echapperHTML(formaterDate(vente.date))}</p>
             <p><strong>Client :</strong> ${echapperHTML(vente.client)}</p>
-            <p><strong>Téléphone :</strong> ${echapperHTML(vente.telephone || "-")}</p>
+            <p><strong>TÃ©lÃ©phone :</strong> ${echapperHTML(vente.telephone || "-")}</p>
 
             <hr>
 
@@ -634,7 +634,7 @@ function afficherRecu(vente) {
                 <thead>
                     <tr>
                         <th>Produit</th>
-                        <th>Qté</th>
+                        <th>QtÃ©</th>
                         <th>Prix</th>
                         <th>Total</th>
                     </tr>
@@ -654,7 +654,7 @@ function afficherRecu(vente) {
             <hr>
 
             <p><strong>Total :</strong> ${formaterArgent(vente.montantTotal)}</p>
-            <p><strong>Payé :</strong> ${formaterArgent(vente.montantPaye)}</p>
+            <p><strong>PayÃ© :</strong> ${formaterArgent(vente.montantPaye)}</p>
             <p><strong>Reste :</strong> ${formaterArgent(vente.resteAPayer)}</p>
             <p><strong>Statut :</strong> ${echapperHTML(vente.statut)}</p>
 
@@ -665,3 +665,4 @@ function afficherRecu(vente) {
 
     window.print();
 }
+

@@ -1,4 +1,4 @@
-
+﻿
 document.addEventListener("DOMContentLoaded", initialiserHistorique);
 
 let operations = [];
@@ -127,7 +127,7 @@ function chargerHistorique() {
             montant: convertirNombre(vente.montantTotal),
 
             details:
-                "Payé : " + formaterArgent(vente.montantPaye) +
+                "PayÃ© : " + formaterArgent(vente.montantPaye) +
                 " | Reste : " + formaterArgent(vente.resteAPayer)
         });
     });
@@ -315,7 +315,7 @@ function afficherHistorique() {
         tableau.innerHTML = `
             <tr>
                 <td colspan="7" class="history-empty">
-                    Aucune opération trouvée.
+                    Aucune opÃ©ration trouvÃ©e.
                 </td>
             </tr>
         `;
@@ -346,7 +346,7 @@ function afficherHistorique() {
 
             case "entree":
 
-                libelle = "Entrée stock";
+                libelle = "EntrÃ©e stock";
                 classe = "badge-entree";
 
                 break;
@@ -410,3 +410,4 @@ function afficherHistorique() {
 
     }).join("");
 }
+

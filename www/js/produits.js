@@ -1,6 +1,6 @@
-
+﻿
 /* ==========================================
-   QUINCAILLERIE MANAGER
+   EMIX MANAGER
    MODULE DE GESTION DES PRODUITS
    Stockage temporaire : localStorage
    ========================================== */
@@ -66,7 +66,7 @@ function sauvegarderProduits(produits) {
 
     } catch (erreur) {
         console.error("Erreur de sauvegarde :", erreur);
-        afficherMessage("Impossible d'enregistrer les données.", "erreur");
+        afficherMessage("Impossible d'enregistrer les donnÃ©es.", "erreur");
         return false;
     }
 }
@@ -142,7 +142,7 @@ function afficherProduits() {
         tableau.innerHTML = `
             <tr>
                 <td colspan="7" style="padding:20px;text-align:center;">
-                    Aucun produit trouvé.
+                    Aucun produit trouvÃ©.
                 </td>
             </tr>
         `;
@@ -271,14 +271,14 @@ formulaire.addEventListener("submit", function (event) {
         quantite < 0 ||
         stockMinimum < 0
     ) {
-        afficherMessage("Veuillez vérifier les prix et les quantités.", "erreur");
+        afficherMessage("Veuillez vÃ©rifier les prix et les quantitÃ©s.", "erreur");
         return;
     }
 
     if (prixVente < prixAchat) {
 
         const confirmation = confirm(
-            "Attention : le prix de vente est inférieur au prix d'achat. Continuer ?"
+            "Attention : le prix de vente est infÃ©rieur au prix d'achat. Continuer ?"
         );
 
         if (!confirmation) {
@@ -301,7 +301,7 @@ formulaire.addEventListener("submit", function (event) {
     });
 
     if (codeExiste) {
-        afficherMessage("Ce code produit existe déjà.", "erreur");
+        afficherMessage("Ce code produit existe dÃ©jÃ .", "erreur");
         return;
     }
 
@@ -346,12 +346,12 @@ formulaire.addEventListener("submit", function (event) {
                 Math.abs(quantite - ancienneQuantite),
                 ancienneQuantite,
                 quantite,
-                "Modification de la quantité"
+                "Modification de la quantitÃ©"
             );
 
         }
 
-        afficherMessage("Produit modifié avec succès.");
+        afficherMessage("Produit modifiÃ© avec succÃ¨s.");
 
     } else {
 
@@ -395,7 +395,7 @@ formulaire.addEventListener("submit", function (event) {
 
         }
 
-        afficherMessage("Produit ajouté avec succès.");
+        afficherMessage("Produit ajoutÃ© avec succÃ¨s.");
 
     }
 
@@ -440,7 +440,7 @@ function modifierProduit(id) {
 
     boutonAnnuler.style.display = "block";
 
-    afficherMessage("Modification du produit sélectionné.");
+    afficherMessage("Modification du produit sÃ©lectionnÃ©.");
 
     window.scrollTo({
         top: 0,
@@ -474,7 +474,7 @@ function supprimerProduit(id) {
         return;
     }
 
-    afficherMessage("Produit supprimé.");
+    afficherMessage("Produit supprimÃ©.");
 
     afficherProduits();
 
@@ -567,4 +567,5 @@ boutonAnnuler.addEventListener("click", function () {
 
 afficherProduits();
 
-console.log("Module Produits initialisé.");
+console.log("Module Produits initialisÃ©.");
+

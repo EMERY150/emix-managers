@@ -1,8 +1,8 @@
-
+﻿
 "use strict";
 
 // ============================================
-// QUINCAILLERIE MANAGER
+// EMIX MANAGER
 // GESTION DE LA CONNEXION
 // ============================================
 
@@ -28,7 +28,7 @@ if (!window.cordova) {
 
 function initialiserApplication() {
 
-    console.log("QUINCAILLERIE MANAGER est prête.");
+    console.log("EMIX MANAGER est prÃªte.");
 
     configurerConnexion();
 }
@@ -45,7 +45,7 @@ function configurerConnexion() {
         return;
     }
 
-    // Empêcher une double initialisation
+    // EmpÃªcher une double initialisation
     if (formulaire.dataset.initialise === "oui") {
         return;
     }
@@ -76,18 +76,18 @@ function traiterConnexion(event) {
         document.getElementById("loginButton");
 
     if (!champUtilisateur || !champMotDePasse || !message) {
-        console.error("Éléments du formulaire introuvables.");
+        console.error("Ã‰lÃ©ments du formulaire introuvables.");
         return;
     }
 
     const utilisateur = champUtilisateur.value.trim();
     const motDePasse = champMotDePasse.value;
 
-    // Réinitialiser le message
+    // RÃ©initialiser le message
     message.textContent = "";
     message.className = "message";
 
-    // Vérification des champs
+    // VÃ©rification des champs
     if (!utilisateur || !motDePasse) {
 
         afficherMessage(
@@ -106,7 +106,7 @@ function traiterConnexion(event) {
     const motDePasseCorrect = "12345678";
 
     // ========================================
-    // VÉRIFICATION
+    // VÃ‰RIFICATION
     // ========================================
 
     if (
@@ -115,7 +115,7 @@ function traiterConnexion(event) {
     ) {
 
         afficherMessage(
-            "Connexion réussie.",
+            "Connexion rÃ©ussie.",
             "success"
         );
 
@@ -124,7 +124,7 @@ function traiterConnexion(event) {
             bouton.textContent = "CONNEXION...";
         }
 
-        // Accéder au tableau de bord
+        // AccÃ©der au tableau de bord
         window.location.replace("dashboard.html");
 
     } else {
@@ -156,3 +156,4 @@ function afficherMessage(texte, type) {
     message.textContent = texte;
     message.className = "message " + type;
 }
+

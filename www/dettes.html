@@ -1,10 +1,10 @@
-
+﻿
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dettes clients - QUINCAILLERIE MANAGER</title>
+    <title>Dettes clients - EMIX MANAGER</title>
     <link rel="stylesheet" href="css/style.css">
 
     <style>
@@ -256,11 +256,11 @@
     <header class="dette-header">
         <div>
             <h1>Gestion des dettes clients</h1>
-            <p>Suivi des crédits et des remboursements</p>
+            <p>Suivi des crÃ©dits et des remboursements</p>
         </div>
 
         <a href="dashboard.html" class="dette-btn">
-            ← Tableau de bord
+            â† Tableau de bord
         </a>
     </header>
 
@@ -272,12 +272,12 @@
         </div>
 
         <div class="dette-stat">
-            Nombre de ventes impayées
+            Nombre de ventes impayÃ©es
             <strong id="nombreDettes">0</strong>
         </div>
 
         <div class="dette-stat">
-            Remboursements enregistrés
+            Remboursements enregistrÃ©s
             <strong id="totalRemboursements">0 FBu</strong>
         </div>
 
@@ -287,7 +287,7 @@
 
         <h2>Enregistrer un remboursement</h2>
         <p class="dette-info">
-            Sélectionne une vente à crédit puis indique le montant reçu.
+            SÃ©lectionne une vente Ã  crÃ©dit puis indique le montant reÃ§u.
         </p>
 
         <form id="remboursementForm">
@@ -307,7 +307,7 @@
                 </div>
 
                 <div class="dette-form-group">
-                    <label for="telephoneDette">Téléphone</label>
+                    <label for="telephoneDette">TÃ©lÃ©phone</label>
                     <input type="text" id="telephoneDette" readonly>
                 </div>
 
@@ -318,7 +318,7 @@
 
                 <div class="dette-form-group">
                     <label for="montantRemboursement">
-                        Montant remboursé (FBu)
+                        Montant remboursÃ© (FBu)
                     </label>
                     <input
                         type="number"
@@ -361,12 +361,12 @@
 
                 <thead>
                     <tr>
-                        <th>Numéro</th>
+                        <th>NumÃ©ro</th>
                         <th>Date</th>
                         <th>Client</th>
-                        <th>Téléphone</th>
+                        <th>TÃ©lÃ©phone</th>
                         <th>Montant total</th>
-                        <th>Déjà payé</th>
+                        <th>DÃ©jÃ  payÃ©</th>
                         <th>Reste</th>
                         <th>Statut</th>
                     </tr>
@@ -395,17 +395,17 @@
                 <thead>
                     <tr>
                         <th>Date</th>
-                        <th>Numéro de vente</th>
+                        <th>NumÃ©ro de vente</th>
                         <th>Client</th>
-                        <th>Téléphone</th>
-                        <th>Montant remboursé</th>
+                        <th>TÃ©lÃ©phone</th>
+                        <th>Montant remboursÃ©</th>
                     </tr>
                 </thead>
 
                 <tbody id="historiqueRemboursements">
                     <tr>
                         <td colspan="5" class="dette-empty">
-                            Aucun remboursement enregistré.
+                            Aucun remboursement enregistrÃ©.
                         </td>
                     </tr>
                 </tbody>
@@ -421,3 +421,4 @@
 
 </body>
 </html>
+

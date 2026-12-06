@@ -1,6 +1,6 @@
-
+﻿
 -- ==========================================
--- QUINCAILLERIE MANAGER
+-- EMIX MANAGER
 -- BASE DE DONNEES SQLITE
 -- ==========================================
 
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS produits (
     nom TEXT NOT NULL,
     categorie_id INTEGER,
     description TEXT,
-    unite TEXT NOT NULL DEFAULT 'pièce',
+    unite TEXT NOT NULL DEFAULT 'piÃ¨ce',
     prix_achat REAL NOT NULL DEFAULT 0,
     prix_vente REAL NOT NULL DEFAULT 0,
     quantite INTEGER NOT NULL DEFAULT 0,
@@ -199,3 +199,4 @@ ON mouvements_stock(produit_id);
 -- ==========================================
 -- FIN DE LA STRUCTURE
 -- ==========================================
+

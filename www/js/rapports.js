@@ -1,8 +1,8 @@
-
+﻿
 "use strict";
 
 // ========================================
-// QUINCAILLERIE MANAGER
+// EMIX MANAGER
 // RAPPORTS COMMERCIAUX ET FINANCIERS
 // Compatible Cordova Android
 // ========================================
@@ -217,7 +217,7 @@ function afficherNomEtablissement() {
 
     afficherValeur(
         "nomEtablissementRapport",
-        parametres.nom || "QUINCAILLERIE MANAGER"
+        parametres.nom || "EMIX MANAGER"
     );
 }
 
@@ -238,7 +238,7 @@ function verifierPeriode() {
     if (debut && fin && debut > fin) {
 
         alert(
-            "La date de début doit être antérieure à la date de fin."
+            "La date de dÃ©but doit Ãªtre antÃ©rieure Ã  la date de fin."
         );
 
         return false;
@@ -492,7 +492,7 @@ function genererRapport() {
 
     afficherValeur(
         "titrePeriode",
-        (debut ? formaterDate(debut) : "Début") +
+        (debut ? formaterDate(debut) : "DÃ©but") +
         " au " +
         (fin ? formaterDate(fin) : "Fin")
     );
@@ -509,9 +509,9 @@ function genererRapport() {
 
         note.textContent = resultatBenefice.incomplet
 
-            ? "Attention : certaines lignes ne possèdent pas de prix d'achat. Le bénéfice affiché est incomplet."
+            ? "Attention : certaines lignes ne possÃ¨dent pas de prix d'achat. Le bÃ©nÃ©fice affichÃ© est incomplet."
 
-            : "Bénéfice brut estimé : chiffre d'affaires moins coût d'achat. Les autres charges ne sont pas déduites.";
+            : "BÃ©nÃ©fice brut estimÃ© : chiffre d'affaires moins coÃ»t d'achat. Les autres charges ne sont pas dÃ©duites.";
     }
 }
 
@@ -532,7 +532,7 @@ function afficherTableauVentes(ventes) {
         tableau.innerHTML = `
             <tr>
                 <td colspan="7" style="text-align:center;padding:20px;">
-                    Aucune vente pour cette période.
+                    Aucune vente pour cette pÃ©riode.
                 </td>
             </tr>
         `;
@@ -544,7 +544,7 @@ function afficherTableauVentes(ventes) {
 
         const mode = vente.modePaiement === "cash"
             ? "Comptant"
-            : "Crédit";
+            : "CrÃ©dit";
 
         return `
             <tr>
@@ -578,7 +578,7 @@ function afficherTableauRemboursements(remboursements) {
         tableau.innerHTML = `
             <tr>
                 <td colspan="4" style="text-align:center;padding:20px;">
-                    Aucun remboursement pour cette période.
+                    Aucun remboursement pour cette pÃ©riode.
                 </td>
             </tr>
         `;
@@ -654,31 +654,31 @@ function creerContenuCSV() {
     const benefice = calculerBenefice(ventes);
 
     const lignes = [
-        ["QUINCAILLERIE MANAGER"],
-        [donnees.parametres.nom || "QUINCAILLERIE MANAGER"],
+        ["EMIX MANAGER"],
+        [donnees.parametres.nom || "EMIX MANAGER"],
         ["RAPPORT FINANCIER"],
-        ["Période", debut, "au", fin],
-        ["Date d'édition", obtenirDateHeureLocale()],
+        ["PÃ©riode", debut, "au", fin],
+        ["Date d'Ã©dition", obtenirDateHeureLocale()],
         [],
         ["RESUME FINANCIER"],
         ["Indicateur", "Montant"],
         ["Chiffre d'affaires", chiffreAffaires],
         ["Paiements initiaux", paiementsInitiaux],
         ["Remboursements", totalRemboursements],
-        ["Total encaissé", montantEncaisse],
+        ["Total encaissÃ©", montantEncaisse],
         ["Dettes restantes", dettes],
-        ["Coût d'achat estimé", benefice.coutAchats],
-        ["Bénéfice brut estimé", benefice.benefice],
+        ["CoÃ»t d'achat estimÃ©", benefice.coutAchats],
+        ["BÃ©nÃ©fice brut estimÃ©", benefice.benefice],
         [],
         ["HISTORIQUE DES VENTES"],
         [
             "Date",
-            "Numéro",
+            "NumÃ©ro",
             "Client",
-            "Téléphone",
+            "TÃ©lÃ©phone",
             "Mode",
             "Total FBu",
-            "Payé FBu",
+            "PayÃ© FBu",
             "Reste FBu",
             "Statut"
         ]
@@ -704,9 +704,9 @@ function creerContenuCSV() {
 
     lignes.push([
         "Date",
-        "Référence vente",
+        "RÃ©fÃ©rence vente",
         "Client",
-        "Téléphone",
+        "TÃ©lÃ©phone",
         "Montant FBu"
     ]);
 
@@ -762,7 +762,7 @@ function exporterRapportCSV() {
         );
 
         const nomFichier =
-            "RAPPORT_QUINCAILLERIE_" +
+            "RAPPORT_EMIX_" +
             obtenirDateLocale() +
             ".csv";
 
@@ -785,7 +785,7 @@ function exporterRapportCSV() {
 
         console.error(erreur);
 
-        alert("Impossible de générer le rapport CSV.");
+        alert("Impossible de gÃ©nÃ©rer le rapport CSV.");
     }
 }
 
@@ -865,7 +865,7 @@ function sauvegarderCSVAndroid(blob, nomFichier) {
 
                                 console.error(erreur);
 
-                                alert("Erreur d'écriture du rapport CSV.");
+                                alert("Erreur d'Ã©criture du rapport CSV.");
                             };
 
                             writer.onwriteend = function() {
@@ -883,7 +883,7 @@ function sauvegarderCSVAndroid(blob, nomFichier) {
 
                             console.error(erreur);
 
-                            alert("Impossible de créer le fichier CSV.");
+                            alert("Impossible de crÃ©er le fichier CSV.");
                         }
                     );
                 },
@@ -892,7 +892,7 @@ function sauvegarderCSVAndroid(blob, nomFichier) {
 
                     console.error(erreur);
 
-                    alert("Impossible d'accéder au fichier CSV.");
+                    alert("Impossible d'accÃ©der au fichier CSV.");
                 }
             );
         },
@@ -901,7 +901,7 @@ function sauvegarderCSVAndroid(blob, nomFichier) {
 
             console.error(erreur);
 
-            alert("Impossible d'accéder au stockage Android.");
+            alert("Impossible d'accÃ©der au stockage Android.");
         }
     );
 }
@@ -918,7 +918,7 @@ function partagerFichierCSV(chemin) {
     ) {
 
         alert(
-            "Le rapport est enregistré dans le stockage de l'application, mais le partage est indisponible."
+            "Le rapport est enregistrÃ© dans le stockage de l'application, mais le partage est indisponible."
         );
 
         return;
@@ -928,7 +928,7 @@ function partagerFichierCSV(chemin) {
 
         const resultat =
             window.plugins.socialsharing.share(
-                "Voici votre rapport QUINCAILLERIE MANAGER.",
+                "Voici votre rapport EMIX MANAGER.",
                 "Rapport commercial",
                 chemin,
                 null
@@ -941,13 +941,13 @@ function partagerFichierCSV(chemin) {
 
             resultat.then(function() {
 
-                console.log("Partage terminé.");
+                console.log("Partage terminÃ©.");
 
             }).catch(function(erreur) {
 
                 console.error(erreur);
 
-                alert("Le partage du rapport a échoué.");
+                alert("Le partage du rapport a Ã©chouÃ©.");
             });
         }
 
@@ -972,7 +972,7 @@ function creerHTMLRapportImprimable() {
 
     const nom = lireDonnees(
         "quincaillerie_parametres"
-    ).nom || "QUINCAILLERIE MANAGER";
+    ).nom || "EMIX MANAGER";
 
     const ventes = rapportActuel.ventes;
     const remboursements = rapportActuel.remboursements;
@@ -1056,14 +1056,14 @@ function creerHTMLRapportImprimable() {
             <h2>RAPPORT COMMERCIAL ET FINANCIER</h2>
 
             <p>
-                Période :
+                PÃ©riode :
                 ${formaterDate(debut)}
                 au
                 ${formaterDate(fin)}
             </p>
 
             <p>
-                Édité le : ${obtenirDateHeureLocale()}
+                Ã‰ditÃ© le : ${obtenirDateHeureLocale()}
             </p>
 
             <h2>Historique des ventes</h2>
@@ -1071,11 +1071,11 @@ function creerHTMLRapportImprimable() {
             <table>
                 <thead>
                     <tr>
-                        <th>Numéro</th>
+                        <th>NumÃ©ro</th>
                         <th>Date</th>
                         <th>Client</th>
                         <th>Total</th>
-                        <th>Payé</th>
+                        <th>PayÃ©</th>
                         <th>Reste</th>
                     </tr>
                 </thead>
@@ -1102,7 +1102,7 @@ function creerHTMLRapportImprimable() {
                 </tbody>
             </table>
 
-            <p>Document généré par QUINCAILLERIE MANAGER.</p>
+            <p>Document gÃ©nÃ©rÃ© par EMIX MANAGER.</p>
 
         </body>
         </html>
@@ -1124,7 +1124,7 @@ function exporterRapportPDF() {
         if (window.cordova) {
 
             alert(
-                "Le rapport imprimable est préparé. Pour obtenir un PDF sur Android, il faut utiliser une fonction de génération PDF compatible ou ouvrir ce document dans une application adaptée."
+                "Le rapport imprimable est prÃ©parÃ©. Pour obtenir un PDF sur Android, il faut utiliser une fonction de gÃ©nÃ©ration PDF compatible ou ouvrir ce document dans une application adaptÃ©e."
             );
 
             return;
@@ -1153,6 +1153,7 @@ function exporterRapportPDF() {
 
         console.error(erreur);
 
-        alert("Impossible de préparer le rapport imprimable.");
+        alert("Impossible de prÃ©parer le rapport imprimable.");
     }
 }
+

@@ -1,4 +1,4 @@
-
+﻿
 document.addEventListener("DOMContentLoaded", initialiserDettes);
 
 // ========================================
@@ -190,7 +190,7 @@ function obtenirReste(vente) {
         return Number(vente.resteAPayer) || 0;
     }
 
-    // Compatibilité avec les anciennes ventes
+    // CompatibilitÃ© avec les anciennes ventes
     return Math.max(
         0,
         (Number(vente.montantTotal) || 0) -
@@ -357,7 +357,7 @@ function enregistrerRemboursement(e) {
         if (!venteId) {
 
             afficherMessage(
-                "Sélectionnez une dette.",
+                "SÃ©lectionnez une dette.",
                 "red"
             );
 
@@ -395,7 +395,7 @@ function enregistrerRemboursement(e) {
         if (!Number.isSafeInteger(reste) || reste <= 0) {
 
             afficherMessage(
-                "Cette dette est déjà réglée.",
+                "Cette dette est dÃ©jÃ  rÃ©glÃ©e.",
                 "red"
             );
 
@@ -405,14 +405,14 @@ function enregistrerRemboursement(e) {
         if (montant > reste) {
 
             afficherMessage(
-                "Le montant dépasse la dette restante.",
+                "Le montant dÃ©passe la dette restante.",
                 "red"
             );
 
             return;
         }
 
-        // Conserver les anciennes données
+        // Conserver les anciennes donnÃ©es
         const anciennesVentes = ventes.map(v => ({...v}));
 
         const anciensRemboursements = remboursements.slice();
@@ -423,7 +423,7 @@ function enregistrerRemboursement(e) {
 
         const nouveauReste = reste - montant;
 
-        // Mise à jour de la vente
+        // Mise Ã  jour de la vente
         ventes[index] = {
 
             ...vente,
@@ -463,22 +463,22 @@ function enregistrerRemboursement(e) {
             remboursements = anciensRemboursements;
 
             afficherMessage(
-                "Erreur de sauvegarde. Réessayez.",
+                "Erreur de sauvegarde. RÃ©essayez.",
                 "red"
             );
 
             return;
         }
 
-        // Actualiser l'écran
+        // Actualiser l'Ã©cran
         actualiserModuleDettes();
 
         champMontant.value = "";
 
         afficherMessage(
             nouveauReste === 0
-                ? "Dette entièrement remboursée."
-                : "Remboursement enregistré avec succès.",
+                ? "Dette entiÃ¨rement remboursÃ©e."
+                : "Remboursement enregistrÃ© avec succÃ¨s.",
             "green"
         );
 
@@ -543,7 +543,7 @@ function afficherDettes() {
         tableau.innerHTML = `
             <tr>
                 <td colspan="8" class="dette-empty">
-                    Aucune dette trouvée.
+                    Aucune dette trouvÃ©e.
                 </td>
             </tr>
         `;
@@ -578,8 +578,8 @@ function afficherDettes() {
 
                 <td>
                     ${paye > 0
-                        ? "Partiellement payée"
-                        : "Non payée"}
+                        ? "Partiellement payÃ©e"
+                        : "Non payÃ©e"}
                 </td>
 
             </tr>
@@ -605,7 +605,7 @@ function afficherHistoriqueRemboursements() {
         tableau.innerHTML = `
             <tr>
                 <td colspan="5" class="dette-empty">
-                    Aucun remboursement enregistré.
+                    Aucun remboursement enregistrÃ©.
                 </td>
             </tr>
         `;
@@ -645,3 +645,4 @@ function afficherHistoriqueRemboursements() {
 
     }).join("");
 }
+

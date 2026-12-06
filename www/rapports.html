@@ -1,4 +1,4 @@
-
+﻿
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 
-    <title>Rapports - QUINCAILLERIE MANAGER</title>
+    <title>Rapports - EMIX MANAGER</title>
 
     <link rel="stylesheet" href="css/style.css">
 
@@ -330,7 +330,7 @@
             <div class="logo-icon">Q</div>
 
             <div>
-                <h1>QUINCAILLERIE</h1>
+                <h1>EMIX</h1>
                 <span>MANAGER</span>
             </div>
 
@@ -346,7 +346,7 @@
     <main class="report-container">
 
         <a href="dashboard.html" class="report-back">
-            ← Retour au tableau de bord
+            â† Retour au tableau de bord
         </a>
 
         <!-- EN-TETE -->
@@ -359,14 +359,14 @@
                     class="report-establishment"
                     id="nomEtablissementRapport">
 
-                    QUINCAILLERIE MANAGER
+                    EMIX MANAGER
 
                 </div>
 
                 <h2>Rapports et statistiques</h2>
 
                 <p>
-                    Analyse des activités et des résultats de votre quincaillerie.
+                    Analyse des activitÃ©s et des rÃ©sultats de votre établissement.
                 </p>
 
             </div>
@@ -380,7 +380,7 @@
                     type="button"
                     onclick="exporterRapportCSV()">
 
-                    📊 Télécharger le rapport CSV
+                    ðŸ“Š TÃ©lÃ©charger le rapport CSV
 
                 </button>
 
@@ -389,7 +389,7 @@
                     type="button"
                     onclick="exporterRapportPDF()">
 
-                    📄 Imprimer / Enregistrer en PDF
+                    ðŸ“„ Imprimer / Enregistrer en PDF
 
                 </button>
 
@@ -401,14 +401,14 @@
 
         <section class="report-filter">
 
-            <h3>Période du rapport</h3>
+            <h3>PÃ©riode du rapport</h3>
 
             <div class="filter-fields">
 
                 <div class="filter-group">
 
                     <label for="dateDebut">
-                        Date de début
+                        Date de dÃ©but
                     </label>
 
                     <input
@@ -434,7 +434,7 @@
                     type="button"
                     onclick="genererRapport()">
 
-                    Générer le rapport
+                    GÃ©nÃ©rer le rapport
 
                 </button>
 
@@ -462,7 +462,7 @@
                     type="button"
                     onclick="choisirPeriode('annee')">
 
-                    Cette année
+                    Cette annÃ©e
 
                 </button>
 
@@ -475,11 +475,11 @@
         <section class="report-section">
 
             <h3 id="titrePeriode">
-                Résumé de la période
+                RÃ©sumÃ© de la pÃ©riode
             </h3>
 
             <p id="nombreOperations">
-                0 vente enregistrée
+                0 vente enregistrÃ©e
             </p>
 
         </section>
@@ -520,7 +520,7 @@
 
             <div class="report-card">
 
-                <p>Remboursements reçus pendant la période</p>
+                <p>Remboursements reÃ§us pendant la pÃ©riode</p>
 
                 <h3 id="totalRemboursements">
                     0 FBu
@@ -530,7 +530,7 @@
 
             <div class="report-card">
 
-                <p>Bénéfice brut estimé</p>
+                <p>BÃ©nÃ©fice brut estimÃ©</p>
 
                 <h3 id="beneficeEstime">
                     0 FBu
@@ -554,7 +554,7 @@
 
         <section class="report-section">
 
-            <h3>Détail des ventes</h3>
+            <h3>DÃ©tail des ventes</h3>
 
             <div class="report-table-wrapper">
 
@@ -562,12 +562,12 @@
 
                     <thead>
                         <tr>
-                            <th>N° vente</th>
+                            <th>NÂ° vente</th>
                             <th>Date</th>
                             <th>Client</th>
                             <th>Mode</th>
                             <th>Total</th>
-                            <th>Payé</th>
+                            <th>PayÃ©</th>
                             <th>Reste</th>
                         </tr>
                     </thead>
@@ -576,7 +576,7 @@
 
                         <tr>
                             <td colspan="7" class="report-empty">
-                                Aucune vente pour cette période.
+                                Aucune vente pour cette pÃ©riode.
                             </td>
                         </tr>
 
@@ -592,7 +592,7 @@
 
         <section class="report-section">
 
-            <h3>Détail des remboursements</h3>
+            <h3>DÃ©tail des remboursements</h3>
 
             <div class="report-table-wrapper">
 
@@ -601,9 +601,9 @@
                     <thead>
                         <tr>
                             <th>Date</th>
-                            <th>N° vente</th>
+                            <th>NÂ° vente</th>
                             <th>Client</th>
-                            <th>Montant remboursé</th>
+                            <th>Montant remboursÃ©</th>
                         </tr>
                     </thead>
 
@@ -611,7 +611,7 @@
 
                         <tr>
                             <td colspan="4" class="report-empty">
-                                Aucun remboursement pour cette période.
+                                Aucun remboursement pour cette pÃ©riode.
                             </td>
                         </tr>
 
@@ -627,10 +627,10 @@
 
         <p class="report-note" id="noteBenefice">
 
-            Remarque : le bénéfice brut est une estimation calculée à partir
-            du prix d'achat enregistré pour chaque produit. Il ne tient pas
-            compte des autres dépenses de l'établissement. Les remboursements
-            sont affichés séparément des paiements initiaux des ventes.
+            Remarque : le bÃ©nÃ©fice brut est une estimation calculÃ©e Ã  partir
+            du prix d'achat enregistrÃ© pour chaque produit. Il ne tient pas
+            compte des autres dÃ©penses de l'Ã©tablissement. Les remboursements
+            sont affichÃ©s sÃ©parÃ©ment des paiements initiaux des ventes.
 
         </p>
 
@@ -638,7 +638,7 @@
 
         <footer class="dashboard-footer">
 
-            <p>QUINCAILLERIE MANAGER</p>
+            <p>EMIX MANAGER</p>
 
             <span>Rapports de gestion</span>
 
@@ -659,3 +659,4 @@
 </body>
 
 </html>
+

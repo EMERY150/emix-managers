@@ -1,4 +1,4 @@
-
+﻿
 document.addEventListener("DOMContentLoaded", initialiserStock);
 
 let produits = [];
@@ -73,7 +73,7 @@ function sauvegarderDonnees(produitsAvant, mouvementsAvant) {
         return true;
 
     } catch (erreur) {
-        // Restaurer les anciennes valeurs si une sauvegarde échoue
+        // Restaurer les anciennes valeurs si une sauvegarde Ã©choue
         try {
             if (ancienneValeurProduits === null) {
                 localStorage.removeItem("quincaillerie_produits");
@@ -161,17 +161,17 @@ function changerLibelleQuantite() {
     const input = document.getElementById("quantiteMouvement");
 
     if (type === "entree") {
-        label.textContent = "Quantité à ajouter";
+        label.textContent = "QuantitÃ© Ã  ajouter";
         input.placeholder = "Exemple : 10";
         input.min = "0.01";
 
     } else if (type === "sortie") {
-        label.textContent = "Quantité à retirer";
+        label.textContent = "QuantitÃ© Ã  retirer";
         input.placeholder = "Exemple : 5";
         input.min = "0.01";
 
     } else {
-        label.textContent = "Nouvelle quantité réelle";
+        label.textContent = "Nouvelle quantitÃ© rÃ©elle";
         input.placeholder = "Exemple : 25 (ou 0)";
         input.min = "0";
     }
@@ -208,7 +208,7 @@ function enregistrerMouvement(event) {
         quantiteSaisie < 0 ||
         ((type === "entree" || type === "sortie") && quantiteSaisie === 0)
     ) {
-        afficherMessage("Veuillez saisir une quantité valide.", "red");
+        afficherMessage("Veuillez saisir une quantitÃ© valide.", "red");
         return;
     }
 
@@ -224,7 +224,7 @@ function enregistrerMouvement(event) {
     const ancienneQuantite = Number(produit.quantite);
 
     if (!Number.isFinite(ancienneQuantite) || ancienneQuantite < 0) {
-        afficherMessage("La quantité actuelle du produit est invalide.", "red");
+        afficherMessage("La quantitÃ© actuelle du produit est invalide.", "red");
         return;
     }
 
@@ -257,7 +257,7 @@ function enregistrerMouvement(event) {
     }
 
     if (!Number.isFinite(nouvelleQuantite)) {
-        afficherMessage("Quantité finale invalide.", "red");
+        afficherMessage("QuantitÃ© finale invalide.", "red");
         return;
     }
 
@@ -284,7 +284,7 @@ function enregistrerMouvement(event) {
 
     if (!sauvegarderDonnees(produitsAvant, mouvementsAvant)) {
         afficherMessage(
-            "Erreur : impossible d'enregistrer les données. Vérifiez l'espace disponible.",
+            "Erreur : impossible d'enregistrer les donnÃ©es. VÃ©rifiez l'espace disponible.",
             "red"
         );
         return;
@@ -300,7 +300,7 @@ function enregistrerMouvement(event) {
     changerLibelleQuantite();
 
     afficherMessage(
-        "Mouvement enregistré. Nouveau stock : " +
+        "Mouvement enregistrÃ©. Nouveau stock : " +
         formaterQuantite(nouvelleQuantite),
         "green"
     );
@@ -359,7 +359,7 @@ function afficherEtatStock() {
         tableau.innerHTML = `
             <tr>
                 <td colspan="7" class="stock-empty-row">
-                    Aucun produit trouvé.
+                    Aucun produit trouvÃ©.
                 </td>
             </tr>
         `;
@@ -397,7 +397,7 @@ function afficherHistorique() {
         tableau.innerHTML = `
             <tr>
                 <td colspan="7" class="stock-empty-row">
-                    Aucun mouvement enregistré.
+                    Aucun mouvement enregistrÃ©.
                 </td>
             </tr>
         `;
@@ -409,7 +409,7 @@ function afficherHistorique() {
         let classe = "stock-adjust";
 
         if (mouvement.type === "entree") {
-            typeTexte = "Entrée";
+            typeTexte = "EntrÃ©e";
             classe = "stock-in";
         } else if (mouvement.type === "sortie") {
             typeTexte = "Sortie";
@@ -463,3 +463,4 @@ function afficherStatistiquesStock() {
     document.getElementById("quantiteTotale").textContent =
         formaterQuantite(quantiteTotale);
 }
+

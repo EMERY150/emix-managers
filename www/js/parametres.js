@@ -1,8 +1,8 @@
-
+﻿
 "use strict";
 
 // ============================================
-// QUINCAILLERIE MANAGER
+// EMIX MANAGER
 // GESTION DES PARAMETRES
 // ============================================
 
@@ -19,7 +19,7 @@ function initialiserParametres() {
     const formulaire = document.getElementById("settingsForm");
 
     if (!formulaire) {
-        console.error("Formulaire des paramètres introuvable.");
+        console.error("Formulaire des paramÃ¨tres introuvable.");
         return;
     }
 
@@ -60,7 +60,7 @@ function lireParametres() {
 
     } catch (erreur) {
 
-        console.error("Erreur de lecture des paramètres :", erreur);
+        console.error("Erreur de lecture des paramÃ¨tres :", erreur);
 
         return {};
     }
@@ -126,31 +126,31 @@ function enregistrerParametres(event) {
         devise: champDevise ? champDevise.value : "FBu"
     };
 
-    // Vérifier le nom de l'établissement
+    // VÃ©rifier le nom de l'Ã©tablissement
 
     if (!parametres.nom) {
 
         afficherMessage(
-            "Veuillez saisir le nom de votre quincaillerie.",
+            "Veuillez saisir le nom de votre établissement.",
             "error"
         );
 
         return;
     }
 
-    // Vérifier la devise
+    // VÃ©rifier la devise
 
     if (!parametres.devise) {
 
         afficherMessage(
-            "Veuillez sélectionner une devise.",
+            "Veuillez sÃ©lectionner une devise.",
             "error"
         );
 
         return;
     }
 
-    // Conserver les anciennes données en cas d'erreur
+    // Conserver les anciennes donnÃ©es en cas d'erreur
 
     const anciennesDonnees = localStorage.getItem(CLE_PARAMETRES);
 
@@ -170,13 +170,13 @@ function enregistrerParametres(event) {
             verification.nom !== parametres.nom ||
             verification.devise !== parametres.devise
         ) {
-            throw new Error("Vérification de sauvegarde échouée.");
+            throw new Error("VÃ©rification de sauvegarde Ã©chouÃ©e.");
         }
 
         afficherApercu(parametres);
 
         afficherMessage(
-            "Les paramètres ont été enregistrés avec succès.",
+            "Les paramÃ¨tres ont Ã©tÃ© enregistrÃ©s avec succÃ¨s.",
             "success"
         );
 
@@ -184,7 +184,7 @@ function enregistrerParametres(event) {
 
         console.error("Erreur d'enregistrement :", erreur);
 
-        // Restaurer les anciennes données
+        // Restaurer les anciennes donnÃ©es
 
         try {
 
@@ -203,20 +203,20 @@ function enregistrerParametres(event) {
         } catch (erreurRestauration) {
 
             console.error(
-                "Erreur de restauration des paramètres :",
+                "Erreur de restauration des paramÃ¨tres :",
                 erreurRestauration
             );
         }
 
         afficherMessage(
-            "Impossible d'enregistrer les paramètres sur cet appareil.",
+            "Impossible d'enregistrer les paramÃ¨tres sur cet appareil.",
             "error"
         );
     }
 }
 
 // ============================================
-// AFFICHER L'APERÇU
+// AFFICHER L'APERÃ‡U
 // ============================================
 
 function afficherApercu(parametres) {
@@ -224,16 +224,16 @@ function afficherApercu(parametres) {
     const valeurs = {
 
         apercuNom:
-            parametres.nom || "Non configuré",
+            parametres.nom || "Non configurÃ©",
 
         apercuTelephone:
-            parametres.telephone || "Non renseigné",
+            parametres.telephone || "Non renseignÃ©",
 
         apercuNif:
-            parametres.nif || "Non renseigné",
+            parametres.nif || "Non renseignÃ©",
 
         apercuAdresse:
-            parametres.adresse || "Non renseignée",
+            parametres.adresse || "Non renseignÃ©e",
 
         apercuDevise:
             parametres.devise || "FBu"
@@ -269,10 +269,11 @@ function afficherMessage(texte, type = "") {
 }
 
 // ============================================
-// REINITIALISER L'APERÇU
+// REINITIALISER L'APERÃ‡U
 // ============================================
 
 function reinitialiserApercu() {
 
     chargerParametres();
 }
+

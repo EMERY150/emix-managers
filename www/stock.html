@@ -1,10 +1,10 @@
-
+﻿
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-    <title>Gestion du stock - QUINCAILLERIE MANAGER</title>
+    <title>Gestion du stock - EMIX MANAGER</title>
     <link rel="stylesheet" href="css/style.css">
 
     <style>
@@ -223,7 +223,7 @@
         <div class="topbar-brand">
             <div class="logo-icon">Q</div>
             <div>
-                <h1>QUINCAILLERIE</h1>
+                <h1>EMIX</h1>
                 <span>MANAGER</span>
             </div>
         </div>
@@ -239,11 +239,11 @@
         <div class="stock-header">
             <div>
                 <h2>Gestion du stock</h2>
-                <p>Suivi des entrées, sorties et quantités disponibles.</p>
+                <p>Suivi des entrÃ©es, sorties et quantitÃ©s disponibles.</p>
             </div>
 
             <a href="dashboard.html" class="stock-btn">
-                ← Tableau de bord
+                â† Tableau de bord
             </a>
         </div>
 
@@ -251,7 +251,7 @@
         <section class="stock-cards">
 
             <div class="stock-card">
-                <p>Produits enregistrés</p>
+                <p>Produits enregistrÃ©s</p>
                 <h3 id="nombreProduits">0</h3>
             </div>
 
@@ -266,7 +266,7 @@
             </div>
 
             <div class="stock-card">
-                <p>Quantité totale en stock</p>
+                <p>QuantitÃ© totale en stock</p>
                 <h3 id="quantiteTotale">0</h3>
             </div>
 
@@ -291,7 +291,7 @@
                     <div class="stock-field">
                         <label for="typeMouvement">Type de mouvement</label>
                         <select id="typeMouvement" required>
-                            <option value="entree">Entrée de stock</option>
+                            <option value="entree">EntrÃ©e de stock</option>
                             <option value="sortie">Sortie de stock</option>
                             <option value="ajustement">Ajustement du stock</option>
                         </select>
@@ -299,7 +299,7 @@
 
                     <div class="stock-field">
                         <label for="quantiteMouvement" id="labelQuantite">
-                            Quantité
+                            QuantitÃ©
                         </label>
                         <input
                             type="number"
@@ -315,7 +315,7 @@
                         <label for="motifMouvement">Motif / Observation</label>
                         <textarea
                             id="motifMouvement"
-                            placeholder="Exemple : Réception de marchandises"
+                            placeholder="Exemple : RÃ©ception de marchandises"
                         ></textarea>
                     </div>
 
@@ -344,7 +344,7 @@
         <!-- ETAT DU STOCK -->
         <section class="stock-panel">
 
-            <h3>État actuel du stock</h3>
+            <h3>Ã‰tat actuel du stock</h3>
 
             <input
                 type="search"
@@ -359,11 +359,11 @@
                         <tr>
                             <th>Code</th>
                             <th>Produit</th>
-                            <th>Catégorie</th>
-                            <th>Unité</th>
-                            <th>Quantité</th>
+                            <th>CatÃ©gorie</th>
+                            <th>UnitÃ©</th>
+                            <th>QuantitÃ©</th>
                             <th>Seuil d'alerte</th>
-                            <th>État</th>
+                            <th>Ã‰tat</th>
                         </tr>
                     </thead>
 
@@ -391,7 +391,7 @@
                             <th>Date</th>
                             <th>Produit</th>
                             <th>Type</th>
-                            <th>Quantité</th>
+                            <th>QuantitÃ©</th>
                             <th>Ancien stock</th>
                             <th>Nouveau stock</th>
                             <th>Motif</th>
@@ -401,7 +401,7 @@
                     <tbody id="historiqueStock">
                         <tr>
                             <td colspan="7" class="stock-empty-row">
-                                Aucun mouvement enregistré.
+                                Aucun mouvement enregistrÃ©.
                             </td>
                         </tr>
                     </tbody>
@@ -411,8 +411,8 @@
         </section>
 
         <footer class="dashboard-footer">
-            <p>QUINCAILLERIE MANAGER</p>
-            <span>Gestion simple et efficace de votre quincaillerie.</span>
+            <p>EMIX MANAGER</p>
+            <span>Gestion simple et efficace de votre établissement.</span>
             <span>Version 1.0.0</span>
         </footer>
 
@@ -422,3 +422,4 @@
 
 </body>
 </html>
+
