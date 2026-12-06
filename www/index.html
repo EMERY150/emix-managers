@@ -17,10 +17,34 @@
     <title>EMIX MANAGER</title>
 
     <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        #emixSplash {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: #101c35;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #emixSplash img {
+            max-width: 80%;
+            max-height: 80%;
+            object-fit: contain;
+        }
+    </style>
 </head>
 
 <body>
 
+    <!-- ECRAN DE DEMARRAGE EMIX -->
+    <div id="emixSplash">
+        <img src="img/emix.png" alt="EMIX">
+    </div>
+
+    <!-- PAGE DE CONNEXION -->
     <main class="login-container">
 
         <section class="login-card">
@@ -83,6 +107,12 @@
     <script src="cordova.js"></script>
     <script src="js/app.js"></script>
 
+    <!-- AFFICHER LE LOGIN APRES 3 SECONDES -->
+    <script>
+        setTimeout(function () {
+            document.getElementById("emixSplash").style.display = "none";
+        }, 3000);
+    </script>
+
 </body>
 </html>
-
