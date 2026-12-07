@@ -1,0 +1,122 @@
+/* =========================================================
+   EMIX MANAGER — THEME GLOBAL FORCE
+   Palette professionnelle : bleu marine, jaune or, blanc
+   Couche visuelle uniquement : aucun comportement JS modifié
+========================================================= */
+:root{
+ --emix-navy:#073568; --emix-blue:#0b5598; --emix-blue2:#1674bd;
+ --emix-pale:#edf4fb; --emix-gold:#f2c230; --emix-gold2:#dca900;
+ --emix-white:#fff; --emix-ink:#203247; --emix-muted:#63758a;
+ --emix-line:#d9e3ee; --emix-shadow:0 8px 24px rgba(7,53,104,.09);
+ --emix-radius:14px;
+}
+html{background:#f3f6fa!important}
+body,body.dashboard-body{
+ background:linear-gradient(180deg,#edf4fb 0%,#f7f9fc 52%,#fff 100%)!important;
+ color:var(--emix-ink)!important;font-family:Arial,Helvetica,sans-serif!important;
+}
+.topbar,.emix-brandbar{
+ background:linear-gradient(110deg,#fff 0%,#f7faff 100%)!important;
+ border-bottom:4px solid var(--emix-gold)!important;
+ box-shadow:0 5px 18px rgba(7,53,104,.13)!important;
+}
+.topbar{color:var(--emix-navy)!important}
+.topbar h1,.topbar h2,.topbar .brand-name,.topbar .brand-manager,
+.page-title,.product-intro h1,.clients-intro h1{
+ color:var(--emix-navy)!important;
+}
+.topbar .logo-icon,.emix-brandbar .emix-logo-icon{
+ background:linear-gradient(145deg,#278bd0,#0b5598 55%,#05264b)!important;
+ border:2px solid var(--emix-gold)!important;
+ box-shadow:0 4px 9px rgba(0,0,0,.22),inset 0 1px 3px #ffffff80!important;
+}
+.top-navigation,.bottom-navigation,.navigation,.nav-menu{
+ background:#fff!important;border-color:var(--emix-line)!important;
+ box-shadow:0 3px 12px rgba(7,53,104,.06)!important;
+}
+.top-navigation a,.top-navigation button,.nav-menu a,.navigation a{
+ color:var(--emix-navy)!important;font-weight:700!important;
+}
+.top-navigation a:hover,.top-navigation button:hover,.nav-menu a:hover,.navigation a:hover{
+ color:var(--emix-blue2)!important;background:#fff8df!important;
+}
+.dashboard-container,.page-container,.main-container,.product-page,.clients-container,
+.debts-container,.stock-container,.sales-container,.history-container,.reports-container{
+ color:var(--emix-ink)!important;
+}
+.stat-card,.module-card,.card,.panel,.content-card,.product-panel,.clients-panel,
+.debts-panel,.stock-panel,.sales-panel,.history-panel,.reports-panel,
+.settings-card,.backup-card,.report-card,.section-card{
+ background:#fff!important;border:1px solid var(--emix-line)!important;
+ border-radius:var(--emix-radius)!important;box-shadow:var(--emix-shadow)!important;
+}
+.stat-card:hover,.module-card:hover,.card:hover,.product-panel:hover,.clients-panel:hover{
+ border-color:#e7c34d!important;box-shadow:0 11px 27px rgba(7,53,104,.13)!important;
+}
+h1,h2,h3,h4{color:var(--emix-navy)}
+label{color:#31465e!important;font-weight:700!important}
+input,select,textarea{
+ background:#fff!important;color:#203247!important;border:1px solid #cbd8e6!important;
+ border-radius:9px!important;min-height:43px;box-shadow:inset 0 1px 2px rgba(7,53,104,.025)!important;
+}
+input:focus,select:focus,textarea:focus{
+ border-color:var(--emix-blue2)!important;outline:0!important;
+ box-shadow:0 0 0 3px rgba(22,116,189,.14)!important;
+}
+button,.btn,.product-button,.clients-buttons button,.return-link,
+button[type=submit],input[type=submit]{
+ border-radius:9px!important;font-weight:700!important;transition:all .18s ease!important;
+}
+button:not(.btn-secondary):not(.btn-cancel):not(.btn-danger):not(.btn-delete),
+.btn-primary,.btn-save,.product-button:not(.product-button-cancel),
+.return-link,button[type=submit],input[type=submit]{
+ background:linear-gradient(135deg,#0b5598,#073568)!important;color:#fff!important;
+ border:1px solid #073568!important;box-shadow:0 3px 8px rgba(7,53,104,.16)!important;
+}
+button:hover,.btn:hover,.product-button:hover,.clients-buttons button:hover,
+.return-link:hover,button[type=submit]:hover,input[type=submit]:hover{
+ filter:brightness(1.08);transform:translateY(-1px);
+}
+.btn-warning,.btn-yellow,.button-yellow,.product-button-cancel{
+ background:linear-gradient(135deg,#ffe27a,#f2c230)!important;color:#17375c!important;
+ border:1px solid #dfb323!important;
+}
+table{border-collapse:separate!important;border-spacing:0!important;background:#fff!important;
+ border:1px solid var(--emix-line)!important;border-radius:11px!important;overflow:hidden!important}
+thead th,table thead th,.product-table th,.clients-table th{
+ background:linear-gradient(135deg,#0b5598,#073568)!important;color:#fff!important;
+ font-weight:700!important;border-color:#174d80!important;
+}
+tbody tr:nth-child(even),table tr:nth-child(even){background:#f0f5fa!important}
+tbody tr:nth-child(odd),table tr:nth-child(odd){background:#fff!important}
+tbody tr:hover,table tr:hover{background:#fff8df!important}
+td,th{border-color:#e1e8f0!important}
+hr{border:0;border-top:1px solid var(--emix-line)!important}
+a{transition:color .18s ease}
+a:hover{color:var(--emix-blue2)}
+/* Pages de connexion */
+.login-container{background:linear-gradient(135deg,#eaf2fb,#fff 70%)!important}
+.login-card,.login-container .card{
+ background:#fff!important;border:1px solid #dce6f0!important;border-top:5px solid var(--emix-gold)!important;
+ border-radius:20px!important;box-shadow:0 16px 42px rgba(7,53,104,.16)!important;
+}
+.login-card input{border:1px solid #cbd8e6!important}
+.login-card button,.login-card .login-button{
+ background:linear-gradient(135deg,#0b5598,#073568)!important;color:#fff!important;
+}
+/* Lisibilité mobile */
+@media(max-width:800px){
+ .topbar{padding:10px 14px!important;gap:8px!important;flex-wrap:wrap}
+ .top-navigation{gap:8px!important;flex-wrap:wrap!important;padding:9px!important}
+ .dashboard-container,.page-container,.main-container,.product-page,.clients-container{
+  width:100%!important;padding:14px!important;margin:12px auto!important
+ }
+ .product-panel,.clients-panel,.card,.panel,.content-card{padding:16px!important}
+ .product-form-grid,.clients-form{grid-template-columns:1fr!important}
+ .statistics-section,.modules-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:480px){
+ .statistics-section,.modules-grid{grid-template-columns:1fr!important}
+ .topbar{min-height:64px!important}
+ button,.btn,.product-button,.clients-buttons button{max-width:100%;min-height:42px}
+}

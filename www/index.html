@@ -1,4 +1,4 @@
-
+﻿
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -114,7 +114,7 @@
                 6px 8px 10px rgba(0,0,0,.5) !important;
         }
 
-        /* ANIMATION DU LOGO */
+        /* ANIMATION DU LOGO 3D */
 
         @keyframes emixLogoFloat {
             0%, 100% {
@@ -155,7 +155,23 @@
         }
 
         /* =========================================
-           ECRAN DE DEMARRAGE
+           CENTRAGE NOM UTILISATEUR ET MOT DE PASSE
+        ========================================= */
+
+        #loginForm .form-group label {
+            display: block;
+            text-align: center !important;
+        }
+
+        #loginForm .form-group input {
+            display: block;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            text-align: center !important;
+        }
+
+        /* =========================================
+           ECRAN DE DEMARRAGE EMIX ANIME
         ========================================= */
 
         #emixSplash {
@@ -168,12 +184,57 @@
             display: flex;
             justify-content: center;
             align-items: center;
+
+            perspective: 1000px;
+
+            animation: splashFadeOut 0.8s ease 3s forwards;
         }
 
         #emixSplash img {
             max-width: 80%;
             max-height: 80%;
             object-fit: contain;
+
+            animation: emixImageAnimation 3s ease-in-out forwards;
+        }
+
+        /* ANIMATION DE L'IMAGE */
+
+        @keyframes emixImageAnimation {
+
+            0% {
+                opacity: 0;
+                transform: scale(0.4) rotateY(-25deg);
+                filter: brightness(0.5);
+            }
+
+            35% {
+                opacity: 1;
+                transform: scale(1.1) rotateY(12deg);
+                filter: brightness(1.4);
+            }
+
+            65% {
+                transform: scale(0.95) rotateY(-8deg);
+                filter: brightness(1.2);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) rotateY(0deg);
+                filter: brightness(1);
+            }
+        }
+
+        /* DISPARITION PROGRESSIVE */
+
+        @keyframes splashFadeOut {
+
+            to {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+            }
         }
 
     </style>
@@ -287,20 +348,6 @@
     <script src="cordova.js"></script>
     <script src="js/app.js"></script>
 
-    <!-- MASQUER LE DEMARRAGE APRES 3 SECONDES -->
-
-    <script>
-        setTimeout(function () {
-
-            var splash = document.getElementById("emixSplash");
-
-            if (splash) {
-                splash.style.display = "none";
-            }
-
-        }, 3000);
-    </script>
-
 </body>
 </html>
-
+ 
