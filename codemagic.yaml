@@ -1,6 +1,7 @@
-﻿workflows:
+﻿
+workflows:
   android-workflow:
-    name: QUINCAILLERIE MANAGER Android
+    name: EMIX MANAGER ANDROID
     max_build_duration: 60
 
     environment:
@@ -8,17 +9,42 @@
       java: 17
 
     scripts:
-      - name: Installer Cordova
-        script: npm install -g cordova@13.0.0
+      - name: Verifier les fichiers du projet
+        script: |
+          set -e
+          test -f config.xml
+          test -f package.json
+          echo "Projet EMIX MANAGER detecte"
 
-      - name: Installer les dépendances
-        script: npm install
+      - name: Installer Cordova
+        script: |
+          npm install -g cordova@13.0.0
+
+      - name: Installer les dependances
+        script: |
+          npm install
+
+      - name: Accepter les licences Android
+        script: |
+          yes | sdkmanager --licenses || true
+
+      - name: Installer Android SDK 36
+        script: |
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Ajouter Android
-        script: cordova platform add android@15.0.0
+        script: |
+          cordova platform add android@15.0.0
 
-      - name: Construire APK Android
-        script: cordova build android --debug
+      - name: Verifier les exigences Android
+        script: |
+          cordova requirements android
+
+      - name: Construire APK
+        script: |
+          cordova build android --debug
 
     artifacts:
-      - platforms/android/app/build/outputs/apk/debug/app-debug.apk
+      - platforms/android/app/build/outputs/apk/**/*.apk
+
+
