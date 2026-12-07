@@ -1,0 +1,305 @@
+﻿
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, maximum-scale=1">
+
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self' data: gap: content:;
+          style-src 'self' 'unsafe-inline';
+          script-src 'self' 'unsafe-inline';
+          img-src 'self' data: content:;
+          connect-src 'self' data:;">
+
+    <title>EMIX MANAGER</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+
+        /* =========================================
+           LOGO EMIX 3D
+        ========================================= */
+
+        .login-card .logo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            perspective: 800px;
+            margin-bottom: 30px;
+        }
+
+        .login-card .logo-icon {
+            display: none !important;
+        }
+
+        /* TITRE EMIX */
+
+        .login-card .logo h1.emix-title {
+            display: block !important;
+            margin: 0 !important;
+            padding: 5px 0 !important;
+
+            font-family: Arial, Helvetica, sans-serif !important;
+            font-size: 90px !important;
+            font-weight: 1000 !important;
+            line-height: 1.1 !important;
+            letter-spacing: 5px !important;
+
+            background: none !important;
+            -webkit-text-fill-color: initial !important;
+            text-shadow: none !important;
+
+            transform: rotateX(8deg);
+            animation: emixLogoFloat 4s ease-in-out infinite;
+        }
+
+        /* EMI : BLEU FONCE METALLIQUE 3D */
+
+        .login-card .logo h1 .emi-blue {
+            display: inline-block;
+
+            color: #003366 !important;
+            -webkit-text-fill-color: #003366 !important;
+
+            text-shadow:
+                1px 1px 0 #002b55,
+                2px 2px 0 #002244,
+                3px 3px 0 #001a35,
+                4px 4px 0 #001326,
+                6px 8px 0 #000d1c,
+                10px 12px 15px rgba(0,0,0,.65) !important;
+        }
+
+        /* X : JAUNE DORE 3D */
+
+        .login-card .logo h1 .x-gold {
+            display: inline-block;
+
+            color: #ffd34f !important;
+            -webkit-text-fill-color: #ffd34f !important;
+
+            text-shadow:
+                1px 1px 0 #d99a12,
+                2px 2px 0 #a76b00,
+                3px 3px 0 #704800,
+                4px 5px 0 #493000,
+                6px 8px 10px rgba(0,0,0,.5) !important;
+        }
+
+        /* MANAGER : DORE 3D */
+
+        .login-card .logo p {
+            display: block !important;
+            margin: 12px 0 0 !important;
+
+            font-family: Arial, Helvetica, sans-serif !important;
+            font-size: 25px !important;
+            font-weight: 900 !important;
+            letter-spacing: 12px !important;
+
+            color: #ffd34f !important;
+            -webkit-text-fill-color: #ffd34f !important;
+
+            text-shadow:
+                1px 1px 0 #d99a12,
+                2px 2px 0 #a76b00,
+                3px 3px 0 #704800,
+                4px 5px 0 #493000,
+                6px 8px 10px rgba(0,0,0,.5) !important;
+        }
+
+        /* ANIMATION DU LOGO */
+
+        @keyframes emixLogoFloat {
+            0%, 100% {
+                transform: translateY(0) rotateX(8deg);
+            }
+
+            50% {
+                transform: translateY(-5px) rotateX(8deg);
+            }
+        }
+
+        /* ADAPTATION TELEPHONE */
+
+        @media screen and (max-width: 480px) {
+
+            .login-card .logo h1.emix-title {
+                font-size: 65px !important;
+                letter-spacing: 4px !important;
+            }
+
+            .login-card .logo p {
+                font-size: 19px !important;
+                letter-spacing: 9px !important;
+            }
+        }
+
+        @media screen and (max-width: 350px) {
+
+            .login-card .logo h1.emix-title {
+                font-size: 52px !important;
+                letter-spacing: 3px !important;
+            }
+
+            .login-card .logo p {
+                font-size: 16px !important;
+                letter-spacing: 7px !important;
+            }
+        }
+
+        /* =========================================
+           ECRAN DE DEMARRAGE
+        ========================================= */
+
+        #emixSplash {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+
+            background: #101c35;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #emixSplash img {
+            max-width: 80%;
+            max-height: 80%;
+            object-fit: contain;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- ECRAN DE DEMARRAGE EMIX -->
+
+    <div id="emixSplash">
+        <img src="img/emix.png" alt="EMIX">
+    </div>
+
+    <!-- PAGE DE CONNEXION -->
+
+    <main class="login-container">
+
+        <section class="login-card">
+
+            <!-- LOGO EMI BLEU FONCE + X JAUNE -->
+
+            <div class="logo">
+
+                <div class="logo-icon">Q</div>
+
+                <h1 class="emix-title">
+                    <span class="emi-blue">EMI</span><span class="x-gold">X</span>
+                </h1>
+
+                <p>MANAGER</p>
+
+            </div>
+
+            <!-- BIENVENUE -->
+
+            <div class="welcome">
+
+                <h2>Bienvenue !</h2>
+
+                <p>Connectez-vous pour gérer</p>
+
+            </div>
+
+            <!-- FORMULAIRE DE CONNEXION -->
+
+            <form id="loginForm">
+
+                <div class="form-group">
+
+                    <label for="username">
+                        Nom d'utilisateur
+                    </label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Votre nom d'utilisateur"
+                        autocomplete="username"
+                        required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Mot de passe
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Votre mot de passe"
+                        autocomplete="current-password"
+                        required>
+
+                </div>
+
+                <button type="submit" id="loginButton">
+                    SE CONNECTER
+                </button>
+
+                <p
+                    id="message"
+                    class="message"
+                    role="status"
+                    aria-live="polite">
+                </p>
+
+            </form>
+
+            <!-- PIED DE PAGE -->
+
+            <div class="login-footer">
+
+                <p>
+                    Gestion simple et efficace de votre établissement.
+                </p>
+
+                <span>Version 1.0.0</span>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- SCRIPTS DE L'APPLICATION -->
+
+    <script src="cordova.js"></script>
+    <script src="js/app.js"></script>
+
+    <!-- MASQUER LE DEMARRAGE APRES 3 SECONDES -->
+
+    <script>
+        setTimeout(function () {
+
+            var splash = document.getElementById("emixSplash");
+
+            if (splash) {
+                splash.style.display = "none";
+            }
+
+        }, 3000);
+    </script>
+
+</body>
+</html>

@@ -1,16 +1,15 @@
-﻿
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+    <link rel="stylesheet" href="css/branding.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Dettes clients - EMIX MANAGER</title>
     <link rel="stylesheet" href="css/style.css">
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         .dette-container {
             width: 95%;
@@ -18,6 +17,7 @@
             margin: 25px auto;
         }
 
+        /* EN-TÊTE */
         .dette-header {
             display: flex;
             justify-content: space-between;
@@ -51,10 +51,90 @@
             font-size: 14px;
         }
 
-        .dette-btn:hover {
-            background: #12558c;
+        .dette-btn:hover { background: #12558c; }
+
+        /* PROFIL EMIX */
+        .emix-profile {
+            position: relative;
+            display: flex;
+            align-items: center;
         }
 
+        #emixProfileButton {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #dce5ef;
+            background: white;
+            border-radius: 10px;
+            padding: 8px 12px;
+            cursor: pointer;
+            color: #173b67;
+        }
+
+        .emix-profile-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #063b70;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .emix-profile-name {
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        #emixProfileMenu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 270px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 8px 25px rgba(0,0,0,.14);
+            z-index: 1000;
+        }
+
+        #emixProfileMenu.active { display: block; }
+
+        .profil-nom {
+            font-weight: 700;
+            color: #173b67;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .profil-email,
+        .profil-telephone {
+            color: #64748b;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+            margin: 8px 0;
+        }
+
+        #modifierProfil {
+            width: 100%;
+            border: none;
+            background: #063b70;
+            color: white;
+            padding: 11px;
+            border-radius: 7px;
+            margin-top: 12px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        #modifierProfil:hover { background: #04294e; }
+
+        /* PANNEAUX */
         .dette-panel {
             background: white;
             padding: 22px;
@@ -70,6 +150,7 @@
             margin-bottom: 20px;
         }
 
+        /* STATISTIQUES */
         .dette-stats {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -95,6 +176,7 @@
             overflow-wrap: anywhere;
         }
 
+        /* FORMULAIRE */
         .dette-form-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -117,6 +199,7 @@
         .dette-form-group input,
         .dette-form-group select {
             width: 100%;
+            min-height: 44px;
             padding: 12px;
             border: 1px solid #d5deea;
             border-radius: 7px;
@@ -136,9 +219,7 @@
             color: #475569;
         }
 
-        .dette-full {
-            grid-column: 1 / -1;
-        }
+        .dette-full { grid-column: 1 / -1; }
 
         .dette-submit {
             width: 100%;
@@ -146,6 +227,20 @@
             font-size: 15px;
         }
 
+        .dette-message {
+            margin-top: 12px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .dette-info {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: -10px;
+            margin-bottom: 18px;
+        }
+
+        /* TABLEAUX */
         .dette-table-wrapper {
             width: 100%;
             overflow-x: auto;
@@ -172,23 +267,12 @@
             font-weight: 700;
         }
 
-        .dette-table tbody tr:hover {
-            background: #f8fbff;
-        }
+        .dette-table tbody tr:hover { background: #f8fbff; }
 
-        .dette-badge {
-            padding: 6px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            background: #fff0d6;
-            color: #8a5700;
-            font-weight: 600;
-        }
-
-        .dette-message {
-            margin-top: 12px;
-            font-weight: 600;
-            font-size: 14px;
+        .dette-empty {
+            text-align: center !important;
+            padding: 28px !important;
+            color: #8491a3;
         }
 
         .dette-search {
@@ -201,49 +285,39 @@
             font-size: 14px;
         }
 
-        .dette-empty {
-            text-align: center !important;
-            padding: 28px !important;
-            color: #8491a3;
-        }
-
-        .dette-info {
-            color: #64748b;
-            font-size: 13px;
-            margin-top: -10px;
-            margin-bottom: 18px;
-        }
-
+        /* RESPONSIVE */
         @media(max-width: 750px) {
             .dette-container {
                 width: 94%;
                 margin: 15px auto;
             }
 
-            .dette-stats {
-                grid-template-columns: 1fr;
-                gap: 12px;
-            }
+            .dette-stats { grid-template-columns: 1fr; }
 
-            .dette-form-grid {
-                grid-template-columns: 1fr;
-            }
+            .dette-form-grid { grid-template-columns: 1fr; }
 
-            .dette-full {
-                grid-column: auto;
-            }
+            .dette-full { grid-column: auto; }
 
-            .dette-panel {
-                padding: 16px;
-            }
+            .dette-panel { padding: 16px; }
 
-            .dette-header h1 {
-                font-size: 22px;
+            .dette-header h1 { font-size: 22px; }
+
+            .dette-header {
+                align-items: flex-start;
             }
 
             .dette-header .dette-btn {
                 width: 100%;
                 text-align: center;
+            }
+
+            .emix-profile { width: 100%; }
+
+            #emixProfileButton { width: 100%; }
+
+            #emixProfileMenu {
+                width: 100%;
+                top: calc(100% + 5px);
             }
         }
     </style>
@@ -253,17 +327,34 @@
 
 <div class="dette-container">
 
+    <!-- EN-TÊTE ET PROFIL -->
+    <div class="emix-brandbar" role="banner">
+    <div class="emix-logo-icon" aria-label="Logo EMIX">E</div>
+    <div class="emix-brand-copy">
+        <div class="emix-wordmark"><span class="emix-emi">EMI</span><span class="emix-x">X</span></div>
+        <div class="emix-manager">MANAGER</div>
+        <div class="emix-tagline">Gestion commerciale et financière</div>
+    </div>
+</div>
+
     <header class="dette-header">
         <div>
             <h1>Gestion des dettes clients</h1>
             <p>Suivi des crédits et des remboursements</p>
         </div>
 
-        <a href="dashboard.html" class="dette-btn">
-            ← Tableau de bord
-        </a>
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+
+            <a href="dashboard.html" class="dette-btn">
+                ← Tableau de bord
+            </a>
+
+            
+
+        </div>
     </header>
 
+    <!-- STATISTIQUES -->
     <section class="dette-stats">
 
         <div class="dette-stat">
@@ -283,9 +374,11 @@
 
     </section>
 
+    <!-- FORMULAIRE DE REMBOURSEMENT -->
     <section class="dette-panel">
 
         <h2>Enregistrer un remboursement</h2>
+
         <p class="dette-info">
             Sélectionne une vente à crédit puis indique le montant reçu.
         </p>
@@ -326,6 +419,7 @@
                         min="1"
                         step="1"
                         required
+                        inputmode="numeric"
                         placeholder="Exemple : 50000"
                     >
                 </div>
@@ -335,8 +429,12 @@
                         Enregistrer le remboursement
                     </button>
 
-                    <div id="remboursementMessage"
-                         class="dette-message"></div>
+                    <div
+                        id="remboursementMessage"
+                        class="dette-message"
+                        role="status"
+                        aria-live="polite"
+                    ></div>
                 </div>
 
             </div>
@@ -345,6 +443,7 @@
 
     </section>
 
+    <!-- LISTE DES DETTES -->
     <section class="dette-panel">
 
         <h2>Liste des dettes clients</h2>
@@ -385,6 +484,7 @@
 
     </section>
 
+    <!-- HISTORIQUE DES REMBOURSEMENTS -->
     <section class="dette-panel">
 
         <h2>Historique des remboursements</h2>
@@ -417,10 +517,10 @@
 
 </div>
 
+<!-- SCRIPTS -->
 <script src="js/dettes.js"></script>
 
-    <script src="js/profil.js"></script>
+
 </body>
 </html>
-
 

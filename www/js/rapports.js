@@ -1,4 +1,3 @@
-﻿
 "use strict";
 
 // ========================================
@@ -1052,101 +1051,452 @@ function telechargerCSVNavigateur(nomFichier, contenu) {
 }
 
 // ========================================
-// EXPORTATION PDF
+// EXPORTATION PDF DIRECTE AVEC JSPDF
+// Aucun appel à window.print()
 // ========================================
 
 function exporterRapportPDF() {
 
     genererRapport();
 
-    const nomFichier = obtenirNomFichierRapport("pdf");
+    const debut = document.getElementById("dateDebut")?.value || "";
+    const fin = document.getElementById("dateFin")?.value || "";
 
-    // Si le plugin Printer est installé ultérieurement,
-    // il pourra ouvrir l'impression native Android.
-    const imprimante =
-        window.cordova &&
-        window.cordova.plugins &&
-        window.cordova.plugins.printer;
-
-    if (
-        imprimante &&
-        typeof imprimante.print === "function"
-    ) {
-
-        const contenu = `
-            <html>
-            <head>
-                <meta charset="UTF-8">
-                <title>${echapperHTML(nomFichier)}</title>
-                <style>
-                    body {
-                        font-family: Arial, sans-serif;
-                        padding: 20px;
-                        color: #222;
-                    }
-
-                    table {
-                        width: 100%;
-                        border-collapse: collapse;
-                        margin-bottom: 20px;
-                    }
-
-                    th, td {
-                        border: 1px solid #ccc;
-                        padding: 7px;
-                        text-align: left;
-                        font-size: 11px;
-                    }
-
-                    th {
-                        background: #eaf1f8;
-                    }
-
-                    h1, h2 {
-                        color: #174b83;
-                    }
-                </style>
-            </head>
-            <body>
-                ${document.body.innerHTML}
-            </body>
-            </html>
-        `;
-
-        imprimante.print(
-            contenu,
-            {
-                name: nomFichier,
-                duplex: false
-            },
-            function () {
-                afficherMessageRapport(
-                    "Impression terminée ou envoyée au service d'impression.",
-                    "success"
-                );
-            }
+    if (debut && fin && debut > fin) {
+        afficherMessageRapport(
+            "Vérifiez la période sélectionnée avant l'export PDF.",
+            "error"
         );
-
         return;
     }
 
-    // Sans plugin Printer : impression du navigateur ou de la WebView.
-    afficherMessageRapport(
-        "Ouverture de l'impression. Si l'option est disponible, " +
-        "choisissez « Enregistrer au format PDF ».",
-        "warning"
-    );
+    if (!window.jspdf || typeof window.jspdf.jsPDF !== "function") {
+        afficherMessageRapport(
+            "La bibliothèque PDF est introuvable. Vérifiez son intégration dans rapports.html.",
+            "error"
+        );
+        return;
+    }
 
-    window.print();
+    try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({
+            orientation: "landscape",
+            unit: "mm",
+            format: "a4"
+        });
+
+        const ventes = rapportActuel.ventesFiltrees || [];
+        const remboursements = rapportActuel.remboursementsFiltres || [];
+        const nomEtablissement =
+            document.getElementById("nomEtablissementRapport")?.textContent?.trim() ||
+            "EMIX MANAGER";
+
+        const largeurPage = doc.internal.pageSize.getWidth();
+        const hauteurPage = doc.internal.pageSize.getHeight();
+        const marge = 12;
+        const largeurUtile = largeurPage - (marge * 2);
+        let y = 15;
+
+        function texte(valeur) {
+            return String(valeur ?? "-")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        function nouvellePageSiNecessaire(hauteur) {
+            if (y + hauteur > hauteurPage - 15) {
+                doc.addPage();
+                y = 15;
+                return true;
+            }
+            return false;
+        }
+
+        function ajouterTitreSection(titre) {
+            nouvellePageSiNecessaire(12);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(11);
+            doc.setTextColor(23, 59, 104);
+            doc.text(titre, marge, y);
+            y += 7;
+            doc.setTextColor(35, 35, 35);
+        }
+
+        function ajouterTableau(titre, entetes, lignes, largeurs) {
+            ajouterTitreSection(titre);
+
+            const hauteurEntete = 8;
+            const hauteurLigneBase = 6;
+            const xPositions = [];
+            let x = marge;
+
+            largeurs.forEach(largeur => {
+                xPositions.push(x);
+                x += largeur;
+            });
+
+            function dessinerEntete() {
+                doc.setFillColor(234, 241, 248);
+                doc.setDrawColor(190, 202, 215);
+                doc.setLineWidth(0.2);
+
+                let xEntete = marge;
+                entetes.forEach((entete, index) => {
+                    doc.rect(xEntete, y, largeurs[index], hauteurEntete, "FD");
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(7.5);
+                    doc.setTextColor(23, 59, 104);
+
+                    const morceaux = doc.splitTextToSize(
+                        texte(entete),
+                        largeurs[index] - 2
+                    );
+                    doc.text(morceaux.slice(0, 2), xEntete + 1, y + 3.2);
+                    xEntete += largeurs[index];
+                });
+
+                y += hauteurEntete;
+                doc.setTextColor(35, 35, 35);
+            }
+
+            dessinerEntete();
+
+            if (!lignes.length) {
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(8);
+                doc.text("Aucune donnée pour cette période.", marge + 2, y + 5);
+                y += 11;
+                return;
+            }
+
+            lignes.forEach(ligne => {
+                const cellules = ligne.map((valeur, index) =>
+                    doc.splitTextToSize(texte(valeur), largeurs[index] - 2)
+                );
+
+                const nombreLignes = Math.max(
+                    1,
+                    ...cellules.map(cellule => cellule.length)
+                );
+                const hauteur = Math.max(
+                    hauteurLigneBase,
+                    nombreLignes * 3.5 + 2
+                );
+
+                if (nouvellePageSiNecessaire(hauteur)) {
+                    dessinerEntete();
+                }
+
+                let xCellule = marge;
+                doc.setDrawColor(210, 218, 226);
+                doc.setLineWidth(0.15);
+
+                cellules.forEach((cellule, index) => {
+                    doc.rect(xCellule, y, largeurs[index], hauteur);
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(7);
+                    doc.setTextColor(35, 35, 35);
+                    doc.text(cellule, xCellule + 1, y + 3.5);
+                    xCellule += largeurs[index];
+                });
+
+                y += hauteur;
+            });
+
+            y += 7;
+        }
+
+        // En-tête du document.
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(19);
+        doc.setTextColor(23, 59, 104);
+        doc.text(texte(nomEtablissement), marge, y);
+        y += 8;
+
+        doc.setFontSize(13);
+        doc.text("RAPPORT COMMERCIAL ET FINANCIER", marge, y);
+        y += 7;
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.setTextColor(90, 100, 110);
+        doc.text(
+            "Période : " + formaterDate(debut) + " au " + formaterDate(fin),
+            marge,
+            y
+        );
+        y += 4;
+        doc.text("Généré le : " + obtenirDateHeureLocale(), marge, y);
+        y += 9;
+
+        // Résumé financier.
+        ajouterTitreSection("RÉSUMÉ FINANCIER");
+
+        const statistiques = [
+            ["Chiffre d'affaires", formaterArgent(
+                ventes.reduce((s, v) => s + obtenirTotalVente(v), 0)
+            )],
+            ["Paiements initiaux", formaterArgent(
+                ventes.reduce((somme, vente) => somme + calculerPaiementInitial(vente), 0)
+            )],
+            ["Dettes restantes", formaterArgent(
+                ventes.reduce((somme, vente) => somme + obtenirResteVente(vente), 0)
+            )],
+            ["Remboursements reçus", formaterArgent(
+                remboursements.reduce((s, r) => s + nombre(r.montant), 0)
+            )],
+            ["Bénéfice brut estimé", formaterArgent(
+                ventes.reduce((s, v) => s + calculerBeneficeVente(v), 0)
+            )],
+            ["Nombre de ventes", String(ventes.length)]
+        ];
+
+        const espace = 3;
+        const largeurCarte = (largeurUtile - espace * 2) / 3;
+        const hauteurCarte = 15;
+
+        statistiques.forEach((stat, index) => {
+            const colonne = index % 3;
+            const ligne = Math.floor(index / 3);
+            const xCarte = marge + colonne * (largeurCarte + espace);
+            const yCarte = y + ligne * (hauteurCarte + espace);
+
+            doc.setFillColor(247, 249, 252);
+            doc.setDrawColor(210, 218, 226);
+            doc.roundedRect(
+                xCarte,
+                yCarte,
+                largeurCarte,
+                hauteurCarte,
+                1.5,
+                1.5,
+                "FD"
+            );
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(7);
+            doc.setTextColor(90, 100, 110);
+            doc.text(texte(stat[0]), xCarte + 3, yCarte + 5);
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9);
+            doc.setTextColor(23, 59, 104);
+            doc.text(
+                doc.splitTextToSize(texte(stat[1]), largeurCarte - 6).slice(0, 2),
+                xCarte + 3,
+                yCarte + 11
+            );
+        });
+
+        y += (hauteurCarte * 2) + espace + 9;
+
+        // Détail des ventes.
+        const lignesVentes = [...ventes]
+            .sort((a, b) => new Date(b.date) - new Date(a.date))
+            .map(vente => {
+                const remboursementsVente = obtenirRemboursementsVente(vente)
+                    .reduce((s, r) => s + nombre(r.montant), 0);
+
+                const paye = Math.max(
+                    0,
+                    nombre(vente.montantPaye) - remboursementsVente
+                );
+
+                return [
+                    vente.numero || "-",
+                    formaterDate(vente.date),
+                    vente.client || "Client",
+                    vente.modePaiement === "cash" ? "Comptant" : "Crédit",
+                    formaterArgent(obtenirTotalVente(vente)),
+                    formaterArgent(paye),
+                    formaterArgent(obtenirResteVente(vente))
+                ];
+            });
+
+        ajouterTableau(
+            "DÉTAIL DES VENTES",
+            ["N° vente", "Date", "Client", "Mode", "Total", "Payé", "Reste"],
+            lignesVentes,
+            [34, 25, 55, 27, 38, 38, 38]
+        );
+
+        // Détail des remboursements.
+        const lignesRemboursements = [...remboursements]
+            .sort((a, b) => new Date(b.date) - new Date(a.date))
+            .map(remboursement => [
+                formaterDateHeure(remboursement.date),
+                remboursement.numeroVente || "-",
+                remboursement.client || "-",
+                formaterArgent(remboursement.montant)
+            ]);
+
+        ajouterTableau(
+            "DÉTAIL DES REMBOURSEMENTS",
+            ["Date", "N° vente", "Client", "Montant remboursé"],
+            lignesRemboursements,
+            [65, 55, 75, 60]
+        );
+
+        // Pied de page et numérotation.
+        const nombrePages = doc.internal.getNumberOfPages();
+
+        for (let page = 1; page <= nombrePages; page++) {
+            doc.setPage(page);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(7);
+            doc.setTextColor(120, 120, 120);
+            doc.text(
+                "EMIX MANAGER - Rapport de gestion",
+                marge,
+                hauteurPage - 7
+            );
+            doc.text(
+                "Page " + page + " / " + nombrePages,
+                largeurPage - marge,
+                hauteurPage - 7,
+                { align: "right" }
+            );
+        }
+
+        const nomFichier = obtenirNomFichierRapport("pdf");
+        const blob = doc.output("blob");
+
+        if (
+            window.cordova &&
+            window.cordova.file &&
+            typeof window.resolveLocalFileSystemURL === "function"
+        ) {
+            enregistrerPDFAndroid(nomFichier, blob);
+        } else {
+            doc.save(nomFichier);
+            afficherMessageRapport(
+                "Rapport PDF téléchargé.",
+                "success"
+            );
+        }
+
+    } catch (erreur) {
+        console.error("Erreur export PDF :", erreur);
+        afficherMessageRapport(
+            "Une erreur est survenue pendant la génération du PDF.",
+            "error"
+        );
+    }
 }
 
 // ========================================
-// MISE A JOUR AVANT IMPRESSION
+// ENREGISTREMENT DU PDF SUR ANDROID
 // ========================================
 
-window.addEventListener(
-    "beforeprint",
-    function () {
-        genererRapport();
+function enregistrerPDFAndroid(nomFichier, blob) {
+
+    const dossier =
+        cordova.file.externalDataDirectory ||
+        cordova.file.dataDirectory ||
+        cordova.file.cacheDirectory;
+
+    if (!dossier) {
+        afficherMessageRapport(
+            "Stockage Android indisponible.",
+            "error"
+        );
+        return;
     }
-);
+
+    afficherMessageRapport(
+        "Création du fichier PDF...",
+        "warning"
+    );
+
+    window.resolveLocalFileSystemURL(
+        dossier,
+        function (repertoire) {
+            repertoire.getFile(
+                nomFichier,
+                { create: true, exclusive: false },
+                function (fichier) {
+                    fichier.createWriter(
+                        function (writer) {
+                            writer.onerror = function (erreur) {
+                                console.error("Erreur écriture PDF :", erreur);
+                                afficherMessageRapport(
+                                    "Impossible d'enregistrer le PDF.",
+                                    "error"
+                                );
+                            };
+
+                            writer.onwriteend = function () {
+                                const chemin = fichier.nativeURL || fichier.toURL();
+                                partagerPDFAndroid(chemin, nomFichier);
+                            };
+
+                            writer.write(blob);
+                        },
+                        function (erreur) {
+                            console.error(erreur);
+                            afficherMessageRapport(
+                                "Impossible de préparer l'enregistrement du PDF.",
+                                "error"
+                            );
+                        }
+                    );
+                },
+                function (erreur) {
+                    console.error(erreur);
+                    afficherMessageRapport(
+                        "Impossible de créer le fichier PDF dans le stockage de l'application.",
+                        "error"
+                    );
+                }
+            );
+        },
+        function (erreur) {
+            console.error(erreur);
+            afficherMessageRapport(
+                "Impossible d'accéder au stockage Android.",
+                "error"
+            );
+        }
+    );
+}
+
+// ========================================
+// PARTAGE DU PDF SUR ANDROID
+// ========================================
+
+function partagerPDFAndroid(chemin, nomFichier) {
+
+    const social =
+        window.plugins &&
+        window.plugins.socialsharing;
+
+    if (!social || typeof social.share !== "function") {
+        afficherMessageRapport(
+            "PDF créé dans le stockage de l'application, mais le partage est indisponible.",
+            "warning"
+        );
+        return;
+    }
+
+    social.share(
+        "Rapport commercial et financier EMIX MANAGER",
+        nomFichier,
+        chemin,
+        null,
+        function () {
+            afficherMessageRapport(
+                "PDF créé. Choisissez une application pour l'enregistrer ou le partager.",
+                "success"
+            );
+        },
+        function (erreur) {
+            console.error("Erreur partage PDF :", erreur);
+            afficherMessageRapport(
+                "Le PDF a été créé, mais le partage a échoué.",
+                "warning"
+            );
+        }
+    );
+}
+

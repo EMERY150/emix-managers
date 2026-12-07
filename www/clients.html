@@ -2,11 +2,12 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+    <link rel="stylesheet" href="css/branding.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#063b70">
 
-    <title>Gestion des clients - EMIX MANAGER</title>
+    <title>Clients - EMIX MANAGER</title>
 
     <link rel="stylesheet" href="css/style.css">
 
@@ -15,11 +16,19 @@
             box-sizing: border-box;
         }
 
+        body {
+            margin: 0;
+            background: #f4f7fb;
+        }
+
         .clients-container {
             width: 94%;
             max-width: 1250px;
             margin: 30px auto;
+            min-height: 70vh;
         }
+
+        /* PRESENTATION */
 
         .clients-intro {
             margin-bottom: 25px;
@@ -33,29 +42,43 @@
 
         .clients-intro p {
             color: #64748b;
+            margin: 0;
         }
+
+        /* STATISTIQUE */
 
         .clients-count {
             background: #e8f2ff;
             color: #063b70;
-            padding: 18px 22px;
+            padding: 20px 24px;
+            border-left: 5px solid #f2c230;
             border-radius: 10px;
-            margin-bottom: 22px;
+            margin-bottom: 24px;
             font-weight: 600;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
         }
 
+        .clients-count span {
+            font-size: 22px;
+            font-weight: 800;
+            margin-left: 8px;
+        }
+
+        /* PANNEAUX */
+
         .clients-panel {
-            background: white;
+            background: #fff;
             padding: 28px;
             border-radius: 12px;
             margin-bottom: 25px;
-            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+            box-shadow: 0 3px 14px rgba(0,0,0,.06);
+            border: 1px solid #e8edf3;
         }
 
         .clients-panel h2 {
             color: #063b70;
             font-size: 21px;
-            margin-bottom: 22px;
+            margin: 0 0 22px;
         }
 
         /* FORMULAIRE */
@@ -86,8 +109,9 @@
             border: 1px solid #d5dce5;
             border-radius: 8px;
             font-size: 14px;
-            background: white;
+            background: #fff;
             outline: none;
+            font-family: inherit;
         }
 
         .client-field input {
@@ -95,7 +119,7 @@
         }
 
         .client-field textarea {
-            min-height: 85px;
+            min-height: 90px;
             resize: vertical;
         }
 
@@ -124,6 +148,7 @@
             font-size: 14px;
             font-weight: bold;
             cursor: pointer;
+            transition: .2s;
         }
 
         .btn-save {
@@ -138,6 +163,10 @@
         .btn-cancel {
             background: #64748b;
             color: white;
+        }
+
+        .btn-cancel:hover {
+            background: #475569;
         }
 
         .clients-message {
@@ -156,6 +185,12 @@
             border-radius: 8px;
             margin-bottom: 20px;
             font-size: 14px;
+            outline: none;
+        }
+
+        .clients-search:focus {
+            border-color: #1769aa;
+            box-shadow: 0 0 0 3px rgba(23,105,170,.10);
         }
 
         /* TABLEAU */
@@ -219,6 +254,119 @@
             color: #64748b;
         }
 
+        /* EN-TETE ET PROFIL */
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f2c230;
+            color: #063b70;
+            font-size: 23px;
+            font-weight: 900;
+            border-radius: 10px;
+        }
+
+        .topbar-brand h1 {
+            margin: 0;
+        }
+
+        .topbar-brand span {
+            font-size: 12px;
+        }
+
+        .clients-top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .clients-back {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 10px 14px;
+            border-radius: 7px;
+            background: rgba(255,255,255,.12);
+        }
+
+        .clients-back:hover {
+            background: rgba(255,255,255,.22);
+        }
+
+        .emix-profile {
+            position: relative;
+        }
+
+        #emixProfileButton {
+            border: 1px solid rgba(255,255,255,.3);
+            background: rgba(255,255,255,.12);
+            color: white;
+            padding: 10px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        #emixProfileMenu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 270px;
+            background: white;
+            color: #344054;
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 8px 25px rgba(0,0,0,.18);
+            z-index: 1000;
+        }
+
+        #emixProfileMenu .profil-nom {
+            color: #063b70;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        #emixProfileMenu .profil-email,
+        #emixProfileMenu .profil-telephone {
+            display: block;
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        #modifierProfil {
+            width: 100%;
+            margin-top: 12px;
+            padding: 10px;
+            border: none;
+            border-radius: 7px;
+            background: #063b70;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* RESPONSIVE */
+
         @media (max-width: 650px) {
             .clients-container {
                 width: 95%;
@@ -246,6 +394,15 @@
             .clients-buttons button {
                 width: 100%;
             }
+
+            .topbar {
+                padding: 12px;
+            }
+
+            .clients-top-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
         }
     </style>
 </head>
@@ -254,10 +411,19 @@
 
     <!-- BARRE SUPERIEURE -->
 
+    <div class="emix-brandbar" role="banner">
+    <div class="emix-logo-icon" aria-label="Logo EMIX">E</div>
+    <div class="emix-brand-copy">
+        <div class="emix-wordmark"><span class="emix-emi">EMI</span><span class="emix-x">X</span></div>
+        <div class="emix-manager">MANAGER</div>
+        <div class="emix-tagline">Gestion commerciale et financière</div>
+    </div>
+</div>
+
     <header class="topbar">
 
         <div class="topbar-brand">
-            <div class="logo-icon">Q</div>
+            <div class="logo-icon">E</div>
 
             <div>
                 <h1>EMIX MANAGER</h1>
@@ -265,10 +431,15 @@
             </div>
         </div>
 
-        <a href="dashboard.html"
-           style="color:white;text-decoration:none;font-weight:bold;">
-            RETOUR
-        </a>
+        <div class="clients-top-actions">
+
+            <a href="dashboard.html" class="clients-back">
+                ← RETOUR
+            </a>
+
+            
+
+        </div>
 
     </header>
 
@@ -394,13 +565,11 @@
                     </thead>
 
                     <tbody id="clientTable">
-
                         <tr>
                             <td colspan="5" class="clients-empty">
                                 Chargement des clients...
                             </td>
                         </tr>
-
                     </tbody>
 
                 </table>
@@ -417,9 +586,11 @@
         <span>Version 1.0.0</span>
     </footer>
 
+    <!-- SCRIPTS -->
+
+    
     <script src="js/clients.js"></script>
 
-    <script src="js/profil.js"></script>
 </body>
 </html>
 

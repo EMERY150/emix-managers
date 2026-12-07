@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#063b70">
+
+    <title>Sauvegarde - EMIX MANAGER</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+        }
+
+        .backup-container {
+            width: 100%;
+            max-width: 850px;
+            margin: 25px auto;
+            padding: 15px;
+        }
+
+        .backup-card {
+            background: #fff;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.08);
+        }
+
+        .backup-card h2 {
+            color: #174b83;
+            margin-top: 0;
+            font-size: 21px;
+        }
+
+        .backup-card p {
+            line-height: 1.6;
+            color: #444;
+        }
+
+        .backup-card button {
+            display: inline-block;
+            width: auto;
+            max-width: 100%;
+            margin-top: 15px;
+            padding: 13px 18px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            background: #1769aa;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .backup-card button:active {
+            opacity: .8;
+        }
+
+        .backup-card button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        .backup-card input[type="file"] {
+            display: block;
+            width: 100%;
+            margin-top: 15px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            background: #fff;
+        }
+
+        .backup-retour {
+            display: inline-block;
+            margin: 10px 0 25px;
+            color: #1769aa;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        #messageSauvegarde {
+            font-weight: bold;
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        #messageSauvegarde:empty {
+            display: none;
+        }
+
+        .avertissement {
+            background: #fff4d6;
+            padding: 12px;
+            border-radius: 7px;
+            color: #775500 !important;
+            border-left: 4px solid #e0a800;
+        }
+
+        .backup-info {
+            background: #eaf3ff;
+            border-left: 4px solid #1769aa;
+            padding: 12px;
+            border-radius: 7px;
+            color: #174b83;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .backup-container {
+                margin: 10px auto;
+                padding: 12px;
+            }
+
+            .backup-card {
+                padding: 18px;
+            }
+
+            .backup-card button {
+                width: 100%;
+            }
+
+            .backup-card h2 {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+    <header class="topbar">
+        <div class="topbar-brand">
+            EMIX MANAGER
+        </div>
+    </header>
+
+    <main class="backup-container">
+
+        <a href="dashboard.html" class="backup-retour">
+            ← Retour au tableau de bord
+        </a>
+
+        <!-- CREATION DE SAUVEGARDE -->
+        <section class="backup-card">
+
+            <h2>Créer une sauvegarde</h2>
+
+            <p>
+                Exportez toutes les données de votre application
+                dans un fichier JSON que vous pourrez conserver
+                ou transférer vers un autre appareil.
+            </p>
+
+            <div class="backup-info">
+                La sauvegarde comprend les produits, les clients,
+                les ventes, les remboursements, les mouvements
+                de stock et les paramètres.
+            </div>
+
+            <button type="button" id="boutonSauvegarde">
+                Télécharger ma sauvegarde
+            </button>
+
+        </section>
+
+        <!-- RESTAURATION -->
+        <section class="backup-card">
+
+            <h2>Restaurer une sauvegarde</h2>
+
+            <p>
+                Sélectionnez un fichier JSON précédemment créé
+                avec EMIX MANAGER.
+            </p>
+
+            <p class="avertissement">
+                Attention : la restauration remplacera les données
+                actuellement présentes dans l'application.
+                Faites une sauvegarde avant de continuer.
+            </p>
+
+            <input
+                type="file"
+                id="fichierSauvegarde"
+                accept=".json,application/json">
+
+            <button type="button" id="boutonRestauration">
+                Restaurer les données
+            </button>
+
+        </section>
+
+        <!-- MESSAGES -->
+        <p
+            id="messageSauvegarde"
+            role="status"
+            aria-live="polite">
+        </p>
+
+    </main>
+
+    <!-- IMPORTANT : Cordova doit être chargé avant les scripts de l'application -->
+    <script src="cordova.js"></script>
+
+    <script src="js/sauvegarde.js"></script>
+
+    <script src="js/profil.js"></script>
+
+</body>
+</html>

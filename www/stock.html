@@ -2,16 +2,150 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+    <link rel="stylesheet" href="css/branding.css">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#063b70">
+
     <title>Gestion du stock - EMIX MANAGER</title>
+
     <link rel="stylesheet" href="css/style.css">
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f4f7fb;
+        }
+
+        /* EN-TETE */
+
+        .topbar {
+            position: relative;
+            z-index: 1000;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .return-link {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .return-link:hover {
+            color: #f2c230;
+        }
+
+        /* PROFIL */
+
+        .emix-profile {
+            position: relative;
+        }
+
+        .emix-profile-button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border: 1px solid rgba(255,255,255,.25);
+            border-radius: 9px;
+            background: rgba(255,255,255,.12);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .emix-profile-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f2c230;
+            color: #063b70;
+            font-weight: bold;
+        }
+
+        .emix-profile-name {
+            font-size: 13px;
+        }
+
+        .emix-profile-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 290px;
+            background: white;
+            color: #263445;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.2);
+            overflow: hidden;
+            z-index: 2000;
+        }
+
+        .emix-profile-menu.active {
+            display: block;
+        }
+
+        .emix-profile-header {
+            padding: 18px;
+            background: #063b70;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .emix-profile-header span {
+            font-size: 12px;
+            color: #f2c230;
+        }
+
+        .emix-profile-details {
+            padding: 15px;
+        }
+
+        .emix-profile-detail {
+            font-size: 13px;
+            margin-bottom: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .emix-profile-actions {
+            padding: 0 15px 15px;
+        }
+
+        .emix-profile-actions button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 7px;
+            background: #063b70;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .emix-profile-actions button:hover {
+            background: #0b5598;
+        }
+
+        /* CONTENEUR */
+
         .stock-container {
             width: 94%;
-            max-width: 1200px;
-            margin: 25px auto;
+            max-width: 1250px;
+            margin: 30px auto;
         }
 
         .stock-header {
@@ -20,80 +154,111 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 15px;
-            margin-bottom: 22px;
+            margin-bottom: 25px;
         }
 
         .stock-header h2 {
-            margin-bottom: 6px;
+            color: #063b70;
+            font-size: 28px;
+            margin-bottom: 8px;
         }
+
+        .stock-header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* BOUTONS */
 
         .stock-btn {
             display: inline-block;
-            padding: 11px 17px;
+            padding: 12px 18px;
             border: none;
-            border-radius: 7px;
-            background: #1769aa;
+            border-radius: 8px;
+            background: #063b70;
             color: white;
             text-decoration: none;
             cursor: pointer;
             font-size: 14px;
+            font-weight: bold;
         }
 
         .stock-btn:hover {
-            opacity: .9;
+            background: #0b5598;
         }
+
+        .stock-secondary {
+            background: #64748b;
+        }
+
+        .stock-secondary:hover {
+            background: #475569;
+        }
+
+        /* STATISTIQUES */
 
         .stock-cards {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px;
             margin-bottom: 25px;
         }
 
         .stock-card {
             background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 9px rgba(0,0,0,.07);
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(15,40,70,.06);
+            border: 1px solid #e8edf3;
         }
 
         .stock-card p {
-            color: #666;
-            margin-bottom: 9px;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 10px;
         }
 
         .stock-card h3 {
-            font-size: 25px;
-            color: #1769aa;
+            font-size: 27px;
+            color: #063b70;
         }
+
+        /* PANNEAUX */
 
         .stock-panel {
             background: white;
-            padding: 22px;
+            padding: 26px;
             margin-bottom: 25px;
-            border-radius: 10px;
-            box-shadow: 0 2px 9px rgba(0,0,0,.07);
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(15,40,70,.06);
+            border: 1px solid #e8edf3;
         }
 
         .stock-panel h3 {
-            margin-bottom: 18px;
+            color: #063b70;
+            font-size: 19px;
+            margin-bottom: 20px;
         }
+
+        /* FORMULAIRE */
 
         .stock-form-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 15px;
+            gap: 20px;
         }
 
         .stock-field {
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            min-width: 0;
+            gap: 8px;
         }
 
         .stock-field label {
             font-weight: 600;
             font-size: 14px;
+            color: #344054;
         }
 
         .stock-field input,
@@ -101,17 +266,27 @@
         .stock-field textarea,
         .stock-search {
             width: 100%;
-            padding: 11px;
+            min-height: 46px;
+            padding: 12px 14px;
             border: 1px solid #d5dce5;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 14px;
-            box-sizing: border-box;
             background: white;
+            color: #263445;
+            outline: none;
         }
 
         .stock-field textarea {
-            min-height: 75px;
+            min-height: 85px;
             resize: vertical;
+        }
+
+        .stock-field input:focus,
+        .stock-field select:focus,
+        .stock-field textarea:focus,
+        .stock-search:focus {
+            border-color: #1769aa;
+            box-shadow: 0 0 0 3px rgba(23,105,170,.10);
         }
 
         .stock-full {
@@ -121,41 +296,63 @@
         .stock-actions {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 18px;
-        }
-
-        .stock-secondary {
-            background: #64748b;
+            gap: 12px;
+            margin-top: 22px;
         }
 
         .stock-message {
-            margin-top: 12px;
+            margin-top: 14px;
             font-weight: 600;
+            font-size: 14px;
         }
 
+        /* RECHERCHE */
+
+        .stock-search {
+            display: block;
+            max-width: 450px;
+            margin-bottom: 20px;
+        }
+
+        /* TABLEAUX */
+
         .stock-table-wrapper {
+            width: 100%;
             overflow-x: auto;
+            border: 1px solid #e8edf2;
+            border-radius: 9px;
         }
 
         .stock-table {
             width: 100%;
             border-collapse: collapse;
             min-width: 750px;
+            background: white;
         }
 
         .stock-table th,
         .stock-table td {
-            padding: 12px;
+            padding: 14px 12px;
             border-bottom: 1px solid #e8edf2;
             text-align: left;
             font-size: 13px;
         }
 
         .stock-table th {
-            background: #f3f6fa;
-            color: #344054;
+            background: #063b70;
+            color: white;
+            white-space: nowrap;
         }
+
+        .stock-table tbody tr:hover {
+            background: #f5f8fc;
+        }
+
+        .stock-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* BADGES */
 
         .stock-badge {
             display: inline-block;
@@ -201,17 +398,85 @@
             padding: 25px !important;
         }
 
+        /* PIED DE PAGE */
+
+        .dashboard-footer {
+            margin-top: 35px;
+        }
+
+        /* MOBILE */
+
         @media (max-width: 650px) {
+
+            .topbar {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .topbar-actions {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+
+            .emix-profile-name {
+                max-width: 130px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .emix-profile-menu {
+                width: min(290px, 90vw);
+            }
+
+            .stock-container {
+                width: 95%;
+                margin: 18px auto;
+            }
+
+            .stock-header h2 {
+                font-size: 23px;
+            }
+
+            .stock-cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .stock-card {
+                padding: 15px;
+            }
+
+            .stock-card h3 {
+                font-size: 22px;
+            }
+
+            .stock-panel {
+                padding: 17px;
+            }
+
             .stock-form-grid {
                 grid-template-columns: 1fr;
+                gap: 17px;
             }
 
             .stock-full {
                 grid-column: auto;
             }
 
-            .stock-panel {
-                padding: 15px;
+            .stock-actions {
+                flex-direction: column;
+            }
+
+            .stock-actions .stock-btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .stock-cards {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -219,35 +484,70 @@
 
 <body class="dashboard-body">
 
+    <!-- EN-TETE -->
+
+    <div class="emix-brandbar" role="banner">
+    <div class="emix-logo-icon" aria-label="Logo EMIX">E</div>
+    <div class="emix-brand-copy">
+        <div class="emix-wordmark"><span class="emix-emi">EMI</span><span class="emix-x">X</span></div>
+        <div class="emix-manager">MANAGER</div>
+        <div class="emix-tagline">Gestion commerciale et financière</div>
+    </div>
+</div>
+
     <header class="topbar">
+
         <div class="topbar-brand">
-            <div class="logo-icon">Q</div>
+
+            <div class="logo-icon">E</div>
+
             <div>
-                <h1>EMIX</h1>
-                <span>MANAGER</span>
+                <h1>EMIX MANAGER</h1>
+                <span>Gestion du stock</span>
             </div>
+
         </div>
 
-        <div class="admin-info">
-            <span>Administrateur</span>
-            <div class="admin-avatar">A</div>
+        <div class="topbar-actions">
+
+            <a href="dashboard.html" class="return-link">
+                ← RETOUR
+            </a>
+
+            <!-- MENU PROFIL -->
+
+            
+
+                    
+
+            </div>
+
         </div>
+
     </header>
+
+    <!-- CONTENU PRINCIPAL -->
 
     <main class="stock-container">
 
         <div class="stock-header">
+
             <div>
                 <h2>Gestion du stock</h2>
-                <p>Suivi des entrées, sorties et quantités disponibles.</p>
+
+                <p>
+                    Suivi des entrées, sorties et quantités disponibles.
+                </p>
             </div>
 
             <a href="dashboard.html" class="stock-btn">
                 ← Tableau de bord
             </a>
+
         </div>
 
         <!-- STATISTIQUES -->
+
         <section class="stock-cards">
 
             <div class="stock-card">
@@ -273,6 +573,7 @@
         </section>
 
         <!-- FORMULAIRE DE MOUVEMENT -->
+
         <section class="stock-panel">
 
             <h3>Enregistrer un mouvement de stock</h3>
@@ -282,66 +583,105 @@
                 <div class="stock-form-grid">
 
                     <div class="stock-field stock-full">
-                        <label for="produitStock">Produit</label>
+
+                        <label for="produitStock">
+                            Produit
+                        </label>
+
                         <select id="produitStock" required>
-                            <option value="">Choisir un produit</option>
+
+                            <option value="">
+                                Choisir un produit
+                            </option>
+
                         </select>
+
                     </div>
 
                     <div class="stock-field">
-                        <label for="typeMouvement">Type de mouvement</label>
+
+                        <label for="typeMouvement">
+                            Type de mouvement
+                        </label>
+
                         <select id="typeMouvement" required>
-                            <option value="entree">Entrée de stock</option>
-                            <option value="sortie">Sortie de stock</option>
-                            <option value="ajustement">Ajustement du stock</option>
+
+                            <option value="entree">
+                                Entrée de stock
+                            </option>
+
+                            <option value="sortie">
+                                Sortie de stock
+                            </option>
+
+                            <option value="ajustement">
+                                Ajustement du stock
+                            </option>
+
                         </select>
+
                     </div>
 
                     <div class="stock-field">
+
                         <label for="quantiteMouvement" id="labelQuantite">
                             Quantité
                         </label>
+
                         <input
                             type="number"
                             id="quantiteMouvement"
                             min="1"
                             step="0.01"
                             placeholder="Exemple : 10"
-                            required
-                        >
+                            required>
+
                     </div>
 
                     <div class="stock-field stock-full">
-                        <label for="motifMouvement">Motif / Observation</label>
+
+                        <label for="motifMouvement">
+                            Motif / Observation
+                        </label>
+
                         <textarea
                             id="motifMouvement"
-                            placeholder="Exemple : Réception de marchandises"
-                        ></textarea>
+                            placeholder="Exemple : Réception de marchandises">
+                        </textarea>
+
                     </div>
 
                 </div>
 
                 <div class="stock-actions">
+
                     <button type="submit" class="stock-btn">
-                        Enregistrer le mouvement
+                        ENREGISTRER LE MOUVEMENT
                     </button>
 
                     <button
                         type="reset"
                         class="stock-btn stock-secondary"
-                        id="resetStock"
-                    >
-                        Annuler
+                        id="resetStock">
+
+                        ANNULER
+
                     </button>
+
                 </div>
 
-                <p id="stockMessage" class="stock-message"></p>
+                <p
+                    id="stockMessage"
+                    class="stock-message"
+                    aria-live="polite">
+                </p>
 
             </form>
 
         </section>
 
         <!-- ETAT DU STOCK -->
+
         <section class="stock-panel">
 
             <h3>État actuel du stock</h3>
@@ -351,11 +691,14 @@
                 id="rechercheStock"
                 class="stock-search"
                 placeholder="Rechercher un produit par code ou nom..."
-            >
+                aria-label="Rechercher dans le stock">
 
             <div class="stock-table-wrapper">
+
                 <table class="stock-table">
+
                     <thead>
+
                         <tr>
                             <th>Code</th>
                             <th>Produit</th>
@@ -365,28 +708,37 @@
                             <th>Seuil d'alerte</th>
                             <th>État</th>
                         </tr>
+
                     </thead>
 
                     <tbody id="tableStock">
+
                         <tr>
                             <td colspan="7" class="stock-empty-row">
                                 Chargement du stock...
                             </td>
                         </tr>
+
                     </tbody>
+
                 </table>
+
             </div>
 
         </section>
 
         <!-- HISTORIQUE -->
+
         <section class="stock-panel">
 
             <h3>Historique des mouvements</h3>
 
             <div class="stock-table-wrapper">
+
                 <table class="stock-table">
+
                     <thead>
+
                         <tr>
                             <th>Date</th>
                             <th>Produit</th>
@@ -396,31 +748,46 @@
                             <th>Nouveau stock</th>
                             <th>Motif</th>
                         </tr>
+
                     </thead>
 
                     <tbody id="historiqueStock">
+
                         <tr>
                             <td colspan="7" class="stock-empty-row">
                                 Aucun mouvement enregistré.
                             </td>
                         </tr>
+
                     </tbody>
+
                 </table>
+
             </div>
 
         </section>
 
+        <!-- PIED DE PAGE -->
+
         <footer class="dashboard-footer">
+
             <p>EMIX MANAGER</p>
-            <span>Gestion simple et efficace de votre établissement.</span>
+
+            <span>
+                Gestion simple et efficace de votre établissement.
+            </span>
+
             <span>Version 1.0.0</span>
+
         </footer>
 
     </main>
 
+    <!-- SCRIPTS -->
+
+    
     <script src="js/stock.js"></script>
 
-    <script src="js/profil.js"></script>
 </body>
 </html>
 

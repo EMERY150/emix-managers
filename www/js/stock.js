@@ -171,7 +171,7 @@ function changerLibelleQuantite() {
         input.min = "0.01";
 
     } else {
-        label.textContent = "Nouvelle quantité rÃ©elle";
+        label.textContent = "Nouvelle quantité réelle";
         input.placeholder = "Exemple : 25 (ou 0)";
         input.min = "0";
     }

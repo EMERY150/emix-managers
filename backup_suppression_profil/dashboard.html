@@ -1,0 +1,1099 @@
+﻿
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#B9EAF3">
+
+    <title>EMIX MANAGER - Accueil</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        /* =====================================
+           EMIX MANAGER - NOUVEL ACCUEIL
+           ===================================== */
+
+        .dashboard-body {
+            margin: 0;
+            min-height: 100vh;
+            padding-bottom: 100px;
+            background: linear-gradient(
+                180deg,
+                #b9eaf3 0%,
+                #d8f5ee 45%,
+                #f4fbfa 100%
+            );
+            color: #234454;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            min-height: 75px;
+            padding: 12px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(235, 250, 252, 0.96);
+            box-shadow: 0 3px 15px rgba(25, 90, 120, 0.08);
+            backdrop-filter: blur(12px);
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #087bb5, #064b83);
+            color: white;
+            font-size: 25px;
+            font-weight: 900;
+            box-shadow: 0 4px 12px rgba(0, 90, 150, .2);
+        }
+
+        .topbar-brand h1 {
+            margin: 0;
+            font-size: 19px;
+            color: #07527e;
+        }
+
+        .topbar-brand span {
+            font-size: 11px;
+            color: #527b8b;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .top-navigation {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 35px;
+            padding: 12px;
+            background: rgba(255,255,255,.55);
+            border-bottom: 1px solid rgba(65,145,170,.15);
+        }
+
+        .top-navigation a,
+        .top-navigation button {
+            border: 0;
+            background: transparent;
+            color: #287ba8;
+            text-decoration: none;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            min-width: 65px;
+        }
+
+        .top-navigation .nav-icon {
+            font-size: 23px;
+        }
+
+        .top-navigation a.active {
+            color: #07527e;
+            font-weight: bold;
+            position: relative;
+        }
+
+        .top-navigation a.active::after {
+            content: "";
+            height: 3px;
+            width: 45px;
+            background: #1686bd;
+            border-radius: 5px;
+            position: absolute;
+            bottom: -12px;
+        }
+
+        /* RECHERCHE */
+
+        .dashboard-search {
+            display: none;
+            max-width: 650px;
+            margin: 18px auto 0;
+            padding: 0 18px;
+        }
+
+        .dashboard-search.active {
+            display: block;
+        }
+
+        .dashboard-search input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 15px 18px;
+            border: 1px solid #c7e7ec;
+            border-radius: 18px;
+            outline: none;
+            background: white;
+            font-size: 15px;
+            box-shadow: 0 4px 15px rgba(30,100,130,.08);
+        }
+
+        /* CONTENU */
+
+        .dashboard-container {
+            width: min(100% - 32px, 1050px);
+            margin: 25px auto;
+        }
+
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .welcome-section h2 {
+            color: #155a79;
+            font-size: 25px;
+            margin-bottom: 7px;
+        }
+
+        .welcome-section p {
+            color: #527b8b;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .current-date {
+            margin-top: 10px;
+            color: #38768c;
+            font-size: 12px;
+            text-transform: capitalize;
+        }
+
+        /* STATISTIQUES */
+
+        .statistics-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            border-radius: 18px;
+            background: rgba(255,255,255,.82);
+            box-shadow: 0 4px 14px rgba(40,100,120,.06);
+            min-width: 0;
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #dff3f7;
+            font-size: 21px;
+        }
+
+        .stat-card h3 {
+            margin: 0 0 5px;
+            color: #64808b;
+            font-size: 11px;
+        }
+
+        .stat-card p {
+            margin: 0;
+            color: #145d80;
+            font-size: 17px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        /* CARTES DES MODULES */
+
+        .modules-section {
+            margin-top: 25px;
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            color: #155a79;
+            font-size: 21px;
+            margin-bottom: 5px;
+        }
+
+        .section-heading p {
+            color: #64808b;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .module-card {
+            min-height: 135px;
+            padding: 18px 12px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            text-decoration: none;
+            background: rgba(255,255,255,.91);
+            border: 1px solid rgba(255,255,255,.9);
+            border-radius: 23px;
+            box-shadow: 0 6px 18px rgba(40,100,120,.08);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .module-card:active {
+            transform: scale(.96);
+        }
+
+        .module-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 22px rgba(40,100,120,.13);
+        }
+
+        .module-icon {
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #d9f0f5;
+            font-size: 27px;
+            margin-bottom: 9px;
+        }
+
+        .module-card h3 {
+            margin: 0 0 5px;
+            color: #24536a;
+            font-size: 15px;
+        }
+
+        .module-card p {
+            margin: 0;
+            color: #78919b;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .module-card.hidden {
+            display: none;
+        }
+
+        /* ALERTE */
+
+        .notice-section {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            max-width: 750px;
+            margin: 25px auto;
+            padding: 17px;
+            background: rgba(255,255,255,.85);
+            border-radius: 18px;
+            box-shadow: 0 4px 15px rgba(40,100,120,.06);
+        }
+
+        .notice-icon {
+            font-size: 28px;
+        }
+
+        .notice-section h3 {
+            margin: 0 0 5px;
+            color: #24617b;
+            font-size: 14px;
+        }
+
+        .notice-section p {
+            margin: 0;
+            color: #6c8994;
+            font-size: 12px;
+        }
+
+        /* BARRE INFERIEURE */
+
+        .bottom-navigation {
+            position: fixed;
+            z-index: 1500;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            min-height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+            background: rgba(255,255,255,.97);
+            border-top: 1px solid #e5eff1;
+            box-shadow: 0 -4px 18px rgba(40,90,110,.08);
+        }
+
+        .bottom-navigation button {
+            border: 0;
+            background: transparent;
+            color: #64808b;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-width: 60px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .bottom-navigation .bottom-icon {
+            font-size: 23px;
+        }
+
+        .bottom-navigation button:active {
+            color: #087bb5;
+            transform: scale(.94);
+        }
+
+        /* MENU PLUS */
+
+        .more-menu {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            bottom: 85px;
+            right: 15px;
+            width: 220px;
+            padding: 10px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(20,70,90,.2);
+        }
+
+        .more-menu.active {
+            display: block;
+        }
+
+        .more-menu a {
+            display: block;
+            padding: 13px;
+            color: #315b70;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .more-menu a:hover {
+            background: #e9f7fa;
+        }
+
+        /* PROFIL */
+
+        .emix-profile {
+            position: relative;
+        }
+
+        .emix-profile-button {
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #287ba8;
+        }
+
+        .emix-profile-avatar {
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #d9f0f5;
+            color: #2479a5;
+        }
+
+        .emix-profile-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 290px;
+            max-width: calc(100vw - 30px);
+            padding: 18px;
+            box-sizing: border-box;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(20,70,90,.2);
+            z-index: 3000;
+        }
+
+        .emix-profile-menu.active {
+            display: block;
+        }
+
+        .emix-profile-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            text-align: center;
+        }
+
+        .profile-large-avatar {
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #d9f0f5;
+            color: #2479a5;
+            font-weight: bold;
+        }
+
+        .emix-profile-header span {
+            font-size: 11px;
+            color: #78919b;
+        }
+
+        .emix-profile-details {
+            margin: 15px 0;
+            font-size: 12px;
+            color: #456879;
+            overflow-wrap: anywhere;
+        }
+
+        .emix-profile-detail {
+            padding: 8px 0;
+        }
+
+        .emix-profile-actions button {
+            width: 100%;
+            border: 0;
+            padding: 12px;
+            border-radius: 10px;
+            background: #087bb5;
+            color: white;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .dashboard-footer {
+            text-align: center;
+            padding: 15px;
+            color: #78919b;
+            font-size: 11px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 600px) {
+
+            .topbar {
+                padding: 10px 14px;
+            }
+
+            .topbar-brand h1 {
+                font-size: 15px;
+            }
+
+            .topbar-brand span {
+                font-size: 9px;
+            }
+
+            .logo-icon {
+                width: 38px;
+                height: 38px;
+            }
+
+            .statistics-section {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 9px;
+            }
+
+            .stat-card {
+                padding: 10px;
+                gap: 8px;
+            }
+
+            .stat-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 18px;
+            }
+
+            .stat-card p {
+                font-size: 14px;
+            }
+
+            .modules-grid {
+                gap: 12px;
+            }
+
+            .module-card {
+                min-height: 125px;
+                padding: 13px 8px;
+                border-radius: 20px;
+            }
+
+            .module-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 24px;
+            }
+
+            .welcome-section h2 {
+                font-size: 21px;
+            }
+
+            .top-navigation {
+                gap: 20px;
+            }
+        }
+
+        @media (min-width: 800px) {
+            .modules-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+    <!-- BARRE SUPERIEURE -->
+
+    <header class="topbar">
+
+        <div class="topbar-brand">
+            <div class="logo-icon">E</div>
+            <div>
+                <h1>EMIX MANAGER</h1>
+                <span>Gestion commerciale et financière</span>
+            </div>
+        </div>
+
+        <div class="topbar-actions">
+
+            <div class="emix-profile">
+
+                <button type="button"
+                        class="emix-profile-button"
+                        id="emixProfileButton"
+                        aria-expanded="false"
+                        aria-label="Afficher le profil">
+
+                    <span class="emix-profile-avatar">
+                        <svg width="23" height="23"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round">
+                            <circle cx="12" cy="8" r="4"></circle>
+                            <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path>
+                        </svg>
+                    </span>
+
+                    <span class="profile-arrow">▼</span>
+
+                </button>
+
+                <div class="emix-profile-menu" id="emixProfileMenu">
+
+                    <div class="emix-profile-header">
+
+                        <div class="profile-large-avatar">NE</div>
+
+                        <strong class="profil-nom">
+                            NIYOMUKIZA EMERY
+                        </strong>
+
+                        <span>Créateur et développeur de EMIX MANAGER</span>
+
+                    </div>
+
+                    <div class="emix-profile-details">
+
+                        <div class="emix-profile-detail profil-email">
+                            E-mail : emeryniyomukiza8@gmail.com
+                        </div>
+
+                        <div class="emix-profile-detail profil-telephone">
+                            Téléphone : 68389102
+                        </div>
+
+                    </div>
+
+                    <div class="emix-profile-actions">
+                        <button type="button" id="modifierProfil">
+                            MODIFIER MES INFORMATIONS
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- NAVIGATION SUPERIEURE -->
+
+    <nav class="top-navigation">
+
+        <a href="dashboard.html" class="active">
+            <span class="nav-icon">⌂</span>
+            <span>Accueil</span>
+        </a>
+
+        <button type="button" id="searchToggle">
+            <span class="nav-icon">⌕</span>
+            <span>Recherche</span>
+        </button>
+
+        <a href="parametres.html">
+            <span class="nav-icon">⚙</span>
+            <span>Paramètres</span>
+        </a>
+
+    </nav>
+
+
+    <!-- RECHERCHE -->
+
+    <div class="dashboard-search" id="dashboardSearch">
+        <input
+            type="search"
+            id="moduleSearch"
+            placeholder="Rechercher un module..."
+            autocomplete="off">
+    </div>
+
+
+    <!-- CONTENU PRINCIPAL -->
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+
+            <h2>Bienvenue dans EMIX MANAGER</h2>
+
+            <p>Votre espace de gestion commerciale et financière.</p>
+
+            <div class="current-date" id="currentDate"></div>
+
+        </section>
+
+
+        <!-- STATISTIQUES -->
+
+        <section class="statistics-section">
+
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <div>
+                    <h3>Total produits</h3>
+                    <p id="totalProduits">0</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🛒</div>
+                <div>
+                    <h3>Ventes du jour</h3>
+                    <p id="ventesJour">0 FBu</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div>
+                    <h3>Total des ventes</h3>
+                    <p id="totalVentes">0 FBu</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⚠️</div>
+                <div>
+                    <h3>Stock faible</h3>
+                    <p id="stockFaible">0</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <div>
+                    <h3>Dettes restantes</h3>
+                    <p id="totalDettes">0 FBu</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div>
+                    <h3>Total clients</h3>
+                    <p id="totalClients">0</p>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- MODULES -->
+
+        <section class="modules-section" id="modulesSection">
+
+            <div class="section-heading">
+                <h2>Nos services</h2>
+                <p>Sélectionnez un service pour continuer.</p>
+            </div>
+
+            <div class="modules-grid" id="modulesGrid">
+
+                <a href="produits.html" class="module-card">
+                    <div class="module-icon">🛒</div>
+                    <h3>Produits</h3>
+                    <p>Gestion des produits et des prix</p>
+                </a>
+
+                <a href="stock.html" class="module-card">
+                    <div class="module-icon">🏬</div>
+                    <h3>Stock</h3>
+                    <p>Entrées, sorties et mouvements</p>
+                </a>
+
+                <a href="ventes.html" class="module-card">
+                    <div class="module-icon">🛍️</div>
+                    <h3>Ventes</h3>
+                    <p>Enregistrement des ventes</p>
+                </a>
+
+                <a href="clients.html" class="module-card">
+                    <div class="module-icon">👥</div>
+                    <h3>Clients</h3>
+                    <p>Gestion de la clientèle</p>
+                </a>
+
+                <a href="dettes.html" class="module-card">
+                    <div class="module-icon">📋</div>
+                    <h3>Dettes</h3>
+                    <p>Suivi des paiements</p>
+                </a>
+
+                <a href="historique.html" class="module-card">
+                    <div class="module-icon">📚</div>
+                    <h3>Historique</h3>
+                    <p>Consultation des opérations</p>
+                </a>
+
+                <a href="rapports.html" class="module-card">
+                    <div class="module-icon">📊</div>
+                    <h3>Rapports</h3>
+                    <p>Analyse commerciale et financière</p>
+                </a>
+
+                <a href="parametres.html" class="module-card">
+                    <div class="module-icon">⚙️</div>
+                    <h3>Paramètres</h3>
+                    <p>Configuration de l'application</p>
+                </a>
+
+                <a href="sauvegarde.html" class="module-card">
+                    <div class="module-icon">💾</div>
+                    <h3>Sauvegarde</h3>
+                    <p>Exporter et restaurer les données</p>
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- ALERTE -->
+
+        <section class="notice-section" id="noticeSection">
+
+            <div class="notice-icon">🔔</div>
+
+            <div>
+                <h3>Surveillance du stock</h3>
+
+                <p id="stockAlert">
+                    Consultez régulièrement votre stock pour éviter les ruptures.
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- MENU PLUS -->
+
+    <div class="more-menu" id="moreMenu">
+
+        <a href="historique.html">📚 Historique</a>
+
+        <a href="sauvegarde.html">💾 Sauvegarde</a>
+
+        <a href="rapports.html">📊 Rapports</a>
+
+        <a href="parametres.html">⚙️ Paramètres</a>
+
+    </div>
+
+
+    <!-- BARRE INFERIEURE -->
+
+    <nav class="bottom-navigation">
+
+        <button type="button" id="favoritesButton">
+            <span class="bottom-icon">♡</span>
+            <span>Favoris</span>
+        </button>
+
+        <button type="button" id="notificationsButton">
+            <span class="bottom-icon">♧</span>
+            <span>Alertes</span>
+        </button>
+
+        <button type="button" id="bottomProfileButton">
+            <span class="bottom-icon">♙</span>
+            <span>Profil</span>
+        </button>
+
+        <button type="button" id="moreButton">
+            <span class="bottom-icon">•••</span>
+            <span>Plus</span>
+        </button>
+
+    </nav>
+
+
+    <!-- PIED DE PAGE -->
+
+    <footer class="dashboard-footer">
+
+        <p>
+            © <span id="anneeActuelle"></span>
+            EMIX MANAGER - Tous droits réservés.
+        </p>
+
+        <p>Gestion simple, rapide et efficace.</p>
+
+    </footer>
+
+
+    <!-- SCRIPTS -->
+
+    <script>
+
+        (function () {
+
+            const dateElement =
+                document.getElementById("currentDate");
+
+            const anneeElement =
+                document.getElementById("anneeActuelle");
+
+            if (dateElement) {
+                dateElement.textContent =
+                    new Date().toLocaleDateString("fr-FR", {
+                        weekday: "long",
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric"
+                    });
+            }
+
+            if (anneeElement) {
+                anneeElement.textContent =
+                    new Date().getFullYear();
+            }
+
+
+            /* RECHERCHE DES MODULES */
+
+            const searchToggle =
+                document.getElementById("searchToggle");
+
+            const searchPanel =
+                document.getElementById("dashboardSearch");
+
+            const searchInput =
+                document.getElementById("moduleSearch");
+
+            const moduleCards =
+                document.querySelectorAll(".module-card");
+
+            if (searchToggle && searchPanel && searchInput) {
+
+                searchToggle.addEventListener("click", function () {
+
+                    searchPanel.classList.toggle("active");
+
+                    if (searchPanel.classList.contains("active")) {
+                        searchInput.focus();
+                    } else {
+                        searchInput.value = "";
+
+                        moduleCards.forEach(function (card) {
+                            card.classList.remove("hidden");
+                        });
+                    }
+
+                });
+
+                searchInput.addEventListener("input", function () {
+
+                    const recherche =
+                        searchInput.value.toLowerCase().trim();
+
+                    moduleCards.forEach(function (card) {
+
+                        const contenu =
+                            card.textContent.toLowerCase();
+
+                        card.classList.toggle(
+                            "hidden",
+                            !contenu.includes(recherche)
+                        );
+
+                    });
+
+                });
+
+            }
+
+
+            /* MENU PLUS */
+
+            const moreButton =
+                document.getElementById("moreButton");
+
+            const moreMenu =
+                document.getElementById("moreMenu");
+
+            if (moreButton && moreMenu) {
+
+                moreButton.addEventListener("click", function (event) {
+
+                    event.stopPropagation();
+
+                    moreMenu.classList.toggle("active");
+
+                });
+
+                document.addEventListener("click", function (event) {
+
+                    if (
+                        !moreMenu.contains(event.target) &&
+                        !moreButton.contains(event.target)
+                    ) {
+                        moreMenu.classList.remove("active");
+                    }
+
+                });
+
+            }
+
+
+            /* BOUTON ALERTES */
+
+            const notificationsButton =
+                document.getElementById("notificationsButton");
+
+            if (notificationsButton) {
+
+                notificationsButton.addEventListener("click", function () {
+
+                    document.getElementById("noticeSection")
+                        .scrollIntoView({
+                            behavior: "smooth",
+                            block: "center"
+                        });
+
+                });
+
+            }
+
+
+            /* BOUTON PROFIL */
+
+            const bottomProfileButton =
+                document.getElementById("bottomProfileButton");
+
+            const profileButton =
+                document.getElementById("emixProfileButton");
+
+            if (bottomProfileButton && profileButton) {
+
+                bottomProfileButton.addEventListener("click", function () {
+                    profileButton.click();
+                });
+
+            }
+
+
+            /* BOUTON FAVORIS */
+
+            const favoritesButton =
+                document.getElementById("favoritesButton");
+
+            if (favoritesButton) {
+
+                favoritesButton.addEventListener("click", function () {
+
+                    document.getElementById("modulesSection")
+                        .scrollIntoView({
+                            behavior: "smooth",
+                            block: "start"
+                        });
+
+                });
+
+            }
+
+        })();
+
+    </script>
+
+    <script src="js/dashboard.js"></script>
+    <script src="js/profil.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,212 @@
+﻿
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
+    <title>Tableau de bord - EMIX MANAGER</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="dashboard-body">
+
+    <header class="topbar">
+        <div class="topbar-brand">
+            <div class="logo-icon">Q</div>
+            <div>
+                <h1>EMIX</h1>
+                <span>MANAGER</span>
+            </div>
+        </div>
+
+        <div class="admin-info">
+            <span>Administrateur</span>
+            <div class="admin-avatar">A</div>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="welcome-section">
+            <div>
+                <h2>Tableau de bord</h2>
+                <p>Bienvenue dans votre espace de gestion.</p>
+            </div>
+
+            <div class="welcome-date" id="dateActuelle"></div>
+        </section>
+
+        <!-- STATISTIQUES -->
+        <section class="statistics-section">
+
+            <div class="stat-card">
+                <div class="stat-icon blue">ðŸ“¦</div>
+                <div>
+                    <p>Total produits</p>
+                    <h3 id="totalProduits">0</h3>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">ðŸ’°</div>
+                <div>
+                    <p>Ventes du jour</p>
+                    <h3 id="ventesJour">0</h3>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon purple">ðŸ“Š</div>
+                <div>
+                    <p>Chiffre d'affaires</p>
+                    <h3 id="totalVentes">0 FBu</h3>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">âš ï¸</div>
+                <div>
+                    <p>Stock faible</p>
+                    <h3 id="stockFaible">0</h3>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon red">ðŸ’³</div>
+                <div>
+                    <p>Dettes clients</p>
+                    <h3 id="totalDettes">0 FBu</h3>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon teal">ðŸ‘¥</div>
+                <div>
+                    <p>Total clients</p>
+                    <h3 id="totalClients">0</h3>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- MODULES -->
+        <section class="modules-section">
+
+            <div class="section-heading">
+                <h2>Modules de gestion</h2>
+                <p>SÃ©lectionnez un module pour continuer.</p>
+            </div>
+
+            <div class="modules-grid">
+
+                <a href="produits.html" class="module-card">
+                    <div class="module-icon blue">ðŸ“¦</div>
+                    <h3>Produits</h3>
+                    <p>Ajouter, modifier et supprimer les produits.</p>
+                    <span>Ouvrir le module â†’</span>
+                </a>
+
+                <a href="stock.html" class="module-card">
+                    <div class="module-icon orange">ðŸ¬</div>
+                    <h3>Gestion du stock</h3>
+                    <p>EntrÃ©es, sorties et ajustements de stock.</p>
+                    <span>Ouvrir le module â†’</span>
+                </a>
+
+                <a href="ventes.html" class="module-card">
+                    <div class="module-icon green">ðŸ’°</div>
+                    <h3>Ventes</h3>
+                    <p>Enregistrer les ventes et imprimer les reÃ§us.</p>
+                    <span>Ouvrir le module â†’</span>
+                </a>
+
+                <a href="clients.html" class="module-card">
+                    <div class="module-icon purple">ðŸ‘¥</div>
+                    <h3>Clients</h3>
+                    <p>Enregistrer et gÃ©rer les clients.</p>
+                    <span>Ouvrir le module â†’</span>
+                </a>
+
+                <a href="dettes.html" class="module-card">
+                    <div class="module-icon red">ðŸ’³</div>
+                    <h3>Dettes clients</h3>
+                    <p>Suivre les crÃ©dits et les remboursements.</p>
+                    <span>Ouvrir le module â†’</span>
+                </a>
+
+                <a href="historique.html" class="module-card">
+                    <div class="module-icon teal">ðŸ“‹</div>
+                    <h3>Historique</h3>
+                    <p>Consulter les opÃ©rations enregistrÃ©es.</p>
+                    <span>Ouvrir le module â†’</span>
+                </a>
+
+                <a href="rapports.html" class="module-card">
+                    <div class="module-icon blue">ðŸ“ˆ</div>
+                    <h3>Rapports</h3>
+                    <p>Consulter les statistiques et les rÃ©sultats.</p>
+                    <span>Ouvrir le module â†’</span>
+                </a>
+
+                <a href="parametres.html" class="module-card">
+                    <div class="module-icon gray">âš™ï¸</div>
+                    <h3>ParamÃ¨tres</h3>
+                    <p>Configurer votre application.</p>
+                    <span>Ouvrir le module â†’</span>
+                </a>
+
+                <!-- NOUVEAU MODULE -->
+                <a href="sauvegarde.html" class="module-card">
+                    <div class="module-icon teal">ðŸ’¾</div>
+                    <h3>Sauvegarde</h3>
+                    <p>Sauvegarder et restaurer toutes les donnÃ©es.</p>
+                    <span>Ouvrir le module â†’</span>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- ALERTE STOCK -->
+        <section class="notice-section">
+            <div class="notice-icon">âš ï¸</div>
+
+            <div>
+                <h3>Surveillance du stock</h3>
+                <p>
+                    Les produits ayant atteint leur seuil d'alerte
+                    doivent Ãªtre rÃ©approvisionnÃ©s.
+                </p>
+            </div>
+
+            <a href="stock.html">Voir le stock</a>
+        </section>
+
+        <footer class="dashboard-footer">
+            <p>EMIX MANAGER</p>
+            <span>Gestion simple et efficace de votre établissement.</span>
+            <span>Version 1.0.0</span>
+        </footer>
+
+    </main>
+
+    <script>
+        const dateElement = document.getElementById("dateActuelle");
+
+        if (dateElement) {
+            dateElement.textContent =
+                new Date().toLocaleDateString("fr-FR", {
+                    weekday: "long",
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric"
+                });
+        }
+    </script>
+
+    <script src="js/dashboard.js"></script>
+
+</body>
+</html>
+

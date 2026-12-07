@@ -395,7 +395,7 @@ function enregistrerRemboursement(e) {
         if (!Number.isSafeInteger(reste) || reste <= 0) {
 
             afficherMessage(
-                "Cette dette est dÃ©jà réglée.",
+                "Cette dette est déjà réglée.",
                 "red"
             );
 

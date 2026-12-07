@@ -1,0 +1,801 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="theme-color" content="#063b70">
+
+    <title>Rapports - EMIX MANAGER</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        /* BARRE SUPERIEURE */
+
+        .topbar {
+            position: relative;
+            z-index: 100;
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: #f5c542;
+            color: #063b70;
+            font-size: 25px;
+            font-weight: 900;
+        }
+
+        .topbar-brand h1 {
+            margin: 0;
+        }
+
+        .topbar-brand span {
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+
+        /* PROFIL */
+
+        .emix-profile {
+            position: relative;
+        }
+
+        .emix-profile-button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: none;
+            background: transparent;
+            color: inherit;
+            cursor: pointer;
+            padding: 6px;
+        }
+
+        .emix-profile-avatar,
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #f5c542;
+            color: #063b70;
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        .emix-profile-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 280px;
+            max-width: calc(100vw - 24px);
+            padding: 18px;
+            background: #ffffff;
+            color: #173b68;
+            border-radius: 12px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, .18);
+            z-index: 999;
+        }
+
+        .emix-profile-menu.active,
+        .emix-profile-menu.show {
+            display: block;
+        }
+
+        .emix-profile-menu .emix-profile-avatar {
+            margin-bottom: 12px;
+        }
+
+        .emix-profile-name {
+            display: block;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .emix-profile-menu p {
+            overflow-wrap: anywhere;
+            margin: 7px 0;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .emix-profile-menu button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 11px;
+            border: none;
+            border-radius: 7px;
+            background: #063b70;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* CONTENU */
+
+        .report-container {
+            width: 95%;
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 10px;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .report-header h2 {
+            margin: 0 0 6px;
+            color: #173b68;
+        }
+
+        .report-header p {
+            margin: 0;
+            color: #64748b;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .report-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 11px 16px;
+            cursor: pointer;
+            color: white;
+            background: #1769aa;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+        }
+
+        .report-btn:active {
+            opacity: .8;
+        }
+
+        .report-btn.secondary {
+            background: #475569;
+        }
+
+        .report-btn.green {
+            background: #087443;
+        }
+
+        .report-filter,
+        .report-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+            margin-bottom: 25px;
+        }
+
+        .filter-fields {
+            display: flex;
+            align-items: end;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-width: 180px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .filter-group input {
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+            width: 100%;
+        }
+
+        .report-shortcuts {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .report-shortcuts button {
+            padding: 8px 13px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .report-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .report-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+            border-left: 4px solid #1769aa;
+            min-width: 0;
+        }
+
+        .report-card p {
+            margin: 0 0 10px;
+            color: #64748b;
+        }
+
+        .report-card h3 {
+            margin: 0;
+            color: #173b68;
+            font-size: 22px;
+            overflow-wrap: anywhere;
+        }
+
+        .report-section h3 {
+            color: #173b68;
+            margin-top: 0;
+        }
+
+        .report-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .report-table th {
+            background: #f1f5f9;
+            color: #334155;
+            white-space: nowrap;
+        }
+
+        .report-empty {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        .report-note {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .report-back {
+            display: inline-block;
+            margin-bottom: 15px;
+            color: #1769aa;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .report-establishment {
+            color: #1769aa;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-footer {
+            text-align: center;
+            padding: 20px 10px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .dashboard-footer p {
+            font-weight: 700;
+            color: #173b68;
+        }
+
+        .dashboard-footer span {
+            display: block;
+            margin-top: 5px;
+        }
+
+        #messageExportRapport {
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 800px) {
+            .report-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .report-container {
+                width: 100%;
+                padding: 12px;
+            }
+
+            .report-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-group {
+                width: 100%;
+                min-width: 100%;
+            }
+
+            .filter-group input {
+                width: 100%;
+            }
+
+            .report-btn {
+                flex: 1;
+                text-align: center;
+            }
+
+            .report-actions {
+                width: 100%;
+            }
+
+            .report-actions button {
+                flex: 1;
+            }
+
+            .report-filter,
+            .report-section {
+                padding: 15px;
+            }
+
+            .emix-profile-menu {
+                right: -5px;
+            }
+        }
+
+        @media print {
+            .topbar,
+            .report-filter,
+            .report-actions,
+            .report-back,
+            .report-shortcuts,
+            .emix-profile-menu {
+                display: none !important;
+            }
+
+            body {
+                background: white !important;
+            }
+
+            .report-container {
+                width: 100%;
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            .report-section,
+            .report-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                break-inside: avoid;
+            }
+
+            .report-summary {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .report-table {
+                min-width: 100%;
+            }
+
+            .report-table th,
+            .report-table td {
+                font-size: 10px;
+                padding: 7px;
+            }
+
+            .report-note {
+                color: #333;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+    <!-- BARRE SUPERIEURE EMIX -->
+
+    <header class="topbar">
+
+        <div class="topbar-brand">
+            <div class="logo-icon">E</div>
+
+            <div>
+                <h1>EMIX</h1>
+                <span>MANAGER</span>
+            </div>
+        </div>
+
+        <div class="admin-info">
+
+            <span>Gestion commerciale</span>
+
+            <div class="emix-profile">
+
+                <button
+                    type="button"
+                    id="emixProfileButton"
+                    class="emix-profile-button"
+                    aria-label="Ouvrir le profil"
+                    aria-expanded="false">
+
+                    <span class="emix-profile-avatar">E</span>
+
+                    <span class="profil-nom">NIYOMUKIZA EMERY</span>
+
+                    <span aria-hidden="true">▼</span>
+
+                </button>
+
+                <div
+                    id="emixProfileMenu"
+                    class="emix-profile-menu">
+
+                    <div class="emix-profile-avatar">E</div>
+
+                    <strong class="emix-profile-name profil-nom">
+                        NIYOMUKIZA EMERY
+                    </strong>
+
+                    <p>
+                        <strong>Fonction :</strong>
+                        Administrateur
+                    </p>
+
+                    <p>
+                        <strong>Email :</strong>
+                        <span class="profil-email">
+                            emeryniyomukiza8@gmail.com
+                        </span>
+                    </p>
+
+                    <p>
+                        <strong>Téléphone :</strong>
+                        <span class="profil-telephone">
+                            68389102
+                        </span>
+                    </p>
+
+                    <button
+                        type="button"
+                        id="modifierProfil">
+                        Modifier le profil
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+
+    <main class="report-container">
+
+        <a href="dashboard.html" class="report-back">
+            ← Retour au tableau de bord
+        </a>
+
+        <div class="report-header">
+
+            <div>
+
+                <div
+                    class="report-establishment"
+                    id="nomEtablissementRapport">
+                    EMIX MANAGER
+                </div>
+
+                <h2>Rapports et statistiques</h2>
+
+                <p>
+                    Analyse des activités et des résultats de votre établissement.
+                </p>
+
+            </div>
+
+            <div class="report-actions">
+
+                <button
+                    class="report-btn green"
+                    type="button"
+                    onclick="exporterRapportCSV()">
+                    📊 Télécharger le rapport CSV
+                </button>
+
+                <button
+                    class="report-btn secondary"
+                    type="button"
+                    onclick="exporterRapportPDF()">
+                    📄 Exporter le rapport PDF
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- FILTRES -->
+
+        <section class="report-filter">
+
+            <h3>Période du rapport</h3>
+
+            <div class="filter-fields">
+
+                <div class="filter-group">
+
+                    <label for="dateDebut">
+                        Date de début
+                    </label>
+
+                    <input
+                        type="date"
+                        id="dateDebut">
+
+                </div>
+
+                <div class="filter-group">
+
+                    <label for="dateFin">
+                        Date de fin
+                    </label>
+
+                    <input
+                        type="date"
+                        id="dateFin">
+
+                </div>
+
+                <button
+                    class="report-btn"
+                    type="button"
+                    onclick="genererRapport()">
+                    Générer le rapport
+                </button>
+
+            </div>
+
+            <div class="report-shortcuts">
+
+                <button
+                    type="button"
+                    onclick="choisirPeriode('jour')">
+                    Aujourd'hui
+                </button>
+
+                <button
+                    type="button"
+                    onclick="choisirPeriode('mois')">
+                    Ce mois
+                </button>
+
+                <button
+                    type="button"
+                    onclick="choisirPeriode('annee')">
+                    Cette année
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- RESUME -->
+
+        <section class="report-section">
+
+            <h3 id="titrePeriode">
+                Résumé de la période
+            </h3>
+
+            <p id="nombreOperations">
+                0 vente enregistrée
+            </p>
+
+        </section>
+
+        <!-- STATISTIQUES -->
+
+        <section class="report-summary">
+
+            <div class="report-card">
+                <p>Chiffre d'affaires</p>
+                <h3 id="chiffreAffaires">0 FBu</h3>
+            </div>
+
+            <div class="report-card">
+                <p>Paiements initiaux des ventes</p>
+                <h3 id="montantEncaisse">0 FBu</h3>
+            </div>
+
+            <div class="report-card">
+                <p>Dettes restantes sur les ventes</p>
+                <h3 id="dettesRestantes">0 FBu</h3>
+            </div>
+
+            <div class="report-card">
+                <p>Remboursements reçus pendant la période</p>
+                <h3 id="totalRemboursements">0 FBu</h3>
+            </div>
+
+            <div class="report-card">
+                <p>Bénéfice brut estimé</p>
+                <h3 id="beneficeEstime">0 FBu</h3>
+            </div>
+
+            <div class="report-card">
+                <p>Nombre de ventes</p>
+                <h3 id="nombreVentes">0</h3>
+            </div>
+
+        </section>
+
+        <!-- TABLEAU DES VENTES -->
+
+        <section class="report-section">
+
+            <h3>Détail des ventes</h3>
+
+            <div class="report-table-wrapper">
+
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>N° vente</th>
+                            <th>Date</th>
+                            <th>Client</th>
+                            <th>Mode</th>
+                            <th>Total</th>
+                            <th>Paiement initial</th>
+                            <th>Reste</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tableauRapportVentes">
+
+                        <tr>
+                            <td colspan="7" class="report-empty">
+                                Aucune vente pour cette période.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- TABLEAU DES REMBOURSEMENTS -->
+
+        <section class="report-section">
+
+            <h3>Détail des remboursements</h3>
+
+            <div class="report-table-wrapper">
+
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>N° vente</th>
+                            <th>Client</th>
+                            <th>Montant remboursé</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tableauRapportRemboursements">
+
+                        <tr>
+                            <td colspan="4" class="report-empty">
+                                Aucun remboursement pour cette période.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <p class="report-note" id="noteBenefice">
+            Remarque : le bénéfice brut est une estimation calculée à partir
+            du prix d'achat enregistré pour chaque produit. Il ne tient pas
+            compte des autres dépenses de l'établissement. Les remboursements
+            sont affichés séparément des paiements initiaux des ventes.
+        </p>
+
+        <!-- MESSAGE EXPORT -->
+
+        <p
+            id="messageExportRapport"
+            role="status"
+            aria-live="polite">
+        </p>
+
+        <!-- PIED DE PAGE -->
+
+        <footer class="dashboard-footer">
+
+            <p>EMIX MANAGER</p>
+
+            <span>Rapports de gestion</span>
+
+            <span>Version 1.0.0</span>
+
+        </footer>
+
+    </main>
+
+    <!-- SCRIPTS -->
+
+    <script src="cordova.js"></script>
+    <script src="js/libs/jspdf.umd.min.js"></script>
+    <script src="js/rapports.js"></script>
+    <script src="js/profil.js"></script>
+
+</body>
+</html>

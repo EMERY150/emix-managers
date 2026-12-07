@@ -2,17 +2,22 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+    <link rel="stylesheet" href="css/branding.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#063b70">
 
-    <title>Gestion des produits - EMIX MANAGER</title>
+    <title>Produits - EMIX MANAGER</title>
 
     <link rel="stylesheet" href="css/style.css">
 
     <style>
         * {
             box-sizing: border-box;
+        }
+
+        body {
+            background: #f4f7fb;
         }
 
         /* EN-TETE */
@@ -25,7 +30,7 @@
         .topbar-actions {
             display: flex;
             align-items: center;
-            gap: 22px;
+            gap: 18px;
         }
 
         .return-link {
@@ -35,103 +40,12 @@
             white-space: nowrap;
         }
 
-        /* PROFIL */
-
-        .emix-profile {
-            position: relative;
+        .return-link:hover {
+            color: #f2c230;
         }
 
-        .emix-profile-button {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 12px;
-            border: 1px solid rgba(255,255,255,.25);
-            border-radius: 9px;
-            background: rgba(255,255,255,.12);
-            color: white;
-            cursor: pointer;
-            font-weight: bold;
-        }
-
-        .emix-profile-avatar {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: #f5c400;
-            color: #063b70;
-            font-weight: bold;
-        }
-
-        .emix-profile-name {
-            font-size: 13px;
-        }
-
-        .emix-profile-menu {
-            display: none;
-            position: absolute;
-            top: calc(100% + 12px);
-            right: 0;
-            width: 290px;
-            background: white;
-            color: #263445;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,.2);
-            overflow: hidden;
-            z-index: 2000;
-        }
-
-        .emix-profile-menu.active {
-            display: block;
-        }
-
-        .emix-profile-header {
-            padding: 18px;
-            background: #063b70;
-            color: white;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .emix-profile-header span {
-            font-size: 12px;
-            color: #f5c400;
-        }
-
-        .emix-profile-details {
-            padding: 15px;
-        }
-
-        .emix-profile-detail {
-            font-size: 13px;
-            margin-bottom: 12px;
-            overflow-wrap: anywhere;
-        }
-
-        .emix-profile-actions {
-            padding: 0 15px 15px;
-        }
-
-        .emix-profile-actions button {
-            width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 7px;
-            background: #063b70;
-            color: white;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .emix-profile-actions button:hover {
-            background: #0b5598;
-        }
-
-        /* PAGE PRODUITS */
+        
+        /* CONTENU */
 
         .product-page {
             width: 94%;
@@ -151,21 +65,23 @@
 
         .product-intro p {
             color: #64748b;
+            font-size: 14px;
         }
 
         .product-panel {
-            background: #ffffff;
-            padding: 28px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
             width: 100%;
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 16px rgba(15, 40, 70, .06);
+            border: 1px solid #e8edf3;
         }
 
         .product-panel h2 {
             color: #063b70;
-            font-size: 21px;
-            margin-bottom: 25px;
+            font-size: 20px;
+            margin-bottom: 24px;
         }
 
         /* FORMULAIRE */
@@ -173,7 +89,7 @@
         .product-form-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 22px;
+            gap: 20px;
             width: 100%;
         }
 
@@ -193,13 +109,13 @@
 
         .product-field input,
         .product-field select {
-            display: block;
             width: 100%;
             height: 47px;
             padding: 12px 14px;
             border: 1px solid #d5dce5;
             border-radius: 8px;
-            background: #ffffff;
+            background: #fff;
+            color: #263445;
             font-size: 15px;
             outline: none;
         }
@@ -207,7 +123,7 @@
         .product-field input:focus,
         .product-field select:focus {
             border-color: #1769aa;
-            box-shadow: 0 0 0 3px rgba(23,105,170,0.10);
+            box-shadow: 0 0 0 3px rgba(23,105,170,.10);
         }
 
         .product-buttons {
@@ -229,6 +145,7 @@
             font-size: 14px;
             font-weight: bold;
             cursor: pointer;
+            transition: background .2s;
         }
 
         .product-button:hover {
@@ -239,22 +156,34 @@
             background: #64748b;
         }
 
+        .product-button-cancel:hover {
+            background: #475569;
+        }
+
         .product-message {
             margin-top: 15px;
+            font-size: 14px;
             font-weight: 600;
         }
 
         /* RECHERCHE */
 
         .product-search {
+            display: block;
             width: 100%;
             max-width: 450px;
             height: 45px;
-            padding: 12px;
+            padding: 12px 14px;
             margin-bottom: 20px;
             border: 1px solid #d5dce5;
             border-radius: 8px;
             font-size: 14px;
+            outline: none;
+        }
+
+        .product-search:focus {
+            border-color: #1769aa;
+            box-shadow: 0 0 0 3px rgba(23,105,170,.10);
         }
 
         /* TABLEAU */
@@ -262,12 +191,15 @@
         .product-table-wrapper {
             width: 100%;
             overflow-x: auto;
+            border: 1px solid #e8edf2;
+            border-radius: 9px;
         }
 
         .product-table {
             width: 100%;
             min-width: 850px;
             border-collapse: collapse;
+            background: white;
         }
 
         .product-table th,
@@ -286,6 +218,16 @@
 
         .product-table tbody tr:hover {
             background: #f5f8fc;
+        }
+
+        .product-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* PIED DE PAGE */
+
+        .dashboard-footer {
+            margin-top: 35px;
         }
 
         /* RESPONSIVE */
@@ -334,6 +276,10 @@
             .product-button {
                 width: 100% !important;
             }
+
+            .product-buttons {
+                flex-direction: column;
+            }
         }
     </style>
 </head>
@@ -342,71 +288,39 @@
 
     <!-- EN-TETE -->
 
+    <div class="emix-brandbar" role="banner">
+    <div class="emix-logo-icon" aria-label="Logo EMIX">E</div>
+    <div class="emix-brand-copy">
+        <div class="emix-wordmark"><span class="emix-emi">EMI</span><span class="emix-x">X</span></div>
+        <div class="emix-manager">MANAGER</div>
+        <div class="emix-tagline">Gestion commerciale et financière</div>
+    </div>
+</div>
+
     <header class="topbar">
 
         <div class="topbar-brand">
+
             <div class="logo-icon">E</div>
 
             <div>
                 <h1>EMIX MANAGER</h1>
                 <span>Gestion des produits</span>
             </div>
+
         </div>
 
         <div class="topbar-actions">
 
             <a href="dashboard.html" class="return-link">
-                RETOUR
+                ← RETOUR
             </a>
 
             <!-- MENU PROFIL -->
 
-            <div class="emix-profile">
+            
 
-                <button type="button"
-                        class="emix-profile-button"
-                        id="emixProfileButton"
-                        aria-expanded="false">
-
-                    <span class="emix-profile-avatar">NE</span>
-
-                    <span class="emix-profile-name">
-                        NIYOMUKIZA EMERY
-                    </span>
-
-                    <span>▼</span>
-
-                </button>
-
-                <div class="emix-profile-menu" id="emixProfileMenu">
-
-                    <div class="emix-profile-header">
-                        <strong class="profil-nom">
-                            NIYOMUKIZA EMERY
-                        </strong>
-
-                        <span>Administrateur</span>
-                    </div>
-
-                    <div class="emix-profile-details">
-
-                        <div class="emix-profile-detail profil-email">
-                            E-mail : emeryniyomukiza8@gmail.com
-                        </div>
-
-                        <div class="emix-profile-detail profil-telephone">
-                            Téléphone : 68389102
-                        </div>
-
-                    </div>
-
-                    <div class="emix-profile-actions">
-                        <button type="button" id="modifierProfil">
-                            MODIFIER LE PROFIL
-                        </button>
-                    </div>
-
-                </div>
+                    
 
             </div>
 
@@ -419,10 +333,13 @@
     <main class="product-page">
 
         <section class="product-intro">
+
             <h1>Gestion des produits</h1>
+
             <p>
-                Enregistrer et gérer les articles de votre établissement.
+                Enregistrer, consulter et gérer les articles de votre établissement.
             </p>
+
         </section>
 
         <!-- FORMULAIRE PRODUIT -->
@@ -438,30 +355,53 @@
                 <div class="product-form-grid">
 
                     <div class="product-field">
-                        <label for="code">Code du produit</label>
-                        <input type="text"
-                               id="code"
-                               placeholder="Exemple : FER001">
+
+                        <label for="code">
+                            Code du produit
+                        </label>
+
+                        <input
+                            type="text"
+                            id="code"
+                            placeholder="Exemple : FER001">
+
                     </div>
 
                     <div class="product-field">
-                        <label for="nom">Nom du produit *</label>
-                        <input type="text"
-                               id="nom"
-                               placeholder="Exemple : Ciment"
-                               required>
+
+                        <label for="nom">
+                            Nom du produit *
+                        </label>
+
+                        <input
+                            type="text"
+                            id="nom"
+                            placeholder="Exemple : Ciment"
+                            required>
+
                     </div>
 
                     <div class="product-field">
-                        <label for="categorie">Catégorie</label>
-                        <input type="text"
-                               id="categorie"
-                               placeholder="Exemple : Matériaux">
+
+                        <label for="categorie">
+                            Catégorie
+                        </label>
+
+                        <input
+                            type="text"
+                            id="categorie"
+                            placeholder="Exemple : Matériaux">
+
                     </div>
 
                     <div class="product-field">
-                        <label for="unite">Unité</label>
+
+                        <label for="unite">
+                            Unité
+                        </label>
+
                         <select id="unite">
+
                             <option value="pièce">Pièce</option>
                             <option value="sac">Sac</option>
                             <option value="kg">Kilogramme</option>
@@ -469,66 +409,105 @@
                             <option value="litre">Litre</option>
                             <option value="boîte">Boîte</option>
                             <option value="paquet">Paquet</option>
+
                         </select>
+
                     </div>
 
                     <div class="product-field">
-                        <label for="prixAchat">Prix d'achat (FBu) *</label>
-                        <input type="number"
-                               id="prixAchat"
-                               min="0"
-                               step="1"
-                               required>
+
+                        <label for="prixAchat">
+                            Prix d'achat (FBu) *
+                        </label>
+
+                        <input
+                            type="number"
+                            id="prixAchat"
+                            min="0"
+                            step="1"
+                            placeholder="Exemple : 25000"
+                            required>
+
                     </div>
 
                     <div class="product-field">
-                        <label for="prixVente">Prix de vente (FBu) *</label>
-                        <input type="number"
-                               id="prixVente"
-                               min="0"
-                               step="1"
-                               required>
+
+                        <label for="prixVente">
+                            Prix de vente (FBu) *
+                        </label>
+
+                        <input
+                            type="number"
+                            id="prixVente"
+                            min="0"
+                            step="1"
+                            placeholder="Exemple : 30000"
+                            required>
+
                     </div>
 
                     <div class="product-field">
-                        <label for="quantite">Quantité initiale *</label>
-                        <input type="number"
-                               id="quantite"
-                               min="0"
-                               step="0.01"
-                               required>
+
+                        <label for="quantite">
+                            Quantité initiale *
+                        </label>
+
+                        <input
+                            type="number"
+                            id="quantite"
+                            min="0"
+                            step="1"
+                            placeholder="Exemple : 50"
+                            required>
+
                     </div>
 
                     <div class="product-field">
-                        <label for="stockMinimum">Seuil d'alerte *</label>
-                        <input type="number"
-                               id="stockMinimum"
-                               min="0"
-                               step="0.01"
-                               value="5"
-                               required>
+
+                        <label for="stockMinimum">
+                            Seuil d'alerte *
+                        </label>
+
+                        <input
+                            type="number"
+                            id="stockMinimum"
+                            min="0"
+                            step="1"
+                            value="5"
+                            required>
+
                     </div>
 
                 </div>
 
                 <div class="product-buttons">
 
-                    <button type="submit"
-                            id="saveButton"
-                            class="product-button">
+                    <button
+                        type="submit"
+                        id="saveButton"
+                        class="product-button">
+
                         ENREGISTRER LE PRODUIT
+
                     </button>
 
-                    <button type="button"
-                            id="cancelButton"
-                            class="product-button product-button-cancel"
-                            style="display:none;">
+                    <button
+                        type="button"
+                        id="cancelButton"
+                        class="product-button product-button-cancel"
+                        style="display:none;">
+
                         ANNULER LA MODIFICATION
+
                     </button>
 
                 </div>
 
-                <p id="productMessage" class="product-message"></p>
+                <p
+                    id="productMessage"
+                    class="product-message"
+                    aria-live="polite">
+                </p>
 
             </form>
 
@@ -540,16 +519,19 @@
 
             <h2>Liste des produits</h2>
 
-            <input type="search"
-                   id="searchProduct"
-                   class="product-search"
-                   placeholder="Rechercher par nom ou code...">
+            <input
+                type="search"
+                id="searchProduct"
+                class="product-search"
+                placeholder="Rechercher par nom ou code..."
+                aria-label="Rechercher un produit">
 
             <div class="product-table-wrapper">
 
                 <table class="product-table">
 
                     <thead>
+
                         <tr>
                             <th>Code</th>
                             <th>Produit</th>
@@ -559,6 +541,7 @@
                             <th>Statut</th>
                             <th>Actions</th>
                         </tr>
+
                     </thead>
 
                     <tbody id="productTable">
@@ -587,8 +570,9 @@
 
     <!-- SCRIPTS -->
 
-    <script src="js/profil.js"></script>
+    
     <script src="js/produits.js"></script>
 
 </body>
 </html>
+

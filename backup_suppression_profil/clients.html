@@ -1,0 +1,609 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#063b70">
+
+    <title>Clients - EMIX MANAGER</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7fb;
+        }
+
+        .clients-container {
+            width: 94%;
+            max-width: 1250px;
+            margin: 30px auto;
+            min-height: 70vh;
+        }
+
+        /* PRESENTATION */
+
+        .clients-intro {
+            margin-bottom: 25px;
+        }
+
+        .clients-intro h1 {
+            color: #063b70;
+            font-size: 29px;
+            margin-bottom: 8px;
+        }
+
+        .clients-intro p {
+            color: #64748b;
+            margin: 0;
+        }
+
+        /* STATISTIQUE */
+
+        .clients-count {
+            background: #e8f2ff;
+            color: #063b70;
+            padding: 20px 24px;
+            border-left: 5px solid #f2c230;
+            border-radius: 10px;
+            margin-bottom: 24px;
+            font-weight: 600;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+        }
+
+        .clients-count span {
+            font-size: 22px;
+            font-weight: 800;
+            margin-left: 8px;
+        }
+
+        /* PANNEAUX */
+
+        .clients-panel {
+            background: #fff;
+            padding: 28px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 14px rgba(0,0,0,.06);
+            border: 1px solid #e8edf3;
+        }
+
+        .clients-panel h2 {
+            color: #063b70;
+            font-size: 21px;
+            margin: 0 0 22px;
+        }
+
+        /* FORMULAIRE */
+
+        .clients-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .client-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .client-field label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #344054;
+        }
+
+        .client-field input,
+        .client-field textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d5dce5;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .client-field input {
+            height: 47px;
+        }
+
+        .client-field textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .client-field input:focus,
+        .client-field textarea:focus {
+            border-color: #1769aa;
+            box-shadow: 0 0 0 3px rgba(23,105,170,.10);
+        }
+
+        .client-full {
+            grid-column: 1 / -1;
+        }
+
+        .clients-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            grid-column: 1 / -1;
+        }
+
+        .clients-buttons button {
+            min-width: 190px;
+            padding: 13px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-save {
+            background: #063b70;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #0b5598;
+        }
+
+        .btn-cancel {
+            background: #64748b;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background: #475569;
+        }
+
+        .clients-message {
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        /* RECHERCHE */
+
+        .clients-search {
+            width: 100%;
+            max-width: 480px;
+            height: 46px;
+            padding: 12px;
+            border: 1px solid #d5dce5;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .clients-search:focus {
+            border-color: #1769aa;
+            box-shadow: 0 0 0 3px rgba(23,105,170,.10);
+        }
+
+        /* TABLEAU */
+
+        .clients-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .clients-table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+        }
+
+        .clients-table th,
+        .clients-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #e8edf3;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .clients-table th {
+            background: #063b70;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .clients-table tbody tr:hover {
+            background: #f5f8fc;
+        }
+
+        .clients-actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .clients-actions button {
+            padding: 8px 11px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-edit {
+            background: #e6a23c;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .clients-empty {
+            text-align: center !important;
+            padding: 25px !important;
+            color: #64748b;
+        }
+
+        /* EN-TETE ET PROFIL */
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f2c230;
+            color: #063b70;
+            font-size: 23px;
+            font-weight: 900;
+            border-radius: 10px;
+        }
+
+        .topbar-brand h1 {
+            margin: 0;
+        }
+
+        .topbar-brand span {
+            font-size: 12px;
+        }
+
+        .clients-top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .clients-back {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 10px 14px;
+            border-radius: 7px;
+            background: rgba(255,255,255,.12);
+        }
+
+        .clients-back:hover {
+            background: rgba(255,255,255,.22);
+        }
+
+        .emix-profile {
+            position: relative;
+        }
+
+        #emixProfileButton {
+            border: 1px solid rgba(255,255,255,.3);
+            background: rgba(255,255,255,.12);
+            color: white;
+            padding: 10px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        #emixProfileMenu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 270px;
+            background: white;
+            color: #344054;
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 8px 25px rgba(0,0,0,.18);
+            z-index: 1000;
+        }
+
+        #emixProfileMenu .profil-nom {
+            color: #063b70;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        #emixProfileMenu .profil-email,
+        #emixProfileMenu .profil-telephone {
+            display: block;
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        #modifierProfil {
+            width: 100%;
+            margin-top: 12px;
+            padding: 10px;
+            border: none;
+            border-radius: 7px;
+            background: #063b70;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 650px) {
+            .clients-container {
+                width: 95%;
+                margin: 18px auto;
+            }
+
+            .clients-panel {
+                padding: 17px;
+            }
+
+            .clients-form {
+                grid-template-columns: 1fr;
+                gap: 17px;
+            }
+
+            .client-full,
+            .clients-buttons {
+                grid-column: auto;
+            }
+
+            .clients-intro h1 {
+                font-size: 23px;
+            }
+
+            .clients-buttons button {
+                width: 100%;
+            }
+
+            .topbar {
+                padding: 12px;
+            }
+
+            .clients-top-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+    <!-- BARRE SUPERIEURE -->
+
+    <header class="topbar">
+
+        <div class="topbar-brand">
+            <div class="logo-icon">E</div>
+
+            <div>
+                <h1>EMIX MANAGER</h1>
+                <span>Gestion des clients</span>
+            </div>
+        </div>
+
+        <div class="clients-top-actions">
+
+            <a href="dashboard.html" class="clients-back">
+                ← RETOUR
+            </a>
+
+            <div class="emix-profile">
+
+                <button type="button" id="emixProfileButton">
+                    PROFIL ▼
+                </button>
+
+                <div id="emixProfileMenu">
+
+                    <div class="profil-nom">NIYOMUKIZA EMERY</div>
+
+                    <span class="profil-email">
+                        emeryniyomukiza8@gmail.com
+                    </span>
+
+                    <span class="profil-telephone">
+                        68389102
+                    </span>
+
+                    <button type="button" id="modifierProfil">
+                        Modifier le profil
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <main class="clients-container">
+
+        <!-- PRESENTATION -->
+
+        <section class="clients-intro">
+            <h1>Gestion des clients</h1>
+            <p>Enregistrement et suivi de votre clientèle.</p>
+        </section>
+
+        <!-- STATISTIQUE -->
+
+        <div class="clients-count">
+            Nombre total de clients :
+            <span id="nombreClients">0</span>
+        </div>
+
+        <!-- FORMULAIRE -->
+
+        <section class="clients-panel">
+
+            <h2 id="formTitle">Ajouter un client</h2>
+
+            <form id="clientForm" class="clients-form">
+
+                <input type="hidden" id="clientId">
+
+                <div class="client-field">
+                    <label for="nomClient">Nom complet *</label>
+
+                    <input
+                        type="text"
+                        id="nomClient"
+                        placeholder="Exemple : Jean Ndayisenga"
+                        required
+                    >
+                </div>
+
+                <div class="client-field">
+                    <label for="telephoneClient">Téléphone *</label>
+
+                    <input
+                        type="tel"
+                        id="telephoneClient"
+                        placeholder="Exemple : 79 000 000"
+                        required
+                    >
+                </div>
+
+                <div class="client-field client-full">
+                    <label for="adresseClient">Adresse / Localité</label>
+
+                    <input
+                        type="text"
+                        id="adresseClient"
+                        placeholder="Exemple : Cankuzo"
+                    >
+                </div>
+
+                <div class="client-field client-full">
+                    <label for="observationClient">Observation</label>
+
+                    <textarea
+                        id="observationClient"
+                        placeholder="Observation facultative..."
+                    ></textarea>
+                </div>
+
+                <div class="clients-buttons">
+
+                    <button
+                        type="submit"
+                        class="btn-save"
+                        id="saveButton"
+                    >
+                        ENREGISTRER LE CLIENT
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn-cancel"
+                        id="cancelButton"
+                        style="display:none;"
+                    >
+                        ANNULER LA MODIFICATION
+                    </button>
+
+                </div>
+
+            </form>
+
+            <div id="clientMessage" class="clients-message"></div>
+
+        </section>
+
+        <!-- LISTE DES CLIENTS -->
+
+        <section class="clients-panel">
+
+            <h2>Liste des clients</h2>
+
+            <input
+                type="search"
+                id="searchClient"
+                class="clients-search"
+                placeholder="Rechercher par nom ou téléphone..."
+            >
+
+            <div class="clients-table-wrapper">
+
+                <table class="clients-table">
+
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Nom complet</th>
+                            <th>Téléphone</th>
+                            <th>Adresse</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="clientTable">
+                        <tr>
+                            <td colspan="5" class="clients-empty">
+                                Chargement des clients...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="dashboard-footer">
+        <p>EMIX MANAGER</p>
+        <span>Gestion simple et efficace.</span>
+        <span>Version 1.0.0</span>
+    </footer>
+
+    <!-- SCRIPTS -->
+
+    <script src="js/profil.js"></script>
+    <script src="js/clients.js"></script>
+
+</body>
+</html>

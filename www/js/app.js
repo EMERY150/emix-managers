@@ -1,4 +1,4 @@
-﻿
+
 "use strict";
 
 // ============================================
@@ -26,6 +26,26 @@ function obtenirIdentifiants() {
             const identifiants = JSON.parse(donnees);
 
             if (identifiants.utilisateur && identifiants.motDePasse) {
+
+                // Migration de l'ancien identifiant initial vers EMIX.
+                // Les identifiants personnalisés sont conservés.
+                if (
+                    identifiants.utilisateur.toUpperCase() === "GUSTAVE" &&
+                    identifiants.motDePasse === "12345678"
+                ) {
+                    const nouveauxIdentifiants = {
+                        utilisateur: "EMIX",
+                        motDePasse: "10000000"
+                    };
+
+                    localStorage.setItem(
+                        CLE_IDENTIFIANTS,
+                        JSON.stringify(nouveauxIdentifiants)
+                    );
+
+                    return nouveauxIdentifiants;
+                }
+
                 return identifiants;
             }
         }
@@ -33,13 +53,12 @@ function obtenirIdentifiants() {
         console.error("Erreur de lecture des identifiants :", erreur);
     }
 
-    // Identifiants initiaux
+    // Identifiants initiaux EMIX MANAGER
     return {
-        utilisateur: "GUSTAVE",
-        motDePasse: "12345678"
+        utilisateur: "EMIX",
+        motDePasse: "10000000"
     };
 }
-
 function configurerConnexion() {
     const formulaire = document.getElementById("loginForm");
 

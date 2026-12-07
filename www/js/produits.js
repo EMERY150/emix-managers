@@ -2,12 +2,14 @@
 /* ==========================================
    EMIX MANAGER
    MODULE DE GESTION DES PRODUITS
-   Stockage temporaire : localStorage
+   Stockage : localStorage
    ========================================== */
 
 const CLE_PRODUITS = "quincaillerie_produits";
 
-/* ELEMENTS HTML */
+/* ==========================================
+   ELEMENTS HTML
+   ========================================== */
 
 const formulaire = document.getElementById("productForm");
 const tableau = document.getElementById("productTable");
@@ -33,7 +35,9 @@ const boutonAnnuler = document.getElementById("cancelButton");
    ========================================== */
 
 function chargerProduits() {
+
     try {
+
         const donnees = localStorage.getItem(CLE_PRODUITS);
 
         if (!donnees) {
@@ -45,9 +49,12 @@ function chargerProduits() {
         return Array.isArray(produits) ? produits : [];
 
     } catch (erreur) {
+
         console.error("Erreur de lecture :", erreur);
         return [];
+
     }
+
 }
 
 
@@ -56,7 +63,9 @@ function chargerProduits() {
    ========================================== */
 
 function sauvegarderProduits(produits) {
+
     try {
+
         localStorage.setItem(
             CLE_PRODUITS,
             JSON.stringify(produits)
@@ -65,10 +74,18 @@ function sauvegarderProduits(produits) {
         return true;
 
     } catch (erreur) {
+
         console.error("Erreur de sauvegarde :", erreur);
-        afficherMessage("Impossible d'enregistrer les donnÃ©es.", "erreur");
+
+        afficherMessage(
+            "Impossible d'enregistrer les données.",
+            "erreur"
+        );
+
         return false;
+
     }
+
 }
 
 
@@ -78,10 +95,15 @@ function sauvegarderProduits(produits) {
 
 function afficherMessage(texte, type = "succes") {
 
+    if (!message) {
+        return;
+    }
+
     message.textContent = texte;
 
     message.style.color =
         type === "erreur" ? "#c0392b" : "#16803c";
+
 }
 
 
@@ -113,6 +135,7 @@ function echapperHTML(valeur) {
         };
 
         return caracteres[caractere];
+
     });
 
 }
@@ -124,6 +147,10 @@ function echapperHTML(valeur) {
 
 function afficherProduits() {
 
+    if (!tableau || !recherche) {
+        return;
+    }
+
     const produits = chargerProduits();
 
     const terme = recherche.value.trim().toLowerCase();
@@ -131,8 +158,8 @@ function afficherProduits() {
     const resultats = produits.filter(function (produit) {
 
         return (
-            String(produit.nom).toLowerCase().includes(terme) ||
-            String(produit.code).toLowerCase().includes(terme)
+            String(produit.nom || "").toLowerCase().includes(terme) ||
+            String(produit.code || "").toLowerCase().includes(terme)
         );
 
     });
@@ -148,6 +175,7 @@ function afficherProduits() {
         `;
 
         return;
+
     }
 
     tableau.innerHTML = resultats.map(function (produit) {
@@ -193,14 +221,14 @@ function afficherProduits() {
 
                     <button
                         type="button"
-                        onclick="modifierProduit(${produit.id})"
+                        onclick="modifierProduit('${echapperHTML(produit.id)}')"
                         style="width:auto;padding:8px 12px;margin:3px;background:#0879c9;">
                         Modifier
                     </button>
 
                     <button
                         type="button"
-                        onclick="supprimerProduit(${produit.id})"
+                        onclick="supprimerProduit('${echapperHTML(produit.id)}')"
                         style="width:auto;padding:8px 12px;margin:3px;background:#c0392b;">
                         Supprimer
                     </button>
@@ -221,6 +249,10 @@ function afficherProduits() {
 
 function reinitialiserFormulaire() {
 
+    if (!formulaire) {
+        return;
+    }
+
     formulaire.reset();
 
     champId.value = "";
@@ -240,174 +272,270 @@ function reinitialiserFormulaire() {
    8. AJOUTER OU MODIFIER UN PRODUIT
    ========================================== */
 
-formulaire.addEventListener("submit", function (event) {
+if (formulaire) {
 
-    event.preventDefault();
+    formulaire.addEventListener("submit", function (event) {
 
-    const id = champId.value;
+        event.preventDefault();
 
-    const code = champCode.value.trim();
-    const nom = champNom.value.trim();
-    const categorie = champCategorie.value.trim();
-    const unite = champUnite.value;
+        const id = champId.value.trim();
 
-    const prixAchat = Number(champPrixAchat.value);
-    const prixVente = Number(champPrixVente.value);
-    const quantite = Number(champQuantite.value);
-    const stockMinimum = Number(champStockMinimum.value);
+        const code = champCode.value.trim();
+        const nom = champNom.value.trim();
+        const categorie = champCategorie.value.trim();
+        const unite = champUnite.value;
 
-    if (!nom) {
-        afficherMessage("Veuillez saisir le nom du produit.", "erreur");
-        return;
-    }
+        const prixAchat = Number(champPrixAchat.value);
+        const prixVente = Number(champPrixVente.value);
+        const quantite = Number(champQuantite.value);
+        const stockMinimum = Number(champStockMinimum.value);
 
-    if (
-        !Number.isFinite(prixAchat) ||
-        !Number.isFinite(prixVente) ||
-        !Number.isInteger(quantite) ||
-        !Number.isInteger(stockMinimum) ||
-        prixAchat < 0 ||
-        prixVente < 0 ||
-        quantite < 0 ||
-        stockMinimum < 0
-    ) {
-        afficherMessage("Veuillez vÃ©rifier les prix et les quantitÃ©s.", "erreur");
-        return;
-    }
 
-    if (prixVente < prixAchat) {
+        /* VERIFIER LE NOM */
 
-        const confirmation = confirm(
-            "Attention : le prix de vente est infÃ©rieur au prix d'achat. Continuer ?"
-        );
+        if (!nom) {
 
-        if (!confirmation) {
+            afficherMessage(
+                "Veuillez saisir le nom du produit.",
+                "erreur"
+            );
+
             return;
+
         }
-    }
 
-    const produits = chargerProduits();
 
-    /* VERIFIER LE CODE UNIQUE */
+        /* VERIFIER LES PRIX ET LES QUANTITES */
 
-    const codeExiste = produits.some(function (produit) {
+        if (
+            !Number.isFinite(prixAchat) ||
+            !Number.isFinite(prixVente) ||
+            !Number.isInteger(quantite) ||
+            !Number.isInteger(stockMinimum) ||
+            prixAchat < 0 ||
+            prixVente < 0 ||
+            quantite < 0 ||
+            stockMinimum < 0
+        ) {
 
-        return (
-            code !== "" &&
-            String(produit.code).toLowerCase() === code.toLowerCase() &&
-            String(produit.id) !== String(id)
-        );
+            afficherMessage(
+                "Veuillez vérifier les prix et les quantités.",
+                "erreur"
+            );
+
+            return;
+
+        }
+
+
+        /* VERIFIER LE PRIX DE VENTE */
+
+        if (prixVente < prixAchat) {
+
+            const confirmation = confirm(
+                "Attention : le prix de vente est inférieur au prix d'achat. Continuer ?"
+            );
+
+            if (!confirmation) {
+                return;
+            }
+
+        }
+
+
+        const produits = chargerProduits();
+
+
+        /* ======================================
+           VERIFIER LE CODE UNIQUE
+           ====================================== */
+
+        const codeNormalise = code.trim().toLocaleLowerCase("fr");
+
+        const codeExiste = codeNormalise !== "" &&
+            produits.some(function (produit) {
+
+                const codeEnregistre = String(
+                    produit.code || ""
+                ).trim().toLocaleLowerCase("fr");
+
+                const memeCode = codeEnregistre === codeNormalise;
+
+                const autreProduit =
+                    String(produit.id) !== String(id);
+
+                return memeCode && autreProduit;
+
+            });
+
+
+        if (codeExiste) {
+
+            afficherMessage(
+                "Ce code produit existe déjà. Utilisez un autre code.",
+                "erreur"
+            );
+
+            return;
+
+        }
+
+
+        /* ======================================
+           9. MODIFICATION D'UN PRODUIT
+           ====================================== */
+
+        if (id) {
+
+            const index = produits.findIndex(function (produit) {
+
+                return String(produit.id) === String(id);
+
+            });
+
+
+            if (index === -1) {
+
+                afficherMessage(
+                    "Produit introuvable.",
+                    "erreur"
+                );
+
+                return;
+
+            }
+
+
+            const ancienneQuantite = Number(
+                produits[index].quantite
+            );
+
+
+            produits[index] = {
+
+                ...produits[index],
+
+                code,
+                nom,
+                categorie,
+                unite,
+                prixAchat,
+                prixVente,
+                quantite,
+                stockMinimum
+
+            };
+
+
+            if (!sauvegarderProduits(produits)) {
+                return;
+            }
+
+
+            /* ENREGISTRER LE CHANGEMENT DE STOCK */
+
+            if (ancienneQuantite !== quantite) {
+
+                enregistrerMouvementLocal(
+
+                    produits[index].id,
+
+                    "ajustement",
+
+                    Math.abs(quantite - ancienneQuantite),
+
+                    ancienneQuantite,
+
+                    quantite,
+
+                    "Modification de la quantité"
+
+                );
+
+            }
+
+
+            afficherMessage(
+                "Produit modifié avec succès."
+            );
+
+
+        } else {
+
+
+            /* ======================================
+               10. NOUVEAU PRODUIT
+               ====================================== */
+
+            const nouveauProduit = {
+
+                id: Date.now(),
+
+                code,
+                nom,
+                categorie,
+                unite,
+
+                prixAchat,
+                prixVente,
+
+                quantite,
+                stockMinimum,
+
+                dateCreation: new Date().toISOString()
+
+            };
+
+
+            produits.push(nouveauProduit);
+
+
+            if (!sauvegarderProduits(produits)) {
+                return;
+            }
+
+
+            /* ENREGISTRER LE STOCK INITIAL */
+
+            if (quantite > 0) {
+
+                enregistrerMouvementLocal(
+
+                    nouveauProduit.id,
+
+                    "entree",
+
+                    quantite,
+
+                    0,
+
+                    quantite,
+
+                    "Stock initial"
+
+                );
+
+            }
+
+
+            afficherMessage(
+                "Produit ajouté avec succès."
+            );
+
+        }
+
+
+        reinitialiserFormulaire();
+
+        afficherProduits();
 
     });
 
-    if (codeExiste) {
-        afficherMessage("Ce code produit existe dÃ©jÃ .", "erreur");
-        return;
-    }
-
-    if (id) {
-
-        /* MODIFICATION */
-
-        const index = produits.findIndex(function (produit) {
-            return String(produit.id) === String(id);
-        });
-
-        if (index === -1) {
-            afficherMessage("Produit introuvable.", "erreur");
-            return;
-        }
-
-        const ancienneQuantite = Number(produits[index].quantite);
-
-        produits[index] = {
-            ...produits[index],
-            code,
-            nom,
-            categorie,
-            unite,
-            prixAchat,
-            prixVente,
-            quantite,
-            stockMinimum
-        };
-
-        if (!sauvegarderProduits(produits)) {
-            return;
-        }
-
-        /* Enregistrer un changement de stock dans l'historique local */
-
-        if (ancienneQuantite !== quantite) {
-
-            enregistrerMouvementLocal(
-                produits[index].id,
-                "ajustement",
-                Math.abs(quantite - ancienneQuantite),
-                ancienneQuantite,
-                quantite,
-                "Modification de la quantitÃ©"
-            );
-
-        }
-
-        afficherMessage("Produit modifiÃ© avec succÃ¨s.");
-
-    } else {
-
-        /* NOUVEAU PRODUIT */
-
-        const nouveauProduit = {
-
-            id: Date.now(),
-
-            code,
-            nom,
-            categorie,
-            unite,
-
-            prixAchat,
-            prixVente,
-
-            quantite,
-            stockMinimum,
-
-            dateCreation: new Date().toISOString()
-
-        };
-
-        produits.push(nouveauProduit);
-
-        if (!sauvegarderProduits(produits)) {
-            return;
-        }
-
-        if (quantite > 0) {
-
-            enregistrerMouvementLocal(
-                nouveauProduit.id,
-                "entree",
-                quantite,
-                0,
-                quantite,
-                "Stock initial"
-            );
-
-        }
-
-        afficherMessage("Produit ajoutÃ© avec succÃ¨s.");
-
-    }
-
-    reinitialiserFormulaire();
-
-    afficherProduits();
-
-});
+}
 
 
 /* ==========================================
-   9. MODIFIER UN PRODUIT
+   11. MODIFIER UN PRODUIT
    ========================================== */
 
 function modifierProduit(id) {
@@ -415,43 +543,62 @@ function modifierProduit(id) {
     const produits = chargerProduits();
 
     const produit = produits.find(function (element) {
+
         return String(element.id) === String(id);
+
     });
 
+
     if (!produit) {
-        afficherMessage("Produit introuvable.", "erreur");
+
+        afficherMessage(
+            "Produit introuvable.",
+            "erreur"
+        );
+
         return;
+
     }
+
 
     champId.value = produit.id;
 
     champCode.value = produit.code || "";
-    champNom.value = produit.nom;
+    champNom.value = produit.nom || "";
     champCategorie.value = produit.categorie || "";
-    champUnite.value = produit.unite;
+    champUnite.value = produit.unite || "";
 
-    champPrixAchat.value = produit.prixAchat;
-    champPrixVente.value = produit.prixVente;
+    champPrixAchat.value = produit.prixAchat ?? 0;
+    champPrixVente.value = produit.prixVente ?? 0;
 
-    champQuantite.value = produit.quantite;
-    champStockMinimum.value = produit.stockMinimum;
+    champQuantite.value = produit.quantite ?? 0;
+    champStockMinimum.value = produit.stockMinimum ?? 5;
 
-    boutonEnregistrer.textContent = "ENREGISTRER LES MODIFICATIONS";
+
+    boutonEnregistrer.textContent =
+        "ENREGISTRER LES MODIFICATIONS";
 
     boutonAnnuler.style.display = "block";
 
-    afficherMessage("Modification du produit sÃ©lectionnÃ©.");
+
+    afficherMessage(
+        "Modification du produit sélectionné."
+    );
+
 
     window.scrollTo({
+
         top: 0,
+
         behavior: "smooth"
+
     });
 
 }
 
 
 /* ==========================================
-   10. SUPPRIMER UN PRODUIT
+   12. SUPPRIMER UN PRODUIT
    ========================================== */
 
 function supprimerProduit(id) {
@@ -460,21 +607,31 @@ function supprimerProduit(id) {
         "Voulez-vous vraiment supprimer ce produit ?"
     );
 
+
     if (!confirmation) {
         return;
     }
 
+
     const produits = chargerProduits();
 
+
     const nouveauxProduits = produits.filter(function (produit) {
+
         return String(produit.id) !== String(id);
+
     });
+
 
     if (!sauvegarderProduits(nouveauxProduits)) {
         return;
     }
 
-    afficherMessage("Produit supprimÃ©.");
+
+    afficherMessage(
+        "Produit supprimé avec succès."
+    );
+
 
     afficherProduits();
 
@@ -482,21 +639,24 @@ function supprimerProduit(id) {
 
 
 /* ==========================================
-   11. HISTORIQUE LOCAL DES MOUVEMENTS
+   13. HISTORIQUE LOCAL DES MOUVEMENTS
    ========================================== */
 
 function enregistrerMouvementLocal(
+
     produitId,
     type,
     quantite,
     ancienneQuantite,
     nouvelleQuantite,
     motif
+
 ) {
 
     const CLE_MOUVEMENTS = "quincaillerie_mouvements";
 
     let mouvements = [];
+
 
     try {
 
@@ -504,13 +664,17 @@ function enregistrerMouvementLocal(
             localStorage.getItem(CLE_MOUVEMENTS) || "[]"
         );
 
+
         if (!Array.isArray(mouvements)) {
             mouvements = [];
         }
 
     } catch (erreur) {
+
         mouvements = [];
+
     }
+
 
     mouvements.push({
 
@@ -527,16 +691,23 @@ function enregistrerMouvementLocal(
 
     });
 
+
     try {
 
         localStorage.setItem(
+
             CLE_MOUVEMENTS,
+
             JSON.stringify(mouvements)
+
         );
 
     } catch (erreur) {
 
-        console.error("Erreur historique stock :", erreur);
+        console.error(
+            "Erreur historique stock :",
+            erreur
+        );
 
     }
 
@@ -544,28 +715,45 @@ function enregistrerMouvementLocal(
 
 
 /* ==========================================
-   12. RECHERCHE
+   14. RECHERCHE
    ========================================== */
 
-recherche.addEventListener("input", afficherProduits);
+if (recherche) {
+
+    recherche.addEventListener(
+        "input",
+        afficherProduits
+    );
+
+}
 
 
 /* ==========================================
-   13. ANNULER UNE MODIFICATION
+   15. ANNULER UNE MODIFICATION
    ========================================== */
 
-boutonAnnuler.addEventListener("click", function () {
+if (boutonAnnuler) {
 
-    reinitialiserFormulaire();
+    boutonAnnuler.addEventListener("click", function () {
 
-});
+        reinitialiserFormulaire();
+
+    });
+
+}
 
 
 /* ==========================================
-   14. INITIALISATION
+   16. INITIALISATION
    ========================================== */
 
 afficherProduits();
 
-console.log("Module Produits initialisÃ©.");
 
+/* EXPORT DES FONCTIONS POUR LES BOUTONS HTML */
+
+window.modifierProduit = modifierProduit;
+window.supprimerProduit = supprimerProduit;
+
+
+console.log("Module Produits initialisé.");

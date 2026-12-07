@@ -1,0 +1,84 @@
+
+/* IDENTITE VISUELLE COMMUNE EMIX MANAGER */
+.emix-brandbar {
+    width: 100%;
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    padding: 10px 5%;
+    gap: 12px;
+    background: #fff;
+    border-bottom: 2px solid #e0b52c;
+    box-shadow: 0 3px 9px rgba(0, 35, 75, .12);
+    position: relative;
+    z-index: 90;
+}
+.emix-brandbar .emix-logo-icon {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    color: #fff;
+    font-size: 27px;
+    font-weight: 900;
+    background: linear-gradient(145deg, #2589d3 0%, #07549a 48%, #032b55 100%);
+    border: 2px solid #e7b928;
+    text-shadow: 2px 3px 3px rgba(0,0,0,.55);
+    box-shadow: 0 4px 7px rgba(0,0,0,.35), inset 1px 1px 3px rgba(255,255,255,.55);
+}
+.emix-brandbar .emix-wordmark {
+    margin: 0;
+    padding: 0;
+    line-height: 1.05;
+    font-family: Arial, sans-serif;
+    font-size: 25px;
+    font-weight: 1000;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+.emix-brandbar .emix-emi {
+    background: linear-gradient(180deg, #9bdcff 0%, #1685d5 35%, #06477e 68%, #b5e5ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 1px 2px 2px rgba(0,35,75,.30);
+}
+.emix-brandbar .emix-x {
+    background: linear-gradient(180deg, #fff5b5 0%, #ffd700 38%, #c58b00 72%, #fff0a0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 1px 2px 2px rgba(100,65,0,.35);
+}
+.emix-brandbar .emix-manager {
+    margin-top: 4px;
+    color: #063b70;
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 1000;
+    letter-spacing: 5px;
+    text-shadow: 1px 2px 2px rgba(0,0,0,.22);
+}
+.emix-brandbar .emix-tagline {
+    margin-top: 5px;
+    color: #425b78;
+    font-size: 10px;
+    letter-spacing: .2px;
+}
+.topbar > .topbar-brand {
+    display: none !important;
+}
+/* Masquer les anciens contrôles de profil dans les pages de services */
+.emix-profile, .emix-profile-menu, .emix-profile-button,
+#emixProfileButton, #emixProfileMenu, #modifierProfil,
+.profile-menu, .profil-menu {
+    display: none !important;
+}
+@media (max-width: 500px) {
+    .emix-brandbar { min-height: 68px; padding: 8px 12px; }
+    .emix-brandbar .emix-logo-icon { width: 43px; height: 43px; flex-basis: 43px; }
+    .emix-brandbar .emix-wordmark { font-size: 22px; }
+}

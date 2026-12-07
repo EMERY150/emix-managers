@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+    <link rel="stylesheet" href="css/branding.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
     <meta name="theme-color" content="#063b70">
@@ -18,6 +19,90 @@
         body {
             margin: 0;
         }
+
+        /* BARRE SUPERIEURE */
+
+        .topbar {
+            position: relative;
+            z-index: 100;
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #ffffff, #b8c9dd);
+            color: #07549a;
+            font-size: 27px;
+            font-weight: 900;
+            text-shadow: 2px 3px 3px rgba(0,0,0,.35);
+            box-shadow: 3px 4px 7px rgba(0,0,0,.3),
+                        inset 1px 1px 3px #ffffff;
+        }
+
+        .topbar-brand h1 {
+            margin: 0;
+            font-size: 25px;
+            font-weight: 1000;
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+
+        /* LOGO EMIX 3D */
+
+        .brand-emi {
+            background: linear-gradient(
+                180deg,
+                #8ed1ff 0%,
+                #1685d5 35%,
+                #06477e 65%,
+                #a6dfff 100%
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 2px 3px 3px rgba(0,35,75,.3);
+        }
+
+        .brand-x {
+            background: linear-gradient(
+                180deg,
+                #fff4a8 0%,
+                #ffd700 35%,
+                #d69b00 65%,
+                #fff0a0 100%
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 2px 3px 3px rgba(100,65,0,.35);
+        }
+
+        .brand-manager {
+            display: block;
+            color: #063b70;
+            font-size: 12px;
+            font-weight: 1000;
+            letter-spacing: 5px;
+            margin-top: 3px;
+            text-shadow: 1px 2px 2px rgba(0,0,0,.25);
+        }
+
+        .topbar-brand .brand-tagline {
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        /* CONTENU */
 
         .report-container {
             width: 95%;
@@ -229,6 +314,10 @@
             margin-top: 5px;
         }
 
+        #messageExportRapport {
+            overflow-wrap: anywhere;
+        }
+
         @media (max-width: 800px) {
             .report-summary {
                 grid-template-columns: repeat(2, 1fr);
@@ -271,14 +360,17 @@
             .report-section {
                 padding: 15px;
             }
+
+            .topbar-brand h1 {
+                font-size: 22px;
+            }
         }
 
         @media print {
             .topbar,
             .report-filter,
             .report-actions,
-            .report-back,
-            .report-shortcuts {
+            .report-back {
                 display: none !important;
             }
 
@@ -323,20 +415,40 @@
 
 <body class="dashboard-body">
 
+    <!-- BARRE SUPERIEURE EMIX -->
+
+    <div class="emix-brandbar" role="banner">
+    <div class="emix-logo-icon" aria-label="Logo EMIX">E</div>
+    <div class="emix-brand-copy">
+        <div class="emix-wordmark"><span class="emix-emi">EMI</span><span class="emix-x">X</span></div>
+        <div class="emix-manager">MANAGER</div>
+        <div class="emix-tagline">Gestion commerciale et financière</div>
+    </div>
+</div>
+
     <header class="topbar">
+
         <div class="topbar-brand">
+
             <div class="logo-icon">E</div>
+
             <div>
-                <h1>EMIX</h1>
-                <span>MANAGER</span>
+                <h1>
+                    <span class="brand-emi">EMI</span><span class="brand-x">X</span>
+                </h1>
+                <span class="brand-manager">MANAGER</span>
+                <span class="brand-tagline">Gestion commerciale et financière</span>
             </div>
+
         </div>
 
         <div class="admin-info">
             <span>Gestion commerciale</span>
-            <div class="admin-avatar">E</div>
         </div>
+
     </header>
+
+    <!-- CONTENU PRINCIPAL -->
 
     <main class="report-container">
 
@@ -345,8 +457,12 @@
         </a>
 
         <div class="report-header">
+
             <div>
-                <div class="report-establishment" id="nomEtablissementRapport">
+
+                <div
+                    class="report-establishment"
+                    id="nomEtablissementRapport">
                     EMIX MANAGER
                 </div>
 
@@ -355,9 +471,11 @@
                 <p>
                     Analyse des activités et des résultats de votre établissement.
                 </p>
+
             </div>
 
             <div class="report-actions">
+
                 <button
                     class="report-btn green"
                     type="button"
@@ -369,23 +487,35 @@
                     class="report-btn secondary"
                     type="button"
                     onclick="exporterRapportPDF()">
-                    📄 Imprimer / Enregistrer en PDF
+                    📄 Exporter le rapport PDF
                 </button>
+
             </div>
+
         </div>
 
+        <!-- FILTRES -->
+
         <section class="report-filter">
+
             <h3>Période du rapport</h3>
 
             <div class="filter-fields">
+
                 <div class="filter-group">
+
                     <label for="dateDebut">Date de début</label>
+
                     <input type="date" id="dateDebut">
+
                 </div>
 
                 <div class="filter-group">
+
                     <label for="dateFin">Date de fin</label>
+
                     <input type="date" id="dateFin">
+
                 </div>
 
                 <button
@@ -394,9 +524,11 @@
                     onclick="genererRapport()">
                     Générer le rapport
                 </button>
+
             </div>
 
             <div class="report-shortcuts">
+
                 <button type="button" onclick="choisirPeriode('jour')">
                     Aujourd'hui
                 </button>
@@ -408,13 +540,24 @@
                 <button type="button" onclick="choisirPeriode('annee')">
                     Cette année
                 </button>
+
             </div>
+
         </section>
 
+        <!-- RESUME -->
+
         <section class="report-section">
+
             <h3 id="titrePeriode">Résumé de la période</h3>
-            <p id="nombreOperations">0 vente enregistrée</p>
+
+            <p id="nombreOperations">
+                0 vente enregistrée
+            </p>
+
         </section>
+
+        <!-- STATISTIQUES -->
 
         <section class="report-summary">
 
@@ -450,11 +593,16 @@
 
         </section>
 
+        <!-- TABLEAU DES VENTES -->
+
         <section class="report-section">
+
             <h3>Détail des ventes</h3>
 
             <div class="report-table-wrapper">
+
                 <table class="report-table">
+
                     <thead>
                         <tr>
                             <th>N° vente</th>
@@ -462,27 +610,37 @@
                             <th>Client</th>
                             <th>Mode</th>
                             <th>Total</th>
-                            <th>Payé</th>
+                            <th>Paiement initial</th>
                             <th>Reste</th>
                         </tr>
                     </thead>
 
                     <tbody id="tableauRapportVentes">
+
                         <tr>
                             <td colspan="7" class="report-empty">
                                 Aucune vente pour cette période.
                             </td>
                         </tr>
+
                     </tbody>
+
                 </table>
+
             </div>
+
         </section>
 
+        <!-- TABLEAU DES REMBOURSEMENTS -->
+
         <section class="report-section">
+
             <h3>Détail des remboursements</h3>
 
             <div class="report-table-wrapper">
+
                 <table class="report-table">
+
                     <thead>
                         <tr>
                             <th>Date</th>
@@ -493,14 +651,19 @@
                     </thead>
 
                     <tbody id="tableauRapportRemboursements">
+
                         <tr>
                             <td colspan="4" class="report-empty">
                                 Aucun remboursement pour cette période.
                             </td>
                         </tr>
+
                     </tbody>
+
                 </table>
+
             </div>
+
         </section>
 
         <p class="report-note" id="noteBenefice">
@@ -510,17 +673,33 @@
             sont affichés séparément des paiements initiaux des ventes.
         </p>
 
+        <!-- MESSAGE EXPORT -->
+
+        <p
+            id="messageExportRapport"
+            role="status"
+            aria-live="polite">
+        </p>
+
+        <!-- PIED DE PAGE -->
+
         <footer class="dashboard-footer">
+
             <p>EMIX MANAGER</p>
+
             <span>Rapports de gestion</span>
+
             <span>Version 1.0.0</span>
+
         </footer>
 
     </main>
 
+    <!-- SCRIPTS -->
+
     <script src="cordova.js"></script>
+    <script src="js/libs/jspdf.umd.min.js"></script>
     <script src="js/rapports.js"></script>
-    <script src="js/profil.js"></script>
 
 </body>
 </html>

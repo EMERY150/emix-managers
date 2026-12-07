@@ -1,76 +1,154 @@
 ﻿
-"use strict";
-
-/* =====================================================
+/* =========================================================
    EMIX MANAGER
-   PROFIL DU CREATEUR
-   VERSION FINALE SANS MODIFICATION
-===================================================== */
+   GESTION DU PROFIL UTILISATEUR
+   Version : 3.0
+   Compatible avec le menu existant de produits.html
+   Stockage : localStorage
+   ========================================================= */
 
 (function () {
+    "use strict";
 
     const CLE_PROFIL = "emix_profil";
 
+    /* =====================================================
+       ELEMENTS HTML
+       ===================================================== */
+
+    const boutonProfil = document.getElementById(
+        "emixProfileButton"
+    );
+
+    const menuProfil = document.getElementById(
+        "emixProfileMenu"
+    );
+
+    const boutonModifier = document.getElementById(
+        "modifierProfil"
+    );
+
+    const elementNom = document.querySelector(
+        ".profil-nom"
+    );
+
+    const elementEmail = document.querySelector(
+        ".profil-email"
+    );
+
+    const elementTelephone = document.querySelector(
+        ".profil-telephone"
+    );
+
+    const elementAvatar = document.querySelector(
+        ".emix-profile-avatar"
+    );
+
+    /* =====================================================
+       VERIFICATION
+       ===================================================== */
+
+    if (!boutonProfil || !menuProfil) {
+        console.warn(
+            "EMIX PROFIL : éléments HTML introuvables."
+        );
+        return;
+    }
+
+    /* =====================================================
+       PROFIL PAR DEFAUT
+       ===================================================== */
+
     const PROFIL_DEFAUT = {
-        nom: "NIYOMUKIZA EMERY",
-        email: "emeryniyomukiza8@gmail.com",
-        telephone: "68389102"
+        nom: elementNom
+            ? elementNom.textContent.trim()
+            : "NIYOMUKIZA EMERY",
+
+        email: elementEmail
+            ? elementEmail.textContent
+                .replace(/^E-mail\s*:\s*/i, "")
+                .trim()
+            : "",
+
+        telephone: elementTelephone
+            ? elementTelephone.textContent
+                .replace(/^Téléphone\s*:\s*/i, "")
+                .trim()
+            : "",
+
+        fonction: "Administrateur"
     };
 
-    /* =================================================
-       LECTURE DES INFORMATIONS
-    ================================================= */
+    /* =====================================================
+       CHARGER LE PROFIL
+       ===================================================== */
 
-    function lireProfil() {
-
+    function chargerProfil() {
         try {
-
             const donnees = localStorage.getItem(CLE_PROFIL);
 
             if (!donnees) {
-
-                localStorage.setItem(
-                    CLE_PROFIL,
-                    JSON.stringify(PROFIL_DEFAUT)
-                );
-
                 return { ...PROFIL_DEFAUT };
             }
 
             const profil = JSON.parse(donnees);
 
+            if (
+                !profil ||
+                typeof profil !== "object" ||
+                Array.isArray(profil)
+            ) {
+                return { ...PROFIL_DEFAUT };
+            }
+
             return {
-                nom: profil.nom || PROFIL_DEFAUT.nom,
-                email: profil.email || PROFIL_DEFAUT.email,
-                telephone: profil.telephone || PROFIL_DEFAUT.telephone
+                ...PROFIL_DEFAUT,
+                ...profil
             };
 
         } catch (erreur) {
-
-            console.error("Erreur de lecture du profil :", erreur);
+            console.error(
+                "Erreur chargement profil :",
+                erreur
+            );
 
             return { ...PROFIL_DEFAUT };
         }
     }
 
-    /* =================================================
-       TROUVER LA BARRE SUPERIEURE
-    ================================================= */
+    /* =====================================================
+       SAUVEGARDER LE PROFIL
+       ===================================================== */
 
-    function trouverBarre() {
+    function sauvegarderProfil(profil) {
+        try {
+            localStorage.setItem(
+                CLE_PROFIL,
+                JSON.stringify(profil)
+            );
 
-        return document.querySelector(
-            ".topbar, .dette-header, .history-header"
-        );
+            return true;
+
+        } catch (erreur) {
+            console.error(
+                "Erreur sauvegarde profil :",
+                erreur
+            );
+
+            alert(
+                "Impossible d'enregistrer les modifications."
+            );
+
+            return false;
+        }
     }
 
-    /* =================================================
-       GENERER LES INITIALES
-    ================================================= */
+    /* =====================================================
+       CALCULER LES INITIALES
+       ===================================================== */
 
     function obtenirInitiales(nom) {
-
-        return nom
+        return String(nom || "EMIX")
             .trim()
             .split(/\s+/)
             .slice(0, 2)
@@ -80,313 +158,211 @@
             .join("");
     }
 
-    /* =================================================
-       SUPPRIMER LES ANCIENS ELEMENTS DE MODIFICATION
-    ================================================= */
+    /* =====================================================
+       AFFICHER LE PROFIL
+       ===================================================== */
 
-    function supprimerAnciensElements() {
+    function afficherProfil() {
+        const profil = chargerProfil();
 
-        document.querySelectorAll(
-            "#modifierProfil, " +
-            ".emix-profile-actions, " +
-            "#emixProfilModal, " +
-            ".emix-profil-modal"
-        ).forEach(function (element) {
+        if (elementNom) {
+            elementNom.textContent = profil.nom;
+        }
 
-            element.remove();
+        if (elementEmail) {
+            elementEmail.textContent =
+                "E-mail : " + profil.email;
+        }
 
-        });
+        if (elementTelephone) {
+            elementTelephone.textContent =
+                "Téléphone : " + profil.telephone;
+        }
+
+        if (elementAvatar) {
+            elementAvatar.textContent =
+                obtenirInitiales(profil.nom);
+        }
+
+        const nomBouton = boutonProfil.querySelector(
+            ".emix-profile-name"
+        );
+
+        if (nomBouton) {
+            nomBouton.textContent = profil.nom;
+        }
     }
 
-    /* =================================================
-       CREER LE MENU DU PROFIL
-    ================================================= */
-
-    function creerMenu() {
-
-        const barre = trouverBarre();
-
-        if (!barre) {
-
-            console.warn(
-                "EMIX MANAGER : barre supérieure introuvable."
-            );
-
-            return;
-        }
-
-        supprimerAnciensElements();
-
-        const boutonExistant =
-            document.getElementById("emixProfileButton");
-
-        const menuExistant =
-            document.getElementById("emixProfileMenu");
-
-        /* Si le menu existe déjà, actualiser ses informations */
-
-        if (boutonExistant && menuExistant) {
-
-            actualiserAffichage();
-
-            return;
-        }
-
-        /* Supprimer les anciens éléments incomplets */
-
-        if (boutonExistant) {
-            boutonExistant.remove();
-        }
-
-        if (menuExistant) {
-            menuExistant.remove();
-        }
-
-        /* Créer la zone du profil */
-
-        let actions = barre.querySelector(".topbar-actions");
-
-        if (!actions) {
-
-            actions = document.createElement("div");
-
-            actions.className = "topbar-actions";
-
-            barre.appendChild(actions);
-        }
-
-        let profil = actions.querySelector(".emix-profile");
-
-        if (!profil) {
-
-            profil = document.createElement("div");
-
-            profil.className = "emix-profile";
-
-            profil.innerHTML = `
-
-                <button
-                    type="button"
-                    class="emix-profile-button"
-                    id="emixProfileButton"
-                    aria-expanded="false"
-                    aria-label="Afficher le profil du créateur">
-
-                    <span class="emix-profile-avatar">
-
-                        <svg
-                            width="23"
-                            height="23"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round">
-
-                            <circle cx="12" cy="8" r="4"></circle>
-
-                            <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path>
-
-                        </svg>
-
-                    </span>
-
-                    <span class="profile-arrow">▼</span>
-
-                </button>
-
-                <div
-                    class="emix-profile-menu"
-                    id="emixProfileMenu">
-
-                    <div class="emix-profile-header">
-
-                        <div class="profile-large-avatar">
-                            NE
-                        </div>
-
-                        <strong class="profil-nom"></strong>
-
-                        <span class="profil-fonction">
-                            Créateur et développeur de EMIX MANAGER
-                        </span>
-
-                    </div>
-
-                    <div class="emix-profile-details">
-
-                        <div class="emix-profile-detail profil-email"></div>
-
-                        <div class="emix-profile-detail profil-telephone"></div>
-
-                    </div>
-
-                </div>
-
-            `;
-
-            actions.appendChild(profil);
-        }
-
-        actualiserAffichage();
-    }
-
-    /* =================================================
-       ACTUALISER LES INFORMATIONS
-    ================================================= */
-
-    function actualiserAffichage() {
-
-        const profil = lireProfil();
-
-        document.querySelectorAll(".profil-nom").forEach(function (element) {
-
-            element.textContent = profil.nom;
-
-        });
-
-        document.querySelectorAll(".profil-email").forEach(function (element) {
-
-            element.textContent = "E-mail : " + profil.email;
-
-        });
-
-        document.querySelectorAll(".profil-telephone").forEach(function (element) {
-
-            element.textContent = "Téléphone : " + profil.telephone;
-
-        });
-
-        document.querySelectorAll(".profile-large-avatar").forEach(function (element) {
-
-            element.textContent = obtenirInitiales(profil.nom);
-
-        });
-    }
-
-    /* =================================================
-       OUVRIR / FERMER LE MENU
-    ================================================= */
-
-    function basculerMenu() {
-
-        const menu =
-            document.getElementById("emixProfileMenu");
-
-        const bouton =
-            document.getElementById("emixProfileButton");
-
-        if (!menu || !bouton) {
-            return;
-        }
-
-        const ouvert = menu.classList.contains("active");
-
-        menu.classList.toggle("active", !ouvert);
-
-        bouton.setAttribute(
+    /* =====================================================
+       OUVRIR LE MENU
+       ===================================================== */
+
+    function ouvrirMenu() {
+        menuProfil.classList.add("active");
+        menuProfil.style.display = "block";
+
+        boutonProfil.setAttribute(
             "aria-expanded",
-            String(!ouvert)
+            "true"
         );
     }
 
-    /* =================================================
+    /* =====================================================
        FERMER LE MENU
-    ================================================= */
+       ===================================================== */
 
     function fermerMenu() {
+        menuProfil.classList.remove("active");
+        menuProfil.style.display = "none";
 
-        const menu =
-            document.getElementById("emixProfileMenu");
+        boutonProfil.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+    }
 
-        const bouton =
-            document.getElementById("emixProfileButton");
+    /* =====================================================
+       BASCULER LE MENU
+       ===================================================== */
 
-        if (menu) {
+    function basculerMenu() {
+        const estOuvert =
+            menuProfil.style.display === "block";
 
-            menu.classList.remove("active");
-
-        }
-
-        if (bouton) {
-
-            bouton.setAttribute(
-                "aria-expanded",
-                "false"
-            );
-
+        if (estOuvert) {
+            fermerMenu();
+        } else {
+            afficherProfil();
+            ouvrirMenu();
         }
     }
 
-    /* =================================================
-       GESTION DES CLICS
-    ================================================= */
+    /* =====================================================
+       MODIFIER LE PROFIL
+       ===================================================== */
 
-    document.addEventListener("click", function (event) {
+    function modifierProfil() {
+        const profil = chargerProfil();
 
-        const bouton = event.target.closest(
-            "#emixProfileButton"
+        const nouveauNom = prompt(
+            "Entrez votre nom complet :",
+            profil.nom
         );
 
-        const conteneur = document.querySelector(
-            ".emix-profile"
-        );
-
-        if (bouton) {
-
-            event.preventDefault();
-
-            basculerMenu();
-
+        if (nouveauNom === null) {
             return;
         }
 
-        if (
-            conteneur &&
-            !conteneur.contains(event.target)
-        ) {
-
-            fermerMenu();
-
-        }
-    });
-
-    /* =================================================
-       FERMER AVEC LA TOUCHE ECHAP
-    ================================================= */
-
-    document.addEventListener("keydown", function (event) {
-
-        if (event.key === "Escape") {
-
-            fermerMenu();
-
+        if (!nouveauNom.trim()) {
+            alert("Le nom ne peut pas être vide.");
+            return;
         }
 
-    });
-
-    /* =================================================
-       INITIALISATION
-    ================================================= */
-
-    function initialiserProfil() {
-
-        creerMenu();
-
-    }
-
-    if (document.readyState === "loading") {
-
-        document.addEventListener(
-            "DOMContentLoaded",
-            initialiserProfil
+        const nouvelEmail = prompt(
+            "Entrez votre adresse e-mail :",
+            profil.email
         );
 
-    } else {
+        if (nouvelEmail === null) {
+            return;
+        }
 
-        initialiserProfil();
+        const nouveauTelephone = prompt(
+            "Entrez votre numéro de téléphone :",
+            profil.telephone
+        );
 
+        if (nouveauTelephone === null) {
+            return;
+        }
+
+        profil.nom = nouveauNom.trim();
+        profil.email = nouvelEmail.trim();
+        profil.telephone = nouveauTelephone.trim();
+
+        if (!sauvegarderProfil(profil)) {
+            return;
+        }
+
+        afficherProfil();
+
+        alert(
+            "Votre profil a été modifié avec succès."
+        );
     }
+
+    /* =====================================================
+       EVENEMENT : BOUTON PROFIL
+       ===================================================== */
+
+    boutonProfil.addEventListener(
+        "click",
+        function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            basculerMenu();
+        }
+    );
+
+    /* =====================================================
+       EVENEMENT : MODIFIER LE PROFIL
+       ===================================================== */
+
+    if (boutonModifier) {
+        boutonModifier.addEventListener(
+            "click",
+            function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                modifierProfil();
+            }
+        );
+    }
+
+    /* =====================================================
+       FERMER EN CLIQUANT A L'EXTERIEUR
+       ===================================================== */
+
+    document.addEventListener(
+        "click",
+        function (event) {
+            const conteneur = boutonProfil.closest(
+                ".emix-profile"
+            );
+
+            if (
+                conteneur &&
+                !conteneur.contains(event.target)
+            ) {
+                fermerMenu();
+            }
+        }
+    );
+
+    /* =====================================================
+       FERMER AVEC LA TOUCHE ECHAP
+       ===================================================== */
+
+    document.addEventListener(
+        "keydown",
+        function (event) {
+            if (event.key === "Escape") {
+                fermerMenu();
+            }
+        }
+    );
+
+    /* =====================================================
+       INITIALISATION
+       ===================================================== */
+
+    afficherProfil();
+    fermerMenu();
+
+    console.log(
+        "EMIX MANAGER : profil initialisé correctement."
+    );
 
 })();
