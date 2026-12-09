@@ -1,32 +1,25 @@
 ﻿
-      - name: Installer Android SDK 36
-        script: |
-          set -e
+workflows:
+  android-workflow:
+    name: EMIX MANAGER Android
+    max_build_duration: 60
 
-          export ANDROID_HOME="$ANDROID_SDK_ROOT"
-          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+    environment:
+      node: 22
+      java: 17
 
-          echo "Android SDK : $ANDROID_SDK_ROOT"
+    scripts:
+      - name: Installer Cordova
+        script: npm install -g cordova@13.0.0
 
-          if [ ! -d "$ANDROID_HOME/platforms/android-36" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+      - name: Installer les dependances
+        script: npm install
 
-            SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+      - name: Ajouter Android
+        script: cordova platform add android@15.0.0
 
-            if [ ! -x "$SDKMANAGER" ]; then
-              SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager 2>/dev/null | head -n 1)
-            fi
+      - name: Construire APK Android
+        script: cordova build android --debug
 
-            if [ ! -x "$SDKMANAGER" ]; then
-              echo "ERREUR : sdkmanager introuvable."
-              echo "Contenu du dossier cmdline-tools :"
-              ls -la "$ANDROID_HOME/cmdline-tools" || true
-              exit 1
-            fi
-
-            yes | "$SDKMANAGER" --licenses || true
-
-            "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
-
-          else
-            echo "Android SDK 36 déjà installé."
-          fi
+    artifacts:
+      - platforms/android/app/build/outputs/apk/debug/app-debug.apk
