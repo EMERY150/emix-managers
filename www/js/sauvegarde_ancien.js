@@ -2,7 +2,7 @@
 "use strict";
 
 // ======================================================
-// EMIX MANAGER
+// EMIX
 // SAUVEGARDE ET RESTAURATION
 // Compatible navigateur et Cordova Android
 // ======================================================
@@ -55,7 +55,7 @@ function initialiserSauvegarde() {
         );
     }
 
-    console.log("EMIX MANAGER : sauvegarde initialisée.");
+    console.log("EMIX : sauvegarde initialisée.");
 }
 
 // ======================================================
@@ -123,7 +123,7 @@ function preparerSauvegarde() {
     });
 
     return {
-        application: "EMIX MANAGER",
+        application: "EMIX",
         applicationCompatible: "QUINCAILLERIE MANAGER",
         version: 1,
         dateSauvegarde: new Date().toISOString(),
@@ -342,7 +342,7 @@ function partagerFichierAndroid(chemin, nomFichier) {
     }
 
     social.share(
-        "Sauvegarde EMIX MANAGER",
+        "Sauvegarde EMIX",
         nomFichier,
         chemin,
         null,
@@ -428,7 +428,7 @@ function validerSauvegarde(objet) {
     }
 
     const applicationValide =
-        objet.application === "EMIX MANAGER" ||
+        objet.application === "EMIX" || objet.application === "EMIX" ||
         objet.application === "QUINCAILLERIE MANAGER";
 
     if (!applicationValide) {
@@ -554,7 +554,7 @@ async function restaurerSauvegarde() {
         input.value = "";
 
         afficherMessage(
-            "Restauration réussie. Fermez puis rouvrez EMIX MANAGER " +
+            "Restauration réussie. Fermez puis rouvrez EMIX " +
             "pour actualiser les données.",
             "success"
         );

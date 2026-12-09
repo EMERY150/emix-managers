@@ -1,6 +1,6 @@
 
 /* ==========================================
-   EMIX MANAGER
+   EMIX
    MODULE DE GESTION DES PRODUITS
    Stockage : localStorage
    ========================================== */

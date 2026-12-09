@@ -1,6 +1,6 @@
 ﻿
 /* =========================================================
-   EMIX MANAGER
+   EMIX
    GESTION DU PROFIL UTILISATEUR
    Version : 3.0
    Compatible avec le menu existant de produits.html
@@ -362,7 +362,7 @@
     fermerMenu();
 
     console.log(
-        "EMIX MANAGER : profil initialisé correctement."
+        "EMIX : profil initialisé correctement."
     );
 
 })();

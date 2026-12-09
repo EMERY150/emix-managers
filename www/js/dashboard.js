@@ -2,7 +2,7 @@
 "use strict";
 
 /* ============================================
-   EMIX MANAGER
+   EMIX
    TABLEAU DE BORD - DASHBOARD.JS
    ============================================ */
 
@@ -72,7 +72,7 @@ function lireDonnees(cle) {
     } catch (erreur) {
 
         console.error(
-            "EMIX MANAGER - Erreur de lecture :",
+            "EMIX - Erreur de lecture :",
             cle,
             erreur
         );
@@ -477,5 +477,5 @@ function actualiserDashboard() {
 
 /* ============================================
    FIN DU FICHIER
-   EMIX MANAGER
+   EMIX
    ============================================ */

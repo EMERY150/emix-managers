@@ -1,20 +1,214 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#123B73">
-<title>Factures proforma - EMIX MANAGER</title>
-<link rel="stylesheet" href="css/branding.css"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/emix-theme-force.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123B73">
+
+<title>Factures proforma - EMIX</title>
+
+<link rel="stylesheet" href="css/branding.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/emix-theme-force.css">
+    <link rel="stylesheet" href="css/emix-pro.css?v=1">
+
 <style>
-*{box-sizing:border-box}.page{max-width:1100px;margin:22px auto;padding:15px}.card{background:#fff;border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 4px 16px #123b7314;border-top:4px solid #f5c928}.card h2{color:#123b73;margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.field label{display:block;font-weight:600;color:#123b73;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font-size:15px}.items{width:100%;border-collapse:collapse;margin-top:12px}.items th,.items td{border:1px solid #b8c2ce;padding:7px}.items th{background:#edf3fa;color:#123b73}.items input{width:100%;min-width:65px;padding:8px;border:1px solid #d1d9e2;border-radius:5px}.qte-fields{display:grid;gap:5px;min-width:145px}.qte-fields label{font-size:11px;color:#123b73;font-weight:600}.qte-fields strong{font-size:12px;color:#123b73}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.btn{border:0;border-radius:7px;padding:12px 17px;font-weight:bold;cursor:pointer;background:#123b73;color:white}.btn.gold{background:#f5c928;color:#123b73}.btn.danger{background:#b42318;color:#fff}.muted{color:#64748b;font-size:13px}.total{text-align:right;line-height:1.9;font-weight:bold}.total strong{color:#123b73}.history-row{padding:10px;border-bottom:1px solid #e5eaf0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-</style></head><body class="dashboard-body">
-<div class="emix-brandbar" role="banner"><div class="emix-logo-icon">E</div><div class="emix-brand-copy"><div class="emix-wordmark"><span class="emix-emi">EMI</span><span class="emix-x">X</span></div><div class="emix-manager">MANAGER</div><div class="emix-tagline">Factures proforma</div></div></div>
+*{box-sizing:border-box}
+.page{max-width:1100px;margin:22px auto;padding:15px}
+.card{background:#fff;border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 4px 16px #123b7314;border-top:4px solid #f5c928}
+.card h2{color:#123b73;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.field label{display:block;font-weight:600;color:#123b73;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font-size:15px}
+.items{width:100%;border-collapse:collapse;margin-top:12px}
+.items th,.items td{border:1px solid #b8c2ce;padding:7px}
+.items th{background:#edf3fa;color:#123b73}
+.items input{width:100%;min-width:65px;padding:8px;border:1px solid #d1d9e2;border-radius:5px}
+.qte-fields{display:grid;gap:5px;min-width:145px}
+.qte-fields label{font-size:11px;color:#123b73;font-weight:600}
+.qte-fields strong{font-size:12px;color:#123b73}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.btn{border:0;border-radius:7px;padding:12px 17px;font-weight:bold;cursor:pointer;background:#123b73;color:white}
+.btn.gold{background:#f5c928;color:#123b73}
+.btn.danger{background:#b42318;color:#fff}
+.muted{color:#64748b;font-size:13px}
+.total{text-align:right;line-height:1.9;font-weight:bold}
+.total strong{color:#123b73}
+.history-row{padding:10px;border-bottom:1px solid #e5eaf0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.historique-item{padding:10px;border-bottom:1px solid #e5eaf0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.historique-item button{border:0;border-radius:6px;padding:7px 14px;background:#123b73;color:#fff;font-weight:bold;cursor:pointer}
+.btn-supprimer{border:0;border-radius:6px;padding:7px 11px;background:#b42318;color:#fff;font-weight:bold;cursor:pointer}
+.items th,.items td{border:1px solid #7d8fa6!important}
+.items td:first-child,.items th:first-child{border-right:2px solid #123b73!important;text-align:center;width:46px}
+.items td.montant-ligne{text-align:right;white-space:nowrap;font-weight:600}
+</style>
+</head>
+
+<body class="dashboard-body">
+
+<div class="emix-brandbar" role="banner">
+    <div class="emix-logo-icon">E</div>
+    <div class="emix-brand-copy">
+        <div class="emix-wordmark"><span class="emix-emi">EMI</span><span class="emix-x">X</span></div>
+        <div class="emix-tagline">Factures proforma</div>
+    </div>
+</div>
+
 <main class="page">
-<section class="card"><h2>Nouvelle facture proforma</h2><div class="grid">
-<div class="field"><label>Numéro proforma</label><input id="numero" readonly></div><div class="field"><label>Date</label><input id="dateDoc" type="date"></div><div class="field"><label>Client</label><input id="client" placeholder="Nom du client"></div><div class="field"><label>Lieu</label><input id="lieu" placeholder="Ex. CANKUZO"></div>
-</div><p class="muted">Les informations de l'établissement, le NIF, le RC, l'adresse, le téléphone et la TVA proviennent des Paramètres.</p></section>
-<section class="card"><h2>Désignations</h2><div style="overflow-x:auto"><table class="items"><thead><tr><th>N°</th><th>Désignation</th><th>Qté par jour</th><th>Quantité totale</th><th>P U<br><small>(à saisir)</small></th><th>PVTHTA</th><th></th></tr></thead><tbody id="lignes"></tbody></table></div><p class="muted">Qté par jour, quantité totale et prix unitaire sont trois champs indépendants à saisir manuellement. Seul le PVTHTA est calculé automatiquement.</p><div class="actions"><button class="btn gold" id="ajouter" type="button">+ Ajouter une ligne</button></div>
-<div class="total"><div>PVTHTVA : <strong id="ht">0 FBu</strong></div><div>TVA : <strong id="tva">0 FBu</strong></div><div>PVT : <strong id="ttc">0 FBu</strong></div></div>
+
+<section class="card">
+    <h2>Nouvelle facture proforma</h2>
+
+    <div class="grid">
+        <div class="field">
+            <label>Numéro proforma</label>
+            <input id="numero" placeholder="Laisser vide = espace vide sur le PDF">
+        </div>
+
+        <div class="field">
+            <label>Date</label>
+            <input id="dateDoc" type="date">
+        </div>
+
+        <div class="field">
+            <label>Client</label>
+            <input id="client" placeholder="Nom du client">
+        </div>
+
+        <div class="field">
+            <label>Lieu</label>
+            <input id="lieu" placeholder="Ex. CANKUZO">
+        </div>
+
+        <div class="field">
+            <label>Dernière ligne : POUR …</label>
+            <input id="pour" placeholder="Ex. AGORA HOTEL CENTER">
+        </div>
+    </div>
+
+    <p class="muted">
+        Les informations de l'établissement, le NIF, le RC,
+        l'adresse, le téléphone et la TVA proviennent des Paramètres.
+    </p>
 </section>
-<section class="card"><div class="grid"><div class="field"><label>Taux TVA (%)</label><input id="tauxTva" type="number" min="0" max="100" step="0.01"></div><div class="field"><label>Assujetti à la TVA</label><select id="assujetti"><option value="oui">OUI</option><option value="non">NON</option></select></div></div><div class="actions"><button class="btn" id="generer">Générer le PDF A4</button><button class="btn gold" id="enregistrer">Enregistrer la proforma</button><a class="btn gold" href="dashboard.html" style="text-decoration:none">Retour</a></div><p id="message" class="muted" aria-live="polite"></p></section>
-<section class="card"><h2>Historique des proformas</h2><div id="historique"></div></section>
-</main><script src="js/libs/jspdf.umd.min.js"></script><script src="js/proforma.js"></script></body></html>
+
+<section class="card">
+    <h2>Désignations</h2>
+
+    <div style="overflow-x:auto">
+        <table class="items">
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>Désignation</th>
+                    <th>Qté par jour</th>
+                    <th>Quantité totale</th>
+                    <th>P U<br><small>(à saisir)</small></th>
+                    <th>PVTHTA</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody id="lignes"></tbody>
+        </table>
+    </div>
+
+    <p class="muted">
+        Maximum 8 lignes. Qté par jour, quantité totale et prix unitaire sont trois
+        champs indépendants à saisir manuellement.
+        Seul le PVTHTA est calculé automatiquement.
+    </p>
+
+    <div class="actions">
+        <button class="btn gold" id="ajouter" type="button">
+            + Ajouter une ligne
+        </button>
+    </div>
+
+    <div class="total">
+        <div>PVTHTVA : <strong id="ht">0 FBu</strong></div>
+        <div>TVA : <strong id="tva">0 FBu</strong></div>
+        <div>PVT : <strong id="ttc">0 FBu</strong></div>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Signature / cachet <small class="muted">(facultatif)</small></h2>
+
+    <p class="muted">
+        Importez une image PNG ou JPG de votre signature ou cachet.
+        Elle sera placée sous la ligne « POUR … » sur le PDF.
+    </p>
+
+    <div class="actions">
+        <input id="fichierSignature" type="file" accept="image/png,image/jpeg">
+        <button class="btn danger" id="retirerSignature" type="button" style="display:none">
+            Retirer l'image
+        </button>
+    </div>
+
+    <img id="apercuSignature" alt="Aperçu de la signature"
+         style="display:none;max-height:90px;margin-top:10px;border:1px dashed #cbd5e1;padding:4px">
+
+    <label style="display:block;margin-top:10px;font-weight:600;color:#123b73">
+        <input type="checkbox" id="avecSignature" checked disabled>
+        Inclure la signature sur le PDF
+    </label>
+</section>
+
+<section class="card">
+
+    <div class="grid">
+        <div class="field">
+            <label>Taux TVA (%)</label>
+            <input id="tauxTva" type="number" min="0" max="100" step="0.01">
+        </div>
+
+        <div class="field">
+            <label>Assujetti à la TVA</label>
+            <select id="assujetti">
+                <option value="oui">OUI</option>
+                <option value="non">NON</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="btn" id="generer">
+            Générer le PDF A4
+        </button>
+
+        <button class="btn gold" id="enregistrer">
+            Enregistrer la proforma
+        </button>
+
+        <button class="btn" id="nouvelle" type="button">
+            Nouvelle proforma
+        </button>
+
+        <a class="btn gold" href="dashboard.html" style="text-decoration:none">
+            Retour
+        </a>
+    </div>
+
+    <p id="message" class="muted" aria-live="polite"></p>
+    <p class="muted" id="versionProforma">Version proforma : 8 déc. 2026 – g (tableau 8 lignes + signature)</p>
+</section>
+
+<section class="card">
+    <h2>Historique des proformas</h2>
+    <div id="historique"></div>
+</section>
+
+</main>
+
+<!-- Bibliothèques PDF -->
+<script src="js/libs/jspdf.umd.min.js"></script>
+<script src="js/libs/pdf-lib.min.js"></script>
+
+<!-- Application -->
+<script src="js/proforma.js?v=20261208g"></script>
+
+</body>
+</html>

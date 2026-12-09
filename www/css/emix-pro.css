@@ -1,0 +1,159 @@
+/* =========================================================
+   EMIX - HABILLAGE PROFESSIONNEL
+   Bleu marine - Jaune or - Blanc
+   Couche visuelle uniquement (aucun comportement modifié)
+========================================================= */
+:root{
+  --pro-navy:#052a55;
+  --pro-navy2:#073a76;
+  --pro-blue:#0b5aa8;
+  --pro-sky:#e9f1fb;
+  --pro-gold:#f5b800;
+  --pro-gold-soft:#fff6d6;
+  --pro-ink:#1c2f46;
+  --pro-muted:#5f7288;
+  --pro-line:#d6e1ee;
+  --pro-shadow:0 6px 20px rgba(5,42,85,.09);
+  --pro-shadow-lg:0 14px 34px rgba(5,42,85,.16);
+}
+
+body,body.dashboard-body{
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important;
+  background:linear-gradient(180deg,#e9f1fb 0,#f6f9fd 340px,#fff 100%) fixed!important;
+  color:var(--pro-ink)!important;
+}
+
+/* ---------- Bandeau de marque : marine + filet or ---------- */
+.emix-brandbar{
+  min-height:84px!important;
+  background:linear-gradient(105deg,#041f45 0%,#052a55 45%,#0b5aa8 100%)!important;
+  border-bottom:4px solid var(--pro-gold)!important;
+  box-shadow:0 6px 20px rgba(5,42,85,.30)!important;
+}
+.emix-brandbar .emix-logo-icon{
+  width:50px!important;height:50px!important;flex:0 0 50px!important;
+  background:linear-gradient(145deg,#ffe27a,#f5b800 60%,#d99a00)!important;
+  color:var(--pro-navy)!important;
+  border:2px solid #fff!important;border-radius:13px!important;
+  text-shadow:none!important;font-weight:900!important;font-size:29px!important;
+  box-shadow:0 4px 10px rgba(0,0,0,.35)!important;
+}
+.emix-brandbar .emix-wordmark{
+  font-size:30px!important;letter-spacing:3px!important;font-weight:900!important;
+  display:flex!important;align-items:baseline;gap:0!important;line-height:1!important;
+}
+.emix-brandbar .emix-emi{
+  background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  text-shadow:0 2px 4px rgba(0,0,0,.35)!important;
+}
+.emix-brandbar .emix-x{
+  background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;
+  color:var(--pro-gold)!important;-webkit-text-fill-color:var(--pro-gold)!important;
+  text-shadow:0 2px 4px rgba(0,0,0,.35)!important;
+}
+.emix-brandbar .emix-tagline{
+  color:#cfe0f6!important;font-size:12px!important;letter-spacing:.6px!important;
+  margin-top:6px!important;text-transform:uppercase;
+}
+
+/* barres sans contenu : masquées */
+.topbar:not(:has(a,button,input,select)){display:none!important}
+
+/* Barre de page avec bouton RETOUR */
+.topbar{
+  background:#fff!important;border-bottom:1px solid var(--pro-line)!important;
+  box-shadow:0 2px 8px rgba(5,42,85,.06)!important;
+}
+
+/* ---------- Titres ---------- */
+h1,h2,h3{color:var(--pro-navy)!important;letter-spacing:.1px}
+.card>h2,.parametres-card>h2,.settings-card>h2,.backup-card>h2,.panel>h2,
+main section>h2,main h2.page-title{
+  position:relative;padding-bottom:10px;margin-bottom:16px;
+}
+.card>h2::after,.parametres-card>h2::after,.settings-card>h2::after,.backup-card>h2::after,
+.panel>h2::after,main section>h2::after{
+  content:"";position:absolute;left:0;bottom:0;width:52px;height:4px;border-radius:3px;
+  background:var(--pro-gold);
+}
+
+/* ---------- Cartes ---------- */
+.card,.parametres-card,.settings-card,.backup-card,.panel,.report-card,.section-card{
+  background:linear-gradient(var(--pro-navy2),var(--pro-navy2)) top/100% 4px no-repeat,#fff!important;
+  border:1px solid var(--pro-line)!important;border-radius:14px!important;
+  box-shadow:var(--pro-shadow)!important;
+}
+.module-card{
+  background:linear-gradient(var(--pro-navy2),var(--pro-navy2)) top/100% 4px no-repeat,#fff!important;
+  border-radius:14px!important;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important;
+}
+.module-card:hover{
+  transform:translateY(-4px);
+  background:linear-gradient(var(--pro-gold),var(--pro-gold)) top/100% 4px no-repeat,#fff!important;
+  box-shadow:var(--pro-shadow-lg)!important;
+}
+.module-card .module-icon{
+  background:linear-gradient(145deg,#eaf2fc,#d7e6f8)!important;
+  border:2px solid #fff;box-shadow:0 3px 8px rgba(5,42,85,.12);
+}
+.module-card:hover .module-icon{background:linear-gradient(145deg,#fff1b8,#ffd75a)!important}
+.module-card h3{color:var(--pro-navy)!important}
+
+/* ---------- Formulaires ---------- */
+label{color:#2a4262!important;font-weight:600!important;letter-spacing:.2px}
+input,select,textarea{
+  border:1.5px solid #c3d3e6!important;border-radius:10px!important;background:#fff!important;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--pro-gold)!important;
+  box-shadow:0 0 0 3px rgba(245,184,0,.28)!important;
+}
+
+/* ---------- Boutons ---------- */
+button,.btn,.return-link,.backup-retour,.history-btn{
+  border-radius:10px!important;font-weight:700!important;letter-spacing:.2px;
+}
+button:not(.btn-secondary):not(.btn-cancel):not(.btn-danger):not(.btn-delete):not(.danger):not(.btn-supprimer),
+.btn:not(.gold):not(.danger),.return-link,button[type=submit],input[type=submit]{
+  background:linear-gradient(135deg,#0b5aa8,#052a55)!important;color:#fff!important;
+  border:1px solid #052a55!important;box-shadow:0 3px 9px rgba(5,42,85,.22)!important;
+}
+.btn.gold,.btn-warning,.btn-yellow,#generer{
+  background:linear-gradient(135deg,#ffe27a,#f5b800)!important;color:var(--pro-navy)!important;
+  border:1px solid #d9a200!important;box-shadow:0 3px 9px rgba(217,162,0,.35)!important;
+}
+.btn.danger,.btn-danger,.btn-supprimer,button.danger{
+  background:#fff!important;color:#b42318!important;border:1.5px solid #e6a8a2!important;box-shadow:none!important;
+}
+.btn.danger:hover,.btn-danger:hover,.btn-supprimer:hover{background:#b42318!important;color:#fff!important}
+
+/* ---------- Tableaux ---------- */
+table{border:1px solid var(--pro-line)!important;border-radius:12px!important;box-shadow:var(--pro-shadow)}
+thead th,table thead th{
+  background:linear-gradient(135deg,#0b5aa8,#052a55)!important;color:#fff!important;
+  border-bottom:3px solid var(--pro-gold)!important;font-weight:700!important;
+  letter-spacing:.3px;text-transform:none;
+}
+tbody tr:nth-child(even){background:#f3f7fc!important}
+tbody tr:hover{background:var(--pro-gold-soft)!important}
+
+/* ---------- Barres de navigation ---------- */
+.top-navigation,.bottom-navigation{border-top:1px solid var(--pro-line)!important}
+
+/* ---------- Pied de page ---------- */
+footer,.footer,.dashboard-footer{
+  color:var(--pro-muted)!important;border-top:3px solid var(--pro-gold);
+}
+
+/* ---------- Défilement / sélection ---------- */
+::selection{background:var(--pro-gold);color:var(--pro-navy)}
+a{color:var(--pro-blue)}
+@media (max-width:600px){
+  .emix-brandbar{min-height:70px!important;padding:8px 12px!important}
+  .emix-brandbar .emix-logo-icon{width:44px!important;height:44px!important;flex-basis:44px!important;font-size:25px!important}
+  .emix-brandbar .emix-wordmark{font-size:24px!important}
+}
+@media print{.emix-brandbar,.topbar{display:none!important}}

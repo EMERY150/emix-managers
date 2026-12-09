@@ -1,7 +1,7 @@
 "use strict";
 
 // ========================================
-// EMIX MANAGER
+// EMIX
 // RAPPORTS COMMERCIAUX ET FINANCIERS
 // Cordova Android et navigateur
 // ========================================
@@ -62,7 +62,7 @@ function initialiserRapports() {
 
     genererRapport();
 
-    console.log("EMIX MANAGER : rapports initialisés.");
+    console.log("EMIX : rapports initialisés.");
 }
 
 // ========================================
@@ -237,7 +237,7 @@ function afficherNomEtablissement() {
         CLE_RAPPORT_PARAMETRES
     );
 
-    let nom = "EMIX MANAGER";
+    let nom = "EMIX";
 
     if (parametres && !Array.isArray(parametres)) {
 
@@ -711,7 +711,7 @@ function exporterRapportCSV() {
 
     const nomEtablissement =
         document.getElementById("nomEtablissementRapport")?.textContent ||
-        "EMIX MANAGER";
+        "EMIX";
 
     ajouterLigne([nomEtablissement]);
     ajouterLigne(["RAPPORT COMMERCIAL ET FINANCIER"]);
@@ -976,7 +976,7 @@ function partagerCSVAndroid(chemin, nomFichier) {
     }
 
     social.share(
-        "Rapport commercial et financier EMIX MANAGER",
+        "Rapport commercial et financier EMIX",
         nomFichier,
         chemin,
         null,
@@ -1090,7 +1090,7 @@ function exporterRapportPDF() {
         const remboursements = rapportActuel.remboursementsFiltres || [];
         const nomEtablissement =
             document.getElementById("nomEtablissementRapport")?.textContent?.trim() ||
-            "EMIX MANAGER";
+            "EMIX";
 
         const largeurPage = doc.internal.pageSize.getWidth();
         const hauteurPage = doc.internal.pageSize.getHeight();
@@ -1347,7 +1347,7 @@ function exporterRapportPDF() {
             doc.setFontSize(7);
             doc.setTextColor(120, 120, 120);
             doc.text(
-                "EMIX MANAGER - Rapport de gestion",
+                "EMIX - Rapport de gestion",
                 marge,
                 hauteurPage - 7
             );
@@ -1480,7 +1480,7 @@ function partagerPDFAndroid(chemin, nomFichier) {
     }
 
     social.share(
-        "Rapport commercial et financier EMIX MANAGER",
+        "Rapport commercial et financier EMIX",
         nomFichier,
         chemin,
         null,
