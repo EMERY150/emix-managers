@@ -1,50 +1,32 @@
 ﻿
-workflows:
-  android-workflow:
-    name: EMIX MANAGER ANDROID
-    max_build_duration: 60
-
-    environment:
-      node: 22
-      java: 17
-
-    scripts:
-      - name: Verifier les fichiers du projet
-        script: |
-          set -e
-          test -f config.xml
-          test -f package.json
-          echo "Projet EMIX MANAGER detecte"
-
-      - name: Installer Cordova
-        script: |
-          npm install -g cordova@13.0.0
-
-      - name: Installer les dependances
-        script: |
-          npm install
-
-      - name: Accepter les licences Android
-        script: |
-          yes | sdkmanager --licenses || true
-
       - name: Installer Android SDK 36
         script: |
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          set -e
 
-      - name: Ajouter Android
-        script: |
-          cordova platform add android@15.0.0
+          export ANDROID_HOME="$ANDROID_SDK_ROOT"
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 
-      - name: Verifier les exigences Android
-        script: |
-          cordova requirements android
+          echo "Android SDK : $ANDROID_SDK_ROOT"
 
-      - name: Construire APK
-        script: |
-          cordova build android --debug
+          if [ ! -d "$ANDROID_HOME/platforms/android-36" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
 
-    artifacts:
-      - platforms/android/app/build/outputs/apk/**/*.apk
+            SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
 
+            if [ ! -x "$SDKMANAGER" ]; then
+              SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager 2>/dev/null | head -n 1)
+            fi
 
+            if [ ! -x "$SDKMANAGER" ]; then
+              echo "ERREUR : sdkmanager introuvable."
+              echo "Contenu du dossier cmdline-tools :"
+              ls -la "$ANDROID_HOME/cmdline-tools" || true
+              exit 1
+            fi
+
+            yes | "$SDKMANAGER" --licenses || true
+
+            "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
+
+          else
+            echo "Android SDK 36 déjà installé."
+          fi
