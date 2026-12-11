@@ -1,10 +1,9 @@
-﻿
 <?xml version="1.0" encoding="UTF-8"?>
 <widget id="com.quincaillerie.manager" version="1.0.0"
     xmlns="http://www.w3.org/ns/widgets"
     xmlns:cdv="http://cordova.apache.org/ns/1.0">
 
-    <name>PROFORMA</name>
+    <name>EMIX</name>
     <description>Gestion hors ligne</description>
 
     <content src="index.html"/>
@@ -12,27 +11,23 @@
 
     <preference name="AndroidXEnabled" value="true"/>
 
-    <!-- SUPPRESSION DE L'ICONE AU DEMARRAGE -->
-    <preference name="AndroidWindowSplashScreenAnimatedIcon"
-        value="res/screen/android/transparent.xml"/>
-
-    <!-- FOND DE DEMARRAGE -->
-    <preference name="SplashScreenBackgroundColor"
-        value="#F8FAF0"/>
-
-    <preference name="AutoHideSplashScreen" value="true"/>
-    <preference name="SplashScreenDelay" value="0"/>
-    <preference name="FadeSplashScreen" value="false"/>
-
     <platform name="android">
 
+        <!-- ECRAN DE DEMARRAGE EMIX -->
+        <preference name="AndroidWindowSplashScreenAnimatedIcon"
+            value="res/android/emix.png"/>
+        <preference name="SplashScreenBackgroundColor" value="#F8FAF0"/>
+        <preference name="AutoHideSplashScreen" value="true"/>
+        <preference name="SplashScreenDelay" value="0"/>
+        <preference name="FadeSplashScreen" value="false"/>
+
         <!-- ICONES DE L'APPLICATION -->
-        <icon src="res/android/ldpi.png" density="ldpi"/>
-        <icon src="res/android/mdpi.png" density="mdpi"/>
-        <icon src="res/android/hdpi.png" density="hdpi"/>
-        <icon src="res/android/xhdpi.png" density="xhdpi"/>
-        <icon src="res/android/xxhdpi.png" density="xxhdpi"/>
-        <icon src="res/android/xxxhdpi.png" density="xxxhdpi"/>
+        <icon src="res/android/icon-ldpi.png" density="ldpi"/>
+        <icon src="res/android/icon-mdpi.png" density="mdpi"/>
+        <icon src="res/android/icon-hdpi.png" density="hdpi"/>
+        <icon src="res/android/icon-xhdpi.png" density="xhdpi"/>
+        <icon src="res/android/icon-xxhdpi.png" density="xxhdpi"/>
+        <icon src="res/android/icon-xxxhdpi.png" density="xxxhdpi"/>
 
     </platform>
 
