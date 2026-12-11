@@ -2,7 +2,7 @@
 "use strict";
 
 // ============================================
-// EMIX
+// EMIX MANAGER
 // GESTION DES PARAMETRES
 // ============================================
 
@@ -88,12 +88,7 @@ function chargerParametres() {
 
         adresseEtablissement: parametres.adresse || "",
 
-        deviseEtablissement: parametres.devise || "FBu",
-        rcEtablissement: parametres.rc || "",
-        bpEtablissement: parametres.bp || "",
-        communeEtablissement: parametres.commune || "",
-        assujettiTva: parametres.assujettiTva || "oui",
-        tauxTva: parametres.tauxTva ?? 10
+        deviseEtablissement: parametres.devise || "FBu"
     };
 
     Object.entries(champs).forEach(([id, valeur]) => {
@@ -135,12 +130,7 @@ function enregistrerParametres(event) {
 
         adresse: obtenirValeur("adresseEtablissement"),
 
-        devise: obtenirValeur("deviseEtablissement") || "FBu",
-        rc: obtenirValeur("rcEtablissement"),
-        bp: obtenirValeur("bpEtablissement"),
-        commune: obtenirValeur("communeEtablissement"),
-        assujettiTva: obtenirValeur("assujettiTva") || "oui",
-        tauxTva: Number(obtenirValeur("tauxTva")) || 0
+        devise: obtenirValeur("deviseEtablissement") || "FBu"
     };
 
     if (!parametres.nom) {

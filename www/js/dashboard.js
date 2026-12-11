@@ -2,7 +2,7 @@
 "use strict";
 
 /* ============================================
-   EMIX
+   EMIX MANAGER
    TABLEAU DE BORD - DASHBOARD.JS
    ============================================ */
 
@@ -72,7 +72,7 @@ function lireDonnees(cle) {
     } catch (erreur) {
 
         console.error(
-            "EMIX - Erreur de lecture :",
+            "EMIX MANAGER - Erreur de lecture :",
             cle,
             erreur
         );
@@ -256,7 +256,18 @@ function afficherStatistiquesVentes() {
             return false;
         }
 
-        return String(vente.date).substring(0, 10) === dateDuJour;
+        /*
+         * Les ventes sont enregistrées en heure UTC (toISOString).
+         * On les convertit en date locale pour comparer au jour actuel.
+         */
+
+        const dateLocaleVente = new Date(vente.date);
+
+        if (Number.isNaN(dateLocaleVente.getTime())) {
+            return String(vente.date).substring(0, 10) === dateDuJour;
+        }
+
+        return obtenirDateLocale(dateLocaleVente) === dateDuJour;
 
     });
 
@@ -477,5 +488,5 @@ function actualiserDashboard() {
 
 /* ============================================
    FIN DU FICHIER
-   EMIX
+   EMIX MANAGER
    ============================================ */

@@ -1,5 +1,5 @@
 /* =========================================================
-   RECHERCHE DES MODULES - EMIX
+   RECHERCHE DES MODULES - EMIX MANAGER
    Recherche tolérante aux accents et à la casse.
    ========================================================= */
 (function () {

@@ -1,6 +1,6 @@
 
 /* ==========================================
-   EMIX
+   EMIX MANAGER
    MODULE DE GESTION DES PRODUITS
    Stockage : localStorage
    ========================================== */
@@ -159,7 +159,8 @@ function afficherProduits() {
 
         return (
             String(produit.nom || "").toLowerCase().includes(terme) ||
-            String(produit.code || "").toLowerCase().includes(terme)
+            String(produit.code || "").toLowerCase().includes(terme) ||
+            String(produit.categorie || "").toLowerCase().includes(terme)
         );
 
     });
@@ -183,9 +184,27 @@ function afficherProduits() {
         const stockFaible =
             Number(produit.quantite) <= Number(produit.stockMinimum);
 
-        const statut = stockFaible
-            ? '<span style="color:#c0392b;font-weight:bold;">Stock faible</span>'
-            : '<span style="color:#16803c;font-weight:bold;">Disponible</span>';
+        const peremption = window.EmixActivites
+            ? window.EmixActivites.statutPeremption(produit)
+            : null;
+
+        let statut = stockFaible
+            ? '<span class="statut-tag statut-faible">Stock faible</span>'
+            : '<span class="statut-tag statut-ok">Disponible</span>';
+
+        if (peremption) {
+            statut += '<br><span class="statut-tag statut-' +
+                peremption.niveau + '">' +
+                echapperHTML(peremption.texte) + '</span>';
+        }
+
+        const detailsProduit = window.EmixActivites
+            ? window.EmixActivites.resume(produit)
+            : "";
+
+        const typeProduit = produit.typeActivite && window.EmixActivites
+            ? window.EmixActivites.libelleType(produit.typeActivite)
+            : "";
 
         return `
             <tr style="border-bottom:1px solid #e2e8f0;">
@@ -198,6 +217,8 @@ function afficherProduits() {
                     <strong>${echapperHTML(produit.nom)}</strong>
                     <br>
                     <small>${echapperHTML(produit.categorie || "")}</small>
+                    ${typeProduit ? `<span class="produit-type">${echapperHTML(typeProduit)}</span>` : ""}
+                    ${detailsProduit ? `<span class="produit-detail">${echapperHTML(detailsProduit)}</span>` : ""}
                 </td>
 
                 <td style="padding:12px;">
@@ -259,6 +280,10 @@ function reinitialiserFormulaire() {
 
     champStockMinimum.value = 5;
 
+    if (window.EmixActivites) {
+        window.EmixActivites.vider();
+    }
+
     boutonEnregistrer.textContent = "ENREGISTRER LE PRODUIT";
 
     boutonAnnuler.style.display = "none";
@@ -279,6 +304,12 @@ if (formulaire) {
         event.preventDefault();
 
         const id = champId.value.trim();
+
+        /* LE CODE EST GENERE AUTOMATIQUEMENT POUR UN NOUVEAU PRODUIT */
+
+        if (window.EmixActivites && (!id || !champCode.value.trim())) {
+            champCode.value = window.EmixActivites.genererCode();
+        }
 
         const code = champCode.value.trim();
         const nom = champNom.value.trim();
@@ -304,6 +335,25 @@ if (formulaire) {
 
         }
 
+
+        /* VERIFIER LES CHAMPS PROPRES AU TYPE D'ACTIVITE */
+
+        const erreurActivite = window.EmixActivites
+            ? window.EmixActivites.valider()
+            : "";
+
+        if (erreurActivite) {
+            afficherMessage(erreurActivite, "erreur");
+            return;
+        }
+
+        const typeActivite = window.EmixActivites
+            ? window.EmixActivites.courante()
+            : "quincaillerie";
+
+        const attributs = window.EmixActivites
+            ? window.EmixActivites.lireChamps()
+            : {};
 
         /* VERIFIER LES PRIX ET LES QUANTITES */
 
@@ -421,18 +471,7 @@ if (formulaire) {
                 unite,
                 prixAchat,
                 prixVente,
-                quantite,
-                stockMinimum
-
-            };
-
-
-            if (!sauvegarderProduits(produits)) {
-                return;
-            }
-
-
-            /* ENREGISTRER LE CHANGEMENT DE STOCK */
+                quantite, stockMinimum, typeActivite, attributs }; if (!sauvegarderProduits(produits)) { return; } /* ENREGISTRER LE CHANGEMENT DE STOCK */
 
             if (ancienneQuantite !== quantite) {
 
@@ -480,9 +519,7 @@ if (formulaire) {
                 prixVente,
 
                 quantite,
-                stockMinimum,
-
-                dateCreation: new Date().toISOString()
+                stockMinimum, typeActivite, attributs, dateCreation: new Date().toISOString()
 
             };
 
@@ -561,12 +598,20 @@ function modifierProduit(id) {
     }
 
 
+    if (window.EmixActivites) {
+        window.EmixActivites.charger(produit);
+    }
+
     champId.value = produit.id;
 
     champCode.value = produit.code || "";
     champNom.value = produit.nom || "";
     champCategorie.value = produit.categorie || "";
-    champUnite.value = produit.unite || "";
+    if (window.EmixActivites) {
+        window.EmixActivites.definirUnite(produit.unite);
+    } else {
+        champUnite.value = produit.unite || "";
+    }
 
     champPrixAchat.value = produit.prixAchat ?? 0;
     champPrixVente.value = produit.prixVente ?? 0;

@@ -2,7 +2,7 @@
 "use strict";
 
 // ============================================
-// EMIX
+// EMIX MANAGER
 // MODULE SAUVEGARDE ET RESTAURATION
 // ============================================
 
@@ -15,9 +15,8 @@ const CLES_SAUVEGARDE = [
     "quincaillerie_parametres"
 ];
 
-const NOM_APPLICATION = "EMIX";
+const NOM_APPLICATION = "EMIX MANAGER";
 const ANCIEN_NOM_APPLICATION = "QUINCAILLERIE MANAGER";
-const ANCIEN_NOM_APPLICATION_EMIX = "EMIX";
 
 let sauvegardeEnCours = false;
 let restaurationEnCours = false;
@@ -384,9 +383,9 @@ function partagerFichier(urlFichier) {
 
             window.plugins.socialsharing.share(
 
-                "Voici la sauvegarde de vos données EMIX. Conservez ce fichier JSON.",
+                "Voici la sauvegarde de vos données EMIX MANAGER. Conservez ce fichier JSON.",
 
-                "Sauvegarde EMIX",
+                "Sauvegarde EMIX MANAGER",
 
                 urlFichier,
 
@@ -501,8 +500,7 @@ function validerSauvegarde(objet) {
     // Accepter les nouvelles et anciennes sauvegardes.
     if (
         objet.application !== NOM_APPLICATION &&
-        objet.application !== ANCIEN_NOM_APPLICATION &&
-        objet.application !== ANCIEN_NOM_APPLICATION_EMIX
+        objet.application !== ANCIEN_NOM_APPLICATION
     ) {
         return false;
     }
@@ -719,7 +717,7 @@ async function restaurerSauvegarde() {
         input.value = "";
 
         afficherMessage(
-            "Restauration réussie. Rechargez EMIX pour afficher les données.",
+            "Restauration réussie. Rechargez EMIX MANAGER pour afficher les données.",
             "success"
         );
 

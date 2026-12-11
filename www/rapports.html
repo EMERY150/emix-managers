@@ -2,14 +2,14 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <link rel="stylesheet" href="css/branding.css">
+    <link rel="stylesheet" href="css/branding.css?v=20261211b">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
     <meta name="theme-color" content="#063b70">
 
-    <title>Rapports - EMIX</title>
+    <title>Rapports - EMIX MANAGER</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=20261211b">
 
     <style>
         * {
@@ -411,8 +411,7 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="css/emix-theme-force.css">
-    <link rel="stylesheet" href="css/emix-pro.css?v=1">
+    <link rel="stylesheet" href="css/emix-theme-force.css?v=20261211b">
 </head>
 
 <body class="dashboard-body">
@@ -423,6 +422,8 @@
     <div class="emix-logo-icon" aria-label="Logo EMIX">E</div>
     <div class="emix-brand-copy">
         <div class="emix-wordmark"><span class="emix-emi">EMI</span><span class="emix-x">X</span></div>
+        <div class="emix-manager">MANAGER</div>
+        <div class="emix-tagline">Gestion commerciale et financière</div>
     </div>
 </div>
 
@@ -436,10 +437,15 @@
                 <h1>
                     <span class="brand-emi">EMI</span><span class="brand-x">X</span>
                 </h1>
+                <span class="brand-manager">MANAGER</span>
+                <span class="brand-tagline">Gestion commerciale et financière</span>
             </div>
 
         </div>
 
+        <div class="admin-info">
+            <span>Gestion commerciale</span>
+        </div>
 
     </header>
 
@@ -458,7 +464,7 @@
                 <div
                     class="report-establishment"
                     id="nomEtablissementRapport">
-                    EMIX
+                    EMIX MANAGER
                 </div>
 
                 <h2>Rapports et statistiques</h2>
@@ -626,6 +632,34 @@
 
         </section>
 
+                <!-- TABLEAU DES PRODUITS VENDUS -->
+
+        <section class="report-section">
+            <h3>Produits vendus</h3>
+            <div class="report-table-wrapper">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Produit</th>
+                            <th>Unité</th>
+                            <th>Quantité vendue</th>
+                            <th>Prix moyen</th>
+                            <th>Total des ventes</th>
+                            <th>Bénéfice</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableauRapportProduits">
+                        <tr>
+                            <td colspan="7" class="report-empty">
+                                Aucun produit vendu pour cette période.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
         <!-- TABLEAU DES REMBOURSEMENTS -->
 
         <section class="report-section">
@@ -680,7 +714,7 @@
 
         <footer class="dashboard-footer">
 
-            <p>EMIX</p>
+            <p>EMIX MANAGER</p>
 
             <span>Rapports de gestion</span>
 
@@ -694,7 +728,7 @@
 
     <script src="cordova.js"></script>
     <script src="js/libs/jspdf.umd.min.js"></script>
-    <script src="js/rapports.js"></script>
+    <script src="js/rapports.js?v=20261211b"></script>
 
 </body>
 </html>

@@ -1,7 +1,7 @@
 "use strict";
 
 // ========================================
-// EMIX
+// EMIX MANAGER
 // RAPPORTS COMMERCIAUX ET FINANCIERS
 // Cordova Android et navigateur
 // ========================================
@@ -62,7 +62,7 @@ function initialiserRapports() {
 
     genererRapport();
 
-    console.log("EMIX : rapports initialisés.");
+    console.log("EMIX MANAGER : rapports initialisés.");
 }
 
 // ========================================
@@ -237,7 +237,7 @@ function afficherNomEtablissement() {
         CLE_RAPPORT_PARAMETRES
     );
 
-    let nom = "EMIX";
+    let nom = "EMIX MANAGER";
 
     if (parametres && !Array.isArray(parametres)) {
 
@@ -319,6 +319,137 @@ function calculerBeneficeVente(vente) {
 // GENERATION DU RAPPORT
 // ========================================
 
+// ========================================
+// PRODUITS VENDUS
+// ========================================
+
+function obtenirLignesProduitsVendus(ventes) {
+
+    const lignes = [];
+
+    [...ventes]
+        .sort((a, b) => new Date(a.date) - new Date(b.date))
+        .forEach(vente => {
+
+            if (!Array.isArray(vente.details)) return;
+
+            vente.details.forEach(detail => {
+
+                const quantite = nombre(detail.quantite);
+                const prixUnitaire = nombre(detail.prixUnitaire);
+
+                const total = detail.sousTotal !== undefined &&
+                    detail.sousTotal !== null
+                    ? nombre(detail.sousTotal)
+                    : quantite * prixUnitaire;
+
+                const benefice = detail.benefice !== undefined &&
+                    detail.benefice !== null
+                    ? nombre(detail.benefice)
+                    : (prixUnitaire - nombre(detail.prixAchat)) * quantite;
+
+                lignes.push({
+                    vente: vente,
+                    code: detail.code || "",
+                    nom: detail.nom || "Produit",
+                    unite: detail.unite || "",
+                    quantite: quantite,
+                    prixUnitaire: prixUnitaire,
+                    total: total,
+                    benefice: benefice,
+                    cle: String(detail.produitId ?? (detail.code + "|" + detail.nom))
+                });
+
+            });
+
+        });
+
+    return lignes;
+}
+
+function regrouperProduitsVendus(ventes) {
+
+    const groupes = {};
+
+    obtenirLignesProduitsVendus(ventes).forEach(ligne => {
+
+        if (!groupes[ligne.cle]) {
+            groupes[ligne.cle] = {
+                code: ligne.code,
+                nom: ligne.nom,
+                unite: ligne.unite,
+                quantite: 0,
+                total: 0,
+                benefice: 0
+            };
+        }
+
+        groupes[ligne.cle].quantite += ligne.quantite;
+        groupes[ligne.cle].total += ligne.total;
+        groupes[ligne.cle].benefice += ligne.benefice;
+
+    });
+
+    return Object.keys(groupes)
+        .map(cle => {
+
+            const groupe = groupes[cle];
+
+            groupe.prixMoyen = groupe.quantite > 0
+                ? groupe.total / groupe.quantite
+                : 0;
+
+            return groupe;
+
+        })
+        .sort((a, b) =>
+            b.quantite - a.quantite ||
+            String(a.nom).localeCompare(String(b.nom), "fr")
+        );
+}
+
+function formaterQuantiteProduit(quantite, unite) {
+
+    return nombre(quantite).toLocaleString("fr-FR") +
+        (unite ? " " + unite : "");
+}
+
+function afficherTableauProduitsVendus(ventes) {
+
+    const tableau = document.getElementById(
+        "tableauRapportProduits"
+    );
+
+    if (!tableau) return;
+
+    const produits = regrouperProduitsVendus(ventes);
+
+    if (produits.length === 0) {
+
+        tableau.innerHTML = `
+            <tr>
+                <td colspan="7" class="report-empty">
+                    Aucun produit vendu pour cette période.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tableau.innerHTML = produits.map(produit => `
+        <tr>
+            <td>${echapperHTML(produit.code || "-")}</td>
+            <td>${echapperHTML(produit.nom)}</td>
+            <td>${echapperHTML(produit.unite || "-")}</td>
+            <td>${echapperHTML(nombre(produit.quantite).toLocaleString("fr-FR"))}</td>
+            <td>${formaterArgent(produit.prixMoyen)}</td>
+            <td>${formaterArgent(produit.total)}</td>
+            <td>${formaterArgent(produit.benefice)}</td>
+        </tr>
+    `).join("");
+}
+
 function genererRapport() {
 
     const champDebut = document.getElementById("dateDebut");
@@ -355,6 +486,8 @@ function genererRapport() {
     calculerStatistiques(ventes, remboursements);
 
     afficherTableauVentes(ventes);
+
+    afficherTableauProduitsVendus(ventes);
 
     afficherTableauRemboursements(remboursements);
 
@@ -711,7 +844,7 @@ function exporterRapportCSV() {
 
     const nomEtablissement =
         document.getElementById("nomEtablissementRapport")?.textContent ||
-        "EMIX";
+        "EMIX MANAGER";
 
     ajouterLigne([nomEtablissement]);
     ajouterLigne(["RAPPORT COMMERCIAL ET FINANCIER"]);
@@ -723,7 +856,7 @@ function exporterRapportCSV() {
 
     ajouterLigne([]);
     ajouterLigne(["STATISTIQUES"]);
-    ajouterLigne(["Indicateur", "Montant"]);
+    ajouterLigne(["Indicateur", "Valeur"]);
 
     ajouterLigne([
         "Chiffre d'affaires",
@@ -764,14 +897,7 @@ function exporterRapportCSV() {
     ajouterLigne(["DETAIL DES VENTES"]);
 
     ajouterLigne([
-        "Numéro",
-        "Date",
-        "Client",
-        "Téléphone",
-        "Mode",
-        "Total",
-        "Payé initialement",
-        "Reste"
+        "N° vente", "Date", "Client", "Téléphone", "Mode", "Total", "Paiement initial", "Reste"
     ]);
 
     ventes.forEach(vente => {
@@ -788,7 +914,7 @@ function exporterRapportCSV() {
             formaterDateHeure(vente.date),
             vente.client || "",
             vente.telephone || "",
-            vente.modePaiement || "",
+            vente.modePaiement === "cash" ? "Comptant" : "Crédit",
             nombre(vente.montantTotal),
             Math.max(
                 0,
@@ -799,14 +925,67 @@ function exporterRapportCSV() {
     });
 
     ajouterLigne([]);
+
+    ajouterLigne(["PRODUITS VENDUS"]);
+
+    ajouterLigne([
+        "Code",
+        "Produit",
+        "Unité",
+        "Quantité vendue",
+        "Prix de vente moyen",
+        "Total des ventes",
+        "Bénéfice"
+    ]);
+
+    regrouperProduitsVendus(ventes).forEach(produit => {
+        ajouterLigne([
+            produit.code,
+            produit.nom,
+            produit.unite,
+            produit.quantite,
+            Math.round(produit.prixMoyen),
+            produit.total,
+            produit.benefice
+        ]);
+    });
+
+    ajouterLigne([]);
+
+    ajouterLigne(["DETAIL DES PRODUITS PAR VENTE"]);
+
+    ajouterLigne([
+        "N° vente",
+        "Date",
+        "Client",
+        "Code",
+        "Produit",
+        "Unité",
+        "Quantité",
+        "Prix unitaire",
+        "Total"
+    ]);
+
+    obtenirLignesProduitsVendus(ventes).forEach(ligne => {
+        ajouterLigne([
+            ligne.vente.numero || "",
+            formaterDateHeure(ligne.vente.date),
+            ligne.vente.client || "",
+            ligne.code,
+            ligne.nom,
+            ligne.unite,
+            ligne.quantite,
+            ligne.prixUnitaire,
+            ligne.total
+        ]);
+    });
+
+    ajouterLigne([]);
+
     ajouterLigne(["DETAIL DES REMBOURSEMENTS"]);
 
     ajouterLigne([
-        "Date",
-        "Numéro de vente",
-        "Client",
-        "Téléphone",
-        "Montant"
+        "Date", "N° vente", "Client", "Téléphone", "Montant remboursé"
     ]);
 
     remboursements.forEach(remboursement => {
@@ -976,7 +1155,7 @@ function partagerCSVAndroid(chemin, nomFichier) {
     }
 
     social.share(
-        "Rapport commercial et financier EMIX",
+        "Rapport commercial et financier EMIX MANAGER",
         nomFichier,
         chemin,
         null,
@@ -1090,7 +1269,7 @@ function exporterRapportPDF() {
         const remboursements = rapportActuel.remboursementsFiltres || [];
         const nomEtablissement =
             document.getElementById("nomEtablissementRapport")?.textContent?.trim() ||
-            "EMIX";
+            "EMIX MANAGER";
 
         const largeurPage = doc.internal.pageSize.getWidth();
         const hauteurPage = doc.internal.pageSize.getHeight();
@@ -1124,6 +1303,10 @@ function exporterRapportPDF() {
         }
 
         function ajouterTableau(titre, entetes, lignes, largeurs) {
+
+            // Évite un titre et un en-tête isolés en bas de page.
+            nouvellePageSiNecessaire(34);
+
             ajouterTitreSection(titre);
 
             const hauteurEntete = 8;
@@ -1231,7 +1414,6 @@ function exporterRapportPDF() {
         y += 9;
 
         // Résumé financier.
-        ajouterTitreSection("RÉSUMÉ FINANCIER");
 
         const statistiques = [
             ["Chiffre d'affaires", formaterArgent(
@@ -1252,44 +1434,12 @@ function exporterRapportPDF() {
             ["Nombre de ventes", String(ventes.length)]
         ];
 
-        const espace = 3;
-        const largeurCarte = (largeurUtile - espace * 2) / 3;
-        const hauteurCarte = 15;
-
-        statistiques.forEach((stat, index) => {
-            const colonne = index % 3;
-            const ligne = Math.floor(index / 3);
-            const xCarte = marge + colonne * (largeurCarte + espace);
-            const yCarte = y + ligne * (hauteurCarte + espace);
-
-            doc.setFillColor(247, 249, 252);
-            doc.setDrawColor(210, 218, 226);
-            doc.roundedRect(
-                xCarte,
-                yCarte,
-                largeurCarte,
-                hauteurCarte,
-                1.5,
-                1.5,
-                "FD"
-            );
-
-            doc.setFont("helvetica", "normal");
-            doc.setFontSize(7);
-            doc.setTextColor(90, 100, 110);
-            doc.text(texte(stat[0]), xCarte + 3, yCarte + 5);
-
-            doc.setFont("helvetica", "bold");
-            doc.setFontSize(9);
-            doc.setTextColor(23, 59, 104);
-            doc.text(
-                doc.splitTextToSize(texte(stat[1]), largeurCarte - 6).slice(0, 2),
-                xCarte + 3,
-                yCarte + 11
-            );
-        });
-
-        y += (hauteurCarte * 2) + espace + 9;
+        ajouterTableau(
+            "RÉSUMÉ FINANCIER",
+            ["Indicateur", "Valeur"],
+            statistiques,
+            [120, 70]
+        );
 
         // Détail des ventes.
         const lignesVentes = [...ventes]
@@ -1316,9 +1466,48 @@ function exporterRapportPDF() {
 
         ajouterTableau(
             "DÉTAIL DES VENTES",
-            ["N° vente", "Date", "Client", "Mode", "Total", "Payé", "Reste"],
+            ["N° vente", "Date", "Client", "Mode", "Total", "Paiement initial", "Reste"],
             lignesVentes,
             [34, 25, 55, 27, 38, 38, 38]
+        );
+
+        // Produits vendus (résumé par produit).
+        const lignesProduits = regrouperProduitsVendus(ventes)
+            .map(produit => [
+                produit.code || "-",
+                produit.nom,
+                produit.unite || "-",
+                nombre(produit.quantite).toLocaleString("fr-FR"),
+                formaterArgent(produit.prixMoyen),
+                formaterArgent(produit.total),
+                formaterArgent(produit.benefice)
+            ]);
+
+        ajouterTableau(
+            "PRODUITS VENDUS",
+            ["Code", "Produit", "Unité", "Quantité vendue", "Prix moyen", "Total des ventes", "Bénéfice"],
+            lignesProduits,
+            [28, 70, 24, 32, 36, 42, 41]
+        );
+
+        // Produits vendus, vente par vente.
+        const lignesDetailProduits = obtenirLignesProduitsVendus(ventes)
+            .sort((a, b) => new Date(b.vente.date) - new Date(a.vente.date))
+            .map(ligne => [
+                ligne.vente.numero || "-",
+                formaterDate(ligne.vente.date),
+                ligne.vente.client || "Client",
+                ligne.nom,
+                formaterQuantiteProduit(ligne.quantite, ligne.unite),
+                formaterArgent(ligne.prixUnitaire),
+                formaterArgent(ligne.total)
+            ]);
+
+        ajouterTableau(
+            "DÉTAIL DES PRODUITS PAR VENTE",
+            ["N° vente", "Date", "Client", "Produit", "Quantité", "Prix unitaire", "Total"],
+            lignesDetailProduits,
+            [32, 24, 50, 67, 24, 38, 38]
         );
 
         // Détail des remboursements.
@@ -1347,7 +1536,7 @@ function exporterRapportPDF() {
             doc.setFontSize(7);
             doc.setTextColor(120, 120, 120);
             doc.text(
-                "EMIX - Rapport de gestion",
+                "EMIX MANAGER - Rapport de gestion",
                 marge,
                 hauteurPage - 7
             );
@@ -1480,7 +1669,7 @@ function partagerPDFAndroid(chemin, nomFichier) {
     }
 
     social.share(
-        "Rapport commercial et financier EMIX",
+        "Rapport commercial et financier EMIX MANAGER",
         nomFichier,
         chemin,
         null,

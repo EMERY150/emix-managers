@@ -1,0 +1,672 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <link rel="stylesheet" href="css/branding.css?v=20261211b">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#063b70">
+
+    <title>Produits - EMIX MANAGER</title>
+
+    <link rel="stylesheet" href="css/style.css?v=20261211b">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f4f7fb;
+        }
+
+        /* EN-TETE */
+
+        .topbar {
+            position: relative;
+            z-index: 1000;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .return-link {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .return-link:hover {
+            color: #f2c230;
+        }
+
+        
+        /* CONTENU */
+
+        .product-page {
+            width: 94%;
+            max-width: 1250px;
+            margin: 30px auto;
+        }
+
+        .product-intro {
+            margin-bottom: 25px;
+        }
+
+        .product-intro h1 {
+            color: #063b70;
+            font-size: 29px;
+            margin-bottom: 8px;
+        }
+
+        .product-intro p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .product-panel {
+            width: 100%;
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 16px rgba(15, 40, 70, .06);
+            border: 1px solid #e8edf3;
+        }
+
+        .product-panel h2 {
+            color: #063b70;
+            font-size: 20px;
+            margin-bottom: 24px;
+        }
+
+        /* FORMULAIRE */
+
+        .product-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            width: 100%;
+        }
+
+        .product-field {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            min-width: 0;
+            gap: 8px;
+        }
+
+        .product-field label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #344054;
+        }
+
+        .product-field input,
+        .product-field select {
+            width: 100%;
+            height: 47px;
+            padding: 12px 14px;
+            border: 1px solid #d5dce5;
+            border-radius: 8px;
+            background: #fff;
+            color: #263445;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .product-field input:focus,
+        .product-field select:focus {
+            border-color: #1769aa;
+            box-shadow: 0 0 0 3px rgba(23,105,170,.10);
+        }
+
+        .product-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .product-button {
+            display: inline-block;
+            width: auto !important;
+            min-width: 190px;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #063b70;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .product-button:hover {
+            background: #0b5598;
+        }
+
+        .product-button-cancel {
+            background: #64748b;
+        }
+
+        .product-button-cancel:hover {
+            background: #475569;
+        }
+
+        .product-message {
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* RECHERCHE */
+
+        .product-search {
+            display: block;
+            width: 100%;
+            max-width: 450px;
+            height: 45px;
+            padding: 12px 14px;
+            margin-bottom: 20px;
+            border: 1px solid #d5dce5;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .product-search:focus {
+            border-color: #1769aa;
+            box-shadow: 0 0 0 3px rgba(23,105,170,.10);
+        }
+
+        /* TABLEAU */
+
+        .product-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e8edf2;
+            border-radius: 9px;
+        }
+
+        .product-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .product-table th,
+        .product-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #e8edf2;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .product-table th {
+            background: #063b70;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .product-table tbody tr:hover {
+            background: #f5f8fc;
+        }
+
+        .product-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+
+        /* TYPE D'ACTIVITE */
+
+        .activity-panel h2 { margin-bottom: 8px; }
+
+        .activity-help {
+            margin: 0 0 16px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .activity-chips {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        .activity-chips button.activity-chip {
+            width: auto;
+            min-height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: #fff;
+            color: #063b70;
+            border: 2px solid #d5dce5;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: none;
+        }
+
+        .activity-chips button.activity-chip:hover {
+            border-color: #0b5bd3;
+            background: #f0f6ff;
+        }
+
+        .activity-chips button.activity-chip.active {
+            background: #0b5bd3;
+            border-color: #0b5bd3;
+            color: #fff;
+        }
+
+        .activity-icon { font-size: 24px; line-height: 1; }
+
+        /* ETIQUETTES DE STATUT */
+
+        .statut-tag {
+            display: inline-block;
+            margin: 2px 4px 2px 0;
+            padding: 3px 9px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .statut-ok { background: #dff5e7; color: #0f7a37; }
+        .statut-faible { background: #fde1de; color: #a42a21; }
+        .statut-bientot { background: #fff0cc; color: #8a6200; }
+        .statut-perime { background: #a42a21; color: #fff; }
+
+        .produit-detail { display: block; margin-top: 3px; color: #64748b; font-size: 12px; }
+        .produit-type { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 8px; background: #e8f2fd; color: #0b5bd3; font-size: 11px; font-weight: 700; }
+
+        /* PIED DE PAGE */
+
+        .dashboard-footer {
+            margin-top: 35px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 650px) {
+            .topbar {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .topbar-actions {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+
+            .emix-profile-name {
+                max-width: 130px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .emix-profile-menu {
+                width: min(290px, 90vw);
+            }
+
+            .product-page {
+                width: 95%;
+                margin: 18px auto;
+            }
+
+            .product-panel {
+                padding: 17px;
+            }
+
+            .product-form-grid {
+                grid-template-columns: 1fr;
+                gap: 17px;
+            }
+
+            .product-intro h1 {
+                font-size: 23px;
+            }
+
+            .product-button {
+                width: 100% !important;
+            }
+
+            .product-buttons {
+                flex-direction: column;
+            }
+
+            .activity-chips {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+            #code[readonly] { background: #eef4fb !important; color: #063b70 !important; font-weight: 700; cursor: not-allowed; }
+    </style>
+    <link rel="stylesheet" href="css/emix-theme-force.css?v=20261211b">
+</head>
+
+<body class="dashboard-body">
+
+    <!-- EN-TETE -->
+
+    <div class="emix-brandbar" role="banner">
+    <div class="emix-logo-icon" aria-label="Logo EMIX">E</div>
+    <div class="emix-brand-copy">
+        <div class="emix-wordmark"><span class="emix-emi">EMI</span><span class="emix-x">X</span></div>
+        <div class="emix-manager">MANAGER</div>
+        <div class="emix-tagline">Gestion commerciale et financière</div>
+    </div>
+</div>
+
+    <header class="topbar">
+
+        <div class="topbar-brand">
+
+            <div class="logo-icon">E</div>
+
+            <div>
+                <h1>EMIX MANAGER</h1>
+                <span>Gestion des produits</span>
+            </div>
+
+        </div>
+
+        <div class="topbar-actions">
+
+            <a href="dashboard.html" class="return-link">
+                ← RETOUR
+            </a>
+
+            <!-- MENU PROFIL -->
+
+            
+
+                    
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+
+    <main class="product-page">
+
+        <section class="product-intro">
+
+            <h1>Gestion des produits</h1>
+
+            <p>
+                Pharmacie, boutique, quincaillerie, restaurant, bar ou cabaret : enregistrez, consultez et gérez les articles de votre établissement.
+            </p>
+
+        </section>
+
+        <!-- TYPE D'ACTIVITE -->
+
+        <section class="product-panel activity-panel">
+
+            <h2>Type d'activité</h2>
+
+            <p class="activity-help" id="activiteAide"></p>
+
+            <div class="activity-chips" id="activiteChoix" role="group" aria-label="Type d'activité"></div>
+
+        </section>
+
+        <!-- FORMULAIRE PRODUIT -->
+
+        <section class="product-panel">
+
+            <h2 id="formTitle">Ajouter un produit</h2>
+
+            <form id="productForm">
+
+                <input type="hidden" id="productId">
+
+                <div class="product-form-grid">
+
+                    <div class="product-field">
+
+                        <label for="code">
+                            Code du produit (automatique)
+                        </label>
+
+                        <input
+                            type="text"
+                            id="code"
+                            readonly
+                            title="Code généré automatiquement"
+                            placeholder="Généré automatiquement">
+
+                    </div>
+
+                    <div class="product-field">
+
+                        <label for="nom">
+                            Nom du produit *
+                        </label>
+
+                        <input
+                            type="text"
+                            id="nom"
+                            placeholder="Exemple : Ciment"
+                            required>
+
+                    </div>
+
+                    <div class="product-field">
+
+                        <label for="categorie">
+                            Catégorie
+                        </label>
+
+                        <input
+                            type="text"
+                            id="categorie"
+                            list="listeCategories"
+                            autocomplete="off"
+                            placeholder="Exemple : Matériaux">
+                        <datalist id="listeCategories"></datalist>
+
+                    </div>
+
+                    <div class="product-field">
+
+                        <label for="unite">
+                            Unité
+                        </label>
+
+                        <select id="unite">
+
+                            <option value="pièce">Pièce</option>
+                            <option value="sac">Sac</option>
+                            <option value="kg">Kilogramme</option>
+                            <option value="mètre">Mètre</option>
+                            <option value="litre">Litre</option>
+                            <option value="boîte">Boîte</option>
+                            <option value="paquet">Paquet</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="product-field">
+
+                        <label for="prixAchat">
+                            Prix d'achat (FBu) *
+                        </label>
+
+                        <input
+                            type="number"
+                            id="prixAchat"
+                            min="0"
+                            step="1"
+                            placeholder="Exemple : 25000"
+                            required>
+
+                    </div>
+
+                    <div class="product-field">
+
+                        <label for="prixVente">
+                            Prix de vente (FBu) *
+                        </label>
+
+                        <input
+                            type="number"
+                            id="prixVente"
+                            min="0"
+                            step="1"
+                            placeholder="Exemple : 30000"
+                            required>
+
+                    </div>
+
+                    <div class="product-field">
+
+                        <label for="quantite">
+                            Quantité initiale *
+                        </label>
+
+                        <input
+                            type="number"
+                            id="quantite"
+                            min="0"
+                            step="1"
+                            placeholder="Exemple : 50"
+                            required>
+
+                    </div>
+
+                    <div class="product-field">
+
+                        <label for="stockMinimum">
+                            Seuil d'alerte *
+                        </label>
+
+                        <input
+                            type="number"
+                            id="stockMinimum"
+                            min="0"
+                            step="1"
+                            value="5"
+                            required>
+
+                    </div>
+
+                    <!-- Champs propres au type d'activité -->
+                    <div id="champsActivite" style="display: contents;"></div>
+
+                </div>
+
+                <div class="product-buttons">
+
+                    <button
+                        type="submit"
+                        id="saveButton"
+                        class="product-button">
+
+                        ENREGISTRER LE PRODUIT
+
+                    </button>
+
+                    <button
+                        type="button"
+                        id="cancelButton"
+                        class="product-button product-button-cancel"
+                        style="display:none;">
+
+                        ANNULER LA MODIFICATION
+
+                    </button>
+
+                </div>
+
+                <p
+                    id="productMessage"
+                    class="product-message"
+                    aria-live="polite">
+                </p>
+
+            </form>
+
+        </section>
+
+        <!-- LISTE DES PRODUITS -->
+
+        <section class="product-panel">
+
+            <h2>Liste des produits</h2>
+
+            <input
+                type="search"
+                id="searchProduct"
+                class="product-search"
+                placeholder="Rechercher par nom, code ou catégorie..."
+                aria-label="Rechercher un produit">
+
+            <div class="product-table-wrapper">
+
+                <table class="product-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Code</th>
+                            <th>Produit</th>
+                            <th>Prix achat</th>
+                            <th>Prix vente</th>
+                            <th>Quantité</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="productTable">
+
+                        <tr>
+                            <td colspan="7" style="text-align:center;">
+                                Aucun produit enregistré.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- PIED DE PAGE -->
+
+    <footer class="dashboard-footer">
+        EMIX MANAGER © 2026
+    </footer>
+
+    <!-- SCRIPTS -->
+
+    
+    <script src="js/activites.js?v=20261211b"></script>
+    <script src="js/produits.js?v=20261211b"></script>
+
+</body>
+</html>
+

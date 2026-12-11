@@ -2,7 +2,7 @@
 "use strict";
 
 // ============================================
-// EMIX - CONNEXION
+// EMIX MANAGER - CONNEXION
 // ============================================
 
 const CLE_IDENTIFIANTS = "emix_identifiants";
@@ -14,7 +14,7 @@ if (!window.cordova) {
 }
 
 function initialiserApplication() {
-    console.log("EMIX est prête.");
+    console.log("EMIX MANAGER est prête.");
     configurerConnexion();
 }
 
@@ -53,7 +53,7 @@ function obtenirIdentifiants() {
         console.error("Erreur de lecture des identifiants :", erreur);
     }
 
-    // Identifiants initiaux EMIX
+    // Identifiants initiaux EMIX MANAGER
     return {
         utilisateur: "EMIX",
         motDePasse: "10000000"
@@ -140,7 +140,7 @@ function afficherTransitionConnexion() {
         overlay.innerHTML = `
             <div class="emix-transition-content">
                 <img src="img/emix.png" alt="EMIX">
-                <h2>EMIX</h2>
+                <h2>EMIX MANAGER</h2>
                 <p>Préparation de votre espace de gestion...</p>
                 <div class="emix-loader"></div>
             </div>

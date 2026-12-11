@@ -1,0 +1,600 @@
+/* =========================================================
+   EMIX MANAGER - TABLEAU DE BORD
+   Style inspiré des visuels : bleu royal, jaune, orange.
+   Fichier autonome : ne dépend d'aucune autre feuille CSS.
+   ========================================================= */
+
+:root {
+    --navy: #0a2a66;
+    --navy-deep: #061a40;
+    --blue: #0b5bd3;
+    --blue-light: #2f86f0;
+    --sky: #e8f2fd;
+    --sky-line: #d3e3f6;
+    --yellow: #ffd21f;
+    --yellow-deep: #f5b800;
+    --orange: #ff8a00;
+    --green: #17a34a;
+    --red: #d93a2f;
+    --ink: #14284b;
+    --muted: #5f7394;
+    --white: #ffffff;
+    --radius-lg: 22px;
+    --radius-md: 16px;
+    --shadow: 0 8px 22px rgba(10, 42, 102, .12);
+    --sidebar-width: 262px;
+    --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body.app {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font);
+    color: var(--ink);
+    background: linear-gradient(180deg, #cfe3fb 0%, #e8f2fd 40%, #f6f9fe 100%);
+    background-attachment: fixed;
+    line-height: 1.4;
+}
+
+a { color: inherit; }
+
+.icon {
+    width: 1em;
+    height: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+.only-desktop { display: none; }
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+:focus-visible {
+    outline: 3px solid var(--yellow);
+    outline-offset: 2px;
+}
+
+/* ---------- STRUCTURE GENERALE ---------- */
+
+.shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ---------- BARRE DU HAUT (mobile) ---------- */
+
+.appbar {
+    background: linear-gradient(135deg, #1d6fe8 0%, #0b4cc0 55%, #08327f 100%);
+    color: var(--white);
+    padding: 14px 18px 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.appbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    text-decoration: none;
+}
+
+.appbar-brand img {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--white);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}
+
+.appbar-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: .3px;
+    white-space: nowrap;
+}
+
+.appbar-title .x { color: var(--yellow); }
+
+.appbar-actions { display: flex; align-items: center; gap: 8px; }
+
+.round-button {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .16);
+    color: var(--white);
+    font-size: 21px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background .15s;
+}
+
+.round-button:hover { background: rgba(255, 255, 255, .28); }
+
+.badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--yellow);
+    color: var(--navy-deep);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.badge.visible { display: inline-flex; }
+
+/* ---------- FEUILLE PRINCIPALE (courbe comme sur la maquette) ---------- */
+
+.sheet {
+    flex: 1;
+    margin-top: -34px;
+    padding: 26px 16px 110px;
+    background: linear-gradient(180deg, #ffffff 0%, #f4f8fe 100%);
+    border-radius: 34px 34px 0 0;
+    box-shadow: 0 -6px 22px rgba(8, 50, 127, .15);
+}
+
+.container { width: min(100%, 1080px); margin: 0 auto; }
+
+/* ---------- ACCUEIL ---------- */
+
+.welcome {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.welcome img {
+    width: 84px;
+    height: 84px;
+    border-radius: 22px;
+    flex-shrink: 0;
+    box-shadow: 0 6px 16px rgba(10, 42, 102, .22);
+}
+
+.welcome h1 {
+    margin: 0 0 4px;
+    font-size: 23px;
+    line-height: 1.15;
+    color: var(--navy);
+}
+
+.welcome p { margin: 0; color: var(--muted); font-size: 13px; }
+
+.welcome .date {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: var(--sky);
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.section-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 26px 0 12px;
+}
+
+.section-title h2 { margin: 0; font-size: 18px; color: var(--navy); }
+.section-title span { color: var(--muted); font-size: 12px; }
+
+/* ---------- RECHERCHE ---------- */
+
+.dashboard-search { display: none; margin-bottom: 14px; }
+.dashboard-search.active { display: block; }
+
+.dashboard-search input {
+    width: 100%;
+    height: 50px;
+    padding: 0 18px;
+    border: 2px solid var(--sky-line);
+    border-radius: 25px;
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    box-shadow: var(--shadow);
+}
+
+.dashboard-search input:focus { border-color: var(--blue); outline: none; }
+
+.no-result {
+    grid-column: 1 / -1;
+    margin: 8px 0 0;
+    padding: 18px;
+    text-align: center;
+    color: var(--muted);
+}
+
+/* ---------- MODULES (boutons arrondis de la maquette) ---------- */
+
+.modules-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.module-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 72px;
+    padding: 12px 16px;
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    color: var(--white);
+    background: linear-gradient(135deg, #1f78f2 0%, #0a4fc4 100%);
+    box-shadow: 0 6px 16px rgba(10, 79, 196, .32), inset 0 1px 0 rgba(255, 255, 255, .35);
+    transition: transform .15s, box-shadow .15s;
+}
+
+.module-card:hover { transform: translateY(-2px); }
+.module-card:active { transform: scale(.98); }
+
+.module-card .module-icon {
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    flex-shrink: 0;
+}
+
+.module-card .module-text { min-width: 0; }
+.module-card strong { display: block; font-size: 19px; font-weight: 700; }
+.module-card small { display: block; margin-top: 1px; font-size: 12px; opacity: .85; }
+
+/* Stock en jaune, comme sur la maquette */
+.module-card.is-yellow {
+    color: var(--navy-deep);
+    background: linear-gradient(135deg, #ffe45c 0%, #ffc400 100%);
+    box-shadow: 0 6px 16px rgba(245, 184, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+
+/* Services secondaires : blanc avec bord bleu */
+.module-card.is-light {
+    color: var(--navy);
+    background: var(--white);
+    border: 2px solid var(--sky-line);
+    box-shadow: var(--shadow);
+}
+
+.module-card.is-light .module-icon { color: var(--blue); }
+
+/* Les 4 services principaux occupent toute la largeur sur mobile */
+.module-card.is-primary { grid-column: 1 / -1; min-height: 78px; }
+.module-card.is-primary .module-icon { font-size: 34px; }
+
+/* ---------- STATISTIQUES ---------- */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px;
+    border-radius: var(--radius-md);
+    background: var(--white);
+    border: 1px solid var(--sky-line);
+    box-shadow: var(--shadow);
+}
+
+.stat-icon {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: var(--sky);
+    color: var(--blue);
+    font-size: 23px;
+    flex-shrink: 0;
+}
+
+.stat-card.warn .stat-icon { background: #fff4cc; color: #b88200; }
+.stat-card.money .stat-icon { background: #fff0dc; color: var(--orange); }
+
+.stat-card h3 { margin: 0 0 3px; font-size: 12px; font-weight: 600; color: var(--muted); }
+
+.stat-card p {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--navy);
+    overflow-wrap: break-word;
+}
+
+/* ---------- PANNEAUX (graphique + listes) ---------- */
+
+.panels { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+.panel {
+    padding: 16px;
+    border-radius: var(--radius-md);
+    background: var(--white);
+    border: 1px solid var(--sky-line);
+    box-shadow: var(--shadow);
+}
+
+.panel h3 { margin: 0 0 12px; font-size: 15px; color: var(--navy); }
+
+.chart { width: 100%; height: auto; max-height: 270px; display: block; margin: 0 auto; }
+.chart text { font-family: var(--font); }
+
+.list { list-style: none; margin: 0; padding: 0; }
+
+.list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #edf2f9;
+}
+
+.list li:last-child { border-bottom: 0; }
+.list .main { min-width: 0; }
+.list .name { display: block; font-size: 14px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.list .meta { display: block; font-size: 12px; color: var(--muted); }
+.list .value { font-size: 14px; font-weight: 800; color: var(--navy); white-space: nowrap; text-align: right; }
+
+.tag {
+    display: inline-block;
+    margin-top: 3px;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.tag.ok { background: #dff5e7; color: #0f7a37; }
+.tag.part { background: #fff0cc; color: #8a6200; }
+.tag.no { background: #fde1de; color: #a42a21; }
+
+.empty { margin: 0; padding: 14px 0; text-align: center; color: var(--muted); font-size: 13px; }
+
+/* ---------- ALERTE STOCK ---------- */
+
+.notice {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    background: #fff9e0;
+    border: 1px solid #f6df7a;
+    border-left: 6px solid var(--yellow-deep);
+}
+
+.notice .notice-icon { font-size: 28px; color: #b88200; }
+.notice h3 { margin: 0 0 3px; font-size: 15px; color: var(--navy); }
+.notice p { margin: 0; font-size: 13px; color: #5d5320; }
+
+/* ---------- MENU "PLUS" ---------- */
+
+.more-menu {
+    display: none;
+    position: fixed;
+    z-index: 60;
+    right: 14px;
+    bottom: 88px;
+    width: 290px;
+    max-width: calc(100vw - 28px);
+    padding: 18px;
+    border-radius: 18px;
+    background: var(--white);
+    border-top: 4px solid var(--yellow);
+    box-shadow: 0 14px 40px rgba(6, 26, 64, .28);
+}
+
+.more-menu.active { display: block; }
+.more-menu h3 { margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid #e3ecf7; font-size: 15px; color: var(--navy); }
+.more-menu .creator-name { margin: 0 0 10px; font-size: 15px; font-weight: 800; color: var(--ink); }
+.more-menu .creator-detail { margin-top: 10px; font-size: 13px; overflow-wrap: anywhere; }
+.more-menu .creator-detail strong { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
+.more-menu .creator-detail a { color: var(--blue); font-weight: 700; text-decoration: none; }
+
+/* ---------- NAVIGATION DU BAS (mobile) ---------- */
+
+.bottom-nav {
+    position: fixed;
+    z-index: 50;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--white);
+    border-top: 3px solid var(--yellow);
+    box-shadow: 0 -6px 20px rgba(10, 42, 102, .12);
+}
+
+.bottom-nav a,
+.bottom-nav button {
+    position: relative;
+    min-width: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 6px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.bottom-nav .icon { font-size: 24px; }
+.bottom-nav .current { color: var(--blue); }
+.bottom-nav .badge { top: -2px; right: 8px; }
+
+/* ---------- MENU LATERAL (ordinateur) ---------- */
+
+.sidebar { display: none; }
+
+.footer {
+    padding: 14px 16px 90px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.footer p { margin: 2px 0; }
+
+/* ---------- TABLETTE ---------- */
+
+@media (min-width: 700px) {
+    .sheet { padding: 30px 28px 110px; }
+    .modules-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .module-card.is-primary { grid-column: auto; }
+    .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stat-card { flex-direction: row; align-items: center; gap: 12px; }
+    .panels { grid-template-columns: 1fr 1fr; }
+    .panels .panel.wide { grid-column: 1 / -1; }
+    .welcome h1 { font-size: 27px; }
+}
+
+/* ---------- ORDINATEUR : menu lateral bleu fonce comme la maquette ---------- */
+
+@media (min-width: 980px) {
+    .sidebar {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        z-index: 40;
+        inset: 0 auto 0 0;
+        width: var(--sidebar-width);
+        padding: 22px 14px;
+        overflow-y: auto;
+        background: linear-gradient(180deg, #0c3a8f 0%, #082a6b 55%, #061a40 100%);
+        color: var(--white);
+    }
+
+    .sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding: 10px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, .08);
+        text-decoration: none;
+    }
+
+    .sidebar-brand img { width: 52px; height: 52px; border-radius: 14px; background: var(--white); }
+    .sidebar-brand strong { display: block; font-size: 20px; font-weight: 800; letter-spacing: .3px; }
+    .sidebar-brand strong .x { color: var(--yellow); }
+    .sidebar-brand small { display: block; font-size: 12px; letter-spacing: 3px; color: #b8cdf2; }
+
+    .sidebar nav { display: flex; flex-direction: column; gap: 4px; }
+
+    .sidebar nav a {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        color: #dbe7fb;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background .15s;
+    }
+
+    .sidebar nav a .icon { font-size: 22px; }
+    .sidebar nav a:hover { background: rgba(255, 255, 255, .12); }
+
+    .sidebar nav a.current {
+        background: linear-gradient(135deg, #ffe45c 0%, #ffc400 100%);
+        color: var(--navy-deep);
+    }
+
+    .sidebar-foot { margin-top: auto; padding: 14px 10px 0; font-size: 12px; color: #9db8e6; }
+
+    .shell { margin-left: var(--sidebar-width); }
+
+    .appbar { padding: 16px 32px 60px; }
+    .appbar-brand { display: none; }
+    .appbar::before {
+        content: "Tableau de bord";
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .sheet { padding: 32px 36px 60px; }
+    .welcome img { width: 96px; height: 96px; }
+    .modules-grid { gap: 16px; }
+    .stats-grid { gap: 16px; }
+    .bottom-nav { display: none; }
+    .only-desktop { display: inline-flex; }
+    .more-menu { bottom: auto; top: 76px; right: 24px; }
+    .footer { padding-bottom: 24px; }
+}
+
+@media (min-width: 1280px) {
+    .stats-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .stat-card { flex-direction: column; align-items: flex-start; }
+}
+
+/* ---------- TRES PETITS ECRANS ---------- */
+
+@media (max-width: 360px) {
+    .welcome img { width: 68px; height: 68px; }
+    .welcome h1 { font-size: 20px; }
+    .module-card strong { font-size: 17px; }
+    .stat-card p { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+}
