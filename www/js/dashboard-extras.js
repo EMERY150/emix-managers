@@ -267,9 +267,15 @@
             /* Abréviations Kirundi explicites pour les étiquettes sous le graphique.
                getDay(): dimanche=0, lundi=1, ... samedi=6. */
             var joursKirundiAbreges = ["Kmg", "Kwb", "Kbk", "Kgt", "Kkn", "Kgtu", "Kgat"];
-            var langueGraphique = window.EmixLangue && window.EmixLangue.obtenir
+            var langueGraphique = window.EmixLangue && typeof window.EmixLangue.obtenir === "function"
                 ? window.EmixLangue.obtenir()
-                : "fr";
+                : (function () {
+                    try {
+                        return localStorage.getItem("emix_langue") || "fr";
+                    } catch (e) {
+                        return "fr";
+                    }
+                })();
             etiquette.textContent = langueGraphique === "rn"
                 ? joursKirundiAbreges[jour.date.getDay()]
                 : jour.date.toLocaleDateString("fr-FR", { weekday: "short" });
