@@ -154,7 +154,7 @@
             champs: [
                 {
                     id: "typeArticle", label: "Type d'article", type: "select",
-                    options: ["Plat", "Boisson", "Dessert", "Entrée", "Ingrédient / matière première"]
+                    options: ["Plat", "Boisson", "Dessert", "Entrée (début de repas)", "Ingrédient / matière première"]
                 },
                 { id: "description", label: "Description / composition", type: "text", exemple: "Exemple : Servi avec frites et salade" },
                 { id: "peremption", label: "Date limite de consommation", type: "date" }

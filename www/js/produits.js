@@ -111,6 +111,15 @@ function afficherMessage(texte, type = "succes") {
    4. FORMATER LES PRIX
    ========================================== */
 
+function normaliserNomProduit(valeur) {
+    return String(valeur || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLocaleLowerCase("fr");
+}
+
 function formaterPrix(montant) {
 
     return Number(montant).toLocaleString("fr-FR") + " FBu";
@@ -163,6 +172,23 @@ function afficherProduits() {
             String(produit.categorie || "").toLowerCase().includes(terme)
         );
 
+    });
+
+    const modeTri = document.getElementById("sortProducts")
+        ? document.getElementById("sortProducts").value
+        : "az";
+
+    resultats.sort(function (a, b) {
+        if (modeTri === "za") {
+            return String(b.nom || "").localeCompare(String(a.nom || ""), "fr", { sensitivity: "base", numeric: true });
+        }
+        if (modeTri === "stockAsc") {
+            return Number(a.quantite || 0) - Number(b.quantite || 0);
+        }
+        if (modeTri === "stockDesc") {
+            return Number(b.quantite || 0) - Number(a.quantite || 0);
+        }
+        return String(a.nom || "").localeCompare(String(b.nom || ""), "fr", { sensitivity: "base", numeric: true });
     });
 
     if (resultats.length === 0) {
@@ -303,15 +329,10 @@ if (formulaire) {
 
         event.preventDefault();
 
-        const id = champId.value.trim();
+        let id = champId.value.trim();
 
-        /* LE CODE EST GENERE AUTOMATIQUEMENT POUR UN NOUVEAU PRODUIT */
-
-        if (window.EmixActivites && (!id || !champCode.value.trim())) {
-            champCode.value = window.EmixActivites.genererCode();
-        }
-
-        const code = champCode.value.trim();
+        /* Le code est généré après la détection d'une fiche existante. */
+        let code = champCode.value.trim();
         const nom = champNom.value.trim();
         const categorie = champCategorie.value.trim();
         const unite = champUnite.value;
@@ -394,6 +415,40 @@ if (formulaire) {
 
 
         const produits = chargerProduits();
+
+        /* REUTILISER LA FICHE EXISTANTE SI LE PRODUIT EST A ZERO */
+        const nomNormalise = normaliserNomProduit(nom);
+        const indexNomExistant = produits.findIndex(function (produit) {
+            return normaliserNomProduit(produit.nom) === nomNormalise;
+        });
+
+        if (!id && indexNomExistant !== -1) {
+            const produitExistant = produits[indexNomExistant];
+            const quantiteExistante = Number(produitExistant.quantite ?? 0);
+
+            if (quantiteExistante > 0) {
+                afficherMessage(
+                    "Ce produit existe déjà avec une quantité en stock. Utilisez Modifier pour mettre à jour sa fiche.",
+                    "erreur"
+                );
+                return;
+            }
+
+            id = String(produitExistant.id);
+            champId.value = id;
+
+            /* Conserver le code de la fiche à réapprovisionner. */
+            if (!code) {
+                code = String(produitExistant.code || "");
+                champCode.value = code;
+            }
+        }
+
+        /* Générer un code uniquement pour une nouvelle fiche. */
+        if (!code && window.EmixActivites) {
+            code = window.EmixActivites.genererCode();
+            champCode.value = code;
+        }
 
 
         /* ======================================
@@ -562,7 +617,17 @@ if (formulaire) {
         }
 
 
+        /* Le message de confirmation doit rester visible après la remise à zéro. */
+        const texteConfirmation = message ? message.textContent : "";
+        const couleurConfirmation = message ? message.style.color : "";
+
         reinitialiserFormulaire();
+
+        if (message && texteConfirmation) {
+            message.textContent = texteConfirmation;
+            message.style.color = couleurConfirmation;
+        }
+
 
         afficherProduits();
 
@@ -770,6 +835,11 @@ if (recherche) {
         afficherProduits
     );
 
+}
+
+const selectTriProduits = document.getElementById("sortProducts");
+if (selectTriProduits) {
+    selectTriProduits.addEventListener("change", afficherProduits);
 }
 
 

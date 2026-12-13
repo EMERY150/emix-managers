@@ -53,7 +53,7 @@ a { color: inherit; }
     flex-shrink: 0;
 }
 
-.only-desktop { display: none; }
+.round-button.only-desktop { display: none; }
 
 .sr-only {
     position: absolute;
@@ -276,8 +276,8 @@ a { color: inherit; }
 }
 
 .module-card .module-text { min-width: 0; }
-.module-card strong { display: block; font-size: 19px; font-weight: 700; }
-.module-card small { display: block; margin-top: 1px; font-size: 12px; opacity: .85; }
+.module-card strong { display: block; font-size: 19px; font-weight: 700; overflow-wrap: anywhere; line-height: 1.2; }
+.module-card small { display: block; margin-top: 1px; font-size: 12px; opacity: .85; overflow-wrap: anywhere; }
 
 /* Stock en jaune, comme sur la maquette */
 .module-card.is-yellow {
@@ -570,12 +570,14 @@ a { color: inherit; }
         font-weight: 800;
     }
 
+    :lang(rn) .appbar::before { content: "Incamake y'urudandazwa"; }
+
     .sheet { padding: 32px 36px 60px; }
     .welcome img { width: 96px; height: 96px; }
     .modules-grid { gap: 16px; }
     .stats-grid { gap: 16px; }
     .bottom-nav { display: none; }
-    .only-desktop { display: inline-flex; }
+    .round-button.only-desktop { display: inline-flex; }
     .more-menu { bottom: auto; top: 76px; right: 24px; }
     .footer { padding-bottom: 24px; }
 }
@@ -597,4 +599,25 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     * { transition: none !important; }
+}
+
+/* ---------- LONGS LIBELLES (Kirundi) ---------- */
+
+.bottom-nav a span,
+.bottom-nav button span {
+    max-width: 78px;
+    text-align: center;
+    line-height: 1.15;
+}
+
+@media (max-width: 480px) {
+    .appbar { padding-left: 14px; padding-right: 14px; }
+    .appbar-title { font-size: 14px; }
+    .appbar-brand img { width: 36px; height: 36px; }
+    .appbar-actions { gap: 6px; }
+    .round-button { width: 40px; height: 40px; }
+    .module-card.is-light { gap: 8px; padding: 12px 10px; }
+    .module-card.is-light .module-icon { width: 30px; font-size: 26px; }
+    .module-card.is-light strong { font-size: 15px; }
+    .module-card.is-light small { font-size: 11px; }
 }

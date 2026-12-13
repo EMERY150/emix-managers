@@ -2,14 +2,14 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <link rel="stylesheet" href="css/branding.css?v=20261211b">
+    <link rel="stylesheet" href="css/branding.css?v=20261214a">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#063b70">
 
     <title>Produits - EMIX MANAGER</title>
 
-    <link rel="stylesheet" href="css/style.css?v=20261211b">
+    <link rel="stylesheet" href="css/style.css?v=20261214a">
 
     <style>
         * {
@@ -354,7 +354,7 @@
         }
             #code[readonly] { background: #eef4fb !important; color: #063b70 !important; font-weight: 700; cursor: not-allowed; }
     </style>
-    <link rel="stylesheet" href="css/emix-theme-force.css?v=20261211b">
+    <link rel="stylesheet" href="css/emix-theme-force.css?v=20261214a">
 </head>
 
 <body class="dashboard-body">
@@ -619,6 +619,16 @@
                 placeholder="Rechercher par nom, code ou catégorie..."
                 aria-label="Rechercher un produit">
 
+            <label for="sortProducts" style="display:block;margin:12px 0 8px;font-weight:600;color:#123B73;">
+                Trier les produits :
+            </label>
+            <select id="sortProducts" class="product-search" aria-label="Trier les produits">
+                <option value="az">Nom : A à Z</option>
+                <option value="za">Nom : Z à A</option>
+                <option value="stockAsc">Quantité : croissante</option>
+                <option value="stockDesc">Quantité : décroissante</option>
+            </select>
+
             <div class="product-table-wrapper">
 
                 <table class="product-table">
@@ -664,9 +674,12 @@
     <!-- SCRIPTS -->
 
     
-    <script src="js/activites.js?v=20261211b"></script>
-    <script src="js/produits.js?v=20261211b"></script>
+    <script src="js/activites.js?v=20261214a"></script>
+    <script src="js/produits.js?v=produits-fix-reel-20261213-1348"></script>
 
+    <script src="js/i18n-rn.js?v=kirundi-dates-v2-20261213"></script>
+    <script src="js/i18n.js?v=kirundi-dates-v2-20261213"></script>
+    <script src="js/retour.js?v=20261214a"></script>
 </body>
 </html>
 
