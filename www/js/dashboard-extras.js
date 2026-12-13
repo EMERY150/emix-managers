@@ -264,9 +264,15 @@
             etiquette.setAttribute("font-size", 14);
             etiquette.setAttribute("font-weight", estAujourdhui ? 800 : 500);
             etiquette.setAttribute("fill", estAujourdhui ? "#0a2a66" : "#5f7394");
-            etiquette.textContent = jour.date.toLocaleDateString("fr-FR", {
-                weekday: "short"
-            });
+            /* Abréviations Kirundi explicites pour les étiquettes sous le graphique.
+               getDay(): dimanche=0, lundi=1, ... samedi=6. */
+            var joursKirundiAbreges = ["Kmg", "Kwb", "Kbk", "Kgt", "Kkn", "Kgtu", "Kgat"];
+            var langueGraphique = window.EmixLangue && window.EmixLangue.obtenir
+                ? window.EmixLangue.obtenir()
+                : "fr";
+            etiquette.textContent = langueGraphique === "rn"
+                ? joursKirundiAbreges[jour.date.getDay()]
+                : jour.date.toLocaleDateString("fr-FR", { weekday: "short" });
 
             svg.appendChild(etiquette);
 
