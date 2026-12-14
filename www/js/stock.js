@@ -18,6 +18,11 @@ function initialiserStock() {
     document.getElementById("rechercheStock")
         .addEventListener("input", afficherEtatStock);
 
+    const filtreActiviteStock = document.getElementById("filtreActiviteStock");
+    if (filtreActiviteStock) {
+        filtreActiviteStock.addEventListener("change", afficherEtatStock);
+    }
+
     document.getElementById("typeMouvement")
         .addEventListener("change", changerLibelleQuantite);
 
@@ -135,22 +140,50 @@ function formaterDate(date) {
     return valeur.toLocaleString("fr-FR");
 }
 
+// TYPES D'ACTIVITE : compatibilité avec les anciennes fiches
+function typeActiviteProduit(produit) {
+    const types = ["pharmacie", "boutique", "quincaillerie", "restaurant", "bar"];
+    return types.includes(produit.typeActivite) ? produit.typeActivite : "non_classe";
+}
+
+function libelleActivite(type) {
+    const noms = {
+        pharmacie: "💊 Pharmacie",
+        boutique: "🛍️ Boutique",
+        quincaillerie: "🔧 Quincaillerie",
+        restaurant: "🍽️ Restaurant",
+        bar: "🍺 Bar / Cabaret",
+        non_classe: "📁 Produits non classés"
+    };
+    return noms[type] || "Quincaillerie";
+}
+
 // LISTE DES PRODUITS
 function remplirListeProduits() {
     const select = document.getElementById("produitStock");
 
     select.innerHTML = '<option value="">Choisir un produit</option>';
 
-    produits.forEach(function (produit) {
-        const option = document.createElement("option");
+    const ordre = ["pharmacie", "boutique", "quincaillerie", "restaurant", "bar", "non_classe"];
+    ordre.forEach(function (type) {
+        const groupe = produits.filter(function (produit) {
+            return typeActiviteProduit(produit) === type;
+        });
+        if (!groupe.length) return;
 
-        option.value = produit.id;
-        option.textContent =
-            (produit.code || "") + " - " +
-            (produit.nom || "Produit sans nom") +
-            " (Stock : " + formaterQuantite(produit.quantite) + ")";
+        const optgroup = document.createElement("optgroup");
+        optgroup.label = libelleActivite(type);
 
-        select.appendChild(option);
+        groupe.forEach(function (produit) {
+            const option = document.createElement("option");
+            option.value = produit.id;
+            option.textContent =
+                (produit.code || "") + " - " +
+                (produit.nom || "Produit sans nom") +
+                " (Stock : " + formaterQuantite(produit.quantite) + ")";
+            optgroup.appendChild(option);
+        });
+        select.appendChild(optgroup);
     });
 }
 
@@ -348,11 +381,15 @@ function afficherEtatStock() {
     const recherche = document.getElementById("rechercheStock")
         .value.trim().toLowerCase();
 
+    const filtre = document.getElementById("filtreActiviteStock");
+    const typeChoisi = filtre ? filtre.value : "all";
+
     const resultat = produits.filter(function (produit) {
         const code = String(produit.code || "").toLowerCase();
         const nom = String(produit.nom || "").toLowerCase();
-
-        return code.includes(recherche) || nom.includes(recherche);
+        const correspondRecherche = code.includes(recherche) || nom.includes(recherche);
+        const correspondType = typeChoisi === "all" || typeActiviteProduit(produit) === typeChoisi;
+        return correspondRecherche && correspondType;
     });
 
     if (resultat.length === 0) {
@@ -366,9 +403,8 @@ function afficherEtatStock() {
         return;
     }
 
-    tableau.innerHTML = resultat.map(function (produit) {
+    function ligneStock(produit) {
         const etat = obtenirEtatStock(produit);
-
         return `
             <tr>
                 <td>${echapperHTML(produit.code || "-")}</td>
@@ -377,14 +413,28 @@ function afficherEtatStock() {
                 <td>${echapperHTML(produit.unite || "-")}</td>
                 <td>${formaterQuantite(produit.quantite)}</td>
                 <td>${formaterQuantite(produit.stockMinimum)}</td>
-                <td>
-                    <span class="stock-badge ${etat.classe}">
-                        ${etat.texte}
-                    </span>
-                </td>
+                <td><span class="stock-badge ${etat.classe}">${etat.texte}</span></td>
             </tr>
         `;
-    }).join("");
+    }
+
+    if (typeChoisi === "all") {
+        const groupesHTML = [];
+        ["pharmacie", "boutique", "quincaillerie", "restaurant", "bar", "non_classe"].forEach(function (type) {
+            const groupe = resultat.filter(function (produit) {
+                return typeActiviteProduit(produit) === type;
+            });
+            if (groupe.length) {
+                groupesHTML.push(
+                    `<tr><td colspan="7" style="background:#eaf1f8;color:#063b70;font-weight:700;">${libelleActivite(type)} — ${groupe.length} produit(s)</td></tr>` +
+                    groupe.map(ligneStock).join("")
+                );
+            }
+        });
+        tableau.innerHTML = groupesHTML.join("");
+    } else {
+        tableau.innerHTML = resultat.map(ligneStock).join("");
+    }
 }
 
 // HISTORIQUE DES MOUVEMENTS

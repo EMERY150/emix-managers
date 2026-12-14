@@ -300,20 +300,15 @@ function ajouterLigne() {
 
         <td>
 
+            <div class="vente-produit-tools">
+                <input type="search" class="recherche-produit-vente" placeholder="Rechercher un produit..." aria-label="Rechercher un produit">
+                <select class="tri-produit-vente" aria-label="Trier les produits">
+                    <option value="az">Trier : A à Z</option>
+                    <option value="za">Trier : Z à A</option>
+                </select>
+            </div>
             <select class="produit-select">
-
                 <option value="">Sélectionner un produit</option>
-
-                ${produits.map(p => `
-
-                    <option value="${echapperHTML(p.id)}">
-
-                        ${echapperHTML(p.nom)} - Stock : ${Number(p.quantite) || 0}${produitEstPerime(p) ? " (PÉRIMÉ)" : ""}
-
-                    </option>
-
-                `).join("")}
-
             </select>
 
         </td>
@@ -368,8 +363,54 @@ function ajouterLigne() {
 
     conteneur.appendChild(tr);
 
+    // Recherche instantanée et tri alphabétique dans la sélection des produits.
+    const selectProduit = tr.querySelector(".produit-select");
+    const rechercheProduit = tr.querySelector(".recherche-produit-vente");
+    const triProduit = tr.querySelector(".tri-produit-vente");
+    const activitesVente = [
+        ["pharmacie", "💊 Pharmacie"],
+        ["boutique", "🛍️ Boutique"],
+        ["quincaillerie", "🔧 Quincaillerie"],
+        ["restaurant", "🍽️ Restaurant"],
+        ["bar", "🍺 Bar / Cabaret"],
+        ["non_classe", "📦 Produits non classés"]
+    ];
 
-    tr.querySelector(".produit-select")
+    function remplirProduitsVente() {
+        const valeurAvantFiltre = selectProduit.value;
+        const terme = String(rechercheProduit.value || "").trim().toLocaleLowerCase();
+        const ordre = triProduit.value;
+        selectProduit.innerHTML = '<option value="">Sélectionner un produit</option>';
+
+        activitesVente.forEach(([type, libelle]) => {
+            const groupe = produits.filter(p => {
+                const activite = ["pharmacie", "boutique", "quincaillerie", "restaurant", "bar"].includes(p.typeActivite) ? p.typeActivite : "non_classe";
+                return activite === type && String(p.nom || "").toLocaleLowerCase().includes(terme);
+            }).sort((a, b) => {
+                const comparaison = String(a.nom || "").localeCompare(String(b.nom || ""), "fr", {sensitivity:"base", numeric:true});
+                return ordre === "za" ? -comparaison : comparaison;
+            });
+            if (!groupe.length) return;
+            const optgroup = document.createElement("optgroup");
+            optgroup.label = libelle;
+            groupe.forEach(produit => {
+                const option = document.createElement("option");
+                option.value = String(produit.id);
+                option.textContent = `${produit.nom} - Stock : ${Number(produit.quantite) || 0}${produitEstPerime(produit) ? " (PÉRIMÉ)" : ""}`;
+                optgroup.appendChild(option);
+            });
+            selectProduit.appendChild(optgroup);
+        });
+        if (valeurAvantFiltre && [...selectProduit.options].some(o => o.value === valeurAvantFiltre)) {
+            selectProduit.value = valeurAvantFiltre;
+        }
+    }
+
+    rechercheProduit.addEventListener("input", remplirProduitsVente);
+    triProduit.addEventListener("change", remplirProduitsVente);
+    remplirProduitsVente();
+
+    selectProduit
         .addEventListener("change", function () {
 
             const produit = produits.find(
@@ -831,6 +872,9 @@ function enregistrerVente() {
         return {
 
             produitId: produit.id,
+
+            typeActivite: (["pharmacie", "boutique", "quincaillerie", "restaurant", "bar"].includes(produit.typeActivite)
+                ? produit.typeActivite : "non_classe"),
 
             code: produit.code || "",
 

@@ -290,6 +290,17 @@
                 <option value="ajustement">Ajustements de stock</option>
             </select>
 
+            <select id="activiteHistorique" aria-label="Filtrer par activité">
+                <option value="toutes">Toutes les activités</option>
+                <option value="pharmacie">💊 Pharmacie</option>
+                <option value="boutique">🛍️ Boutique</option>
+                <option value="quincaillerie">🔧 Quincaillerie</option>
+                <option value="restaurant">🍽️ Restaurant</option>
+                <option value="bar">🍺 Bar / Cabaret</option>
+                <option value="non_classe">Produits non classés</option>
+                <option value="plusieurs">Plusieurs activités</option>
+            </select>
+
             <input
                 type="date"
                 id="dateHistorique"
@@ -307,6 +318,7 @@
                         <th>Type</th>
                         <th>Référence</th>
                         <th>Client / Produit</th>
+                        <th>Activité</th>
                         <th>Quantité</th>
                         <th>Montant</th>
                         <th>Détails</th>
@@ -315,7 +327,7 @@
 
                 <tbody id="tableauHistorique">
                     <tr>
-                        <td colspan="7" class="history-empty">
+                        <td colspan="8" class="history-empty">
                             Chargement de l’historique...
                         </td>
                     </tr>
@@ -329,7 +341,7 @@
 
 </div>
 
-<script src="js/historique.js"></script>
+<script src="js/historique.js?v=historique-groupes-activite-20261214"></script>
 
     
     <script src="js/i18n-rn.js?v=kirundi-dates-v2-20261213"></script>

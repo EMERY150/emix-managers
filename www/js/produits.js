@@ -174,11 +174,35 @@ function afficherProduits() {
 
     });
 
+    const filtreActivite = document.getElementById("filterActivityProducts")
+        ? document.getElementById("filterActivityProducts").value
+        : "all";
+
+    function typeProduitNormalise(produit) {
+        return ["pharmacie", "boutique", "quincaillerie", "restaurant", "bar"]
+            .includes(produit.typeActivite) ? produit.typeActivite : "non_classe";
+    }
+
+    const nomsActivites = {
+        pharmacie: "💊 Pharmacie",
+        boutique: "🛍️ Boutique",
+        quincaillerie: "🔧 Quincaillerie",
+        restaurant: "🍽️ Restaurant",
+        bar: "🍺 Bar / Cabaret",
+        non_classe: "📁 Produits non classés"
+    };
+
+    const ordreActivites = ["pharmacie", "boutique", "quincaillerie", "restaurant", "bar", "non_classe"];
+
+    const resultatsFiltres = resultats.filter(function (produit) {
+        return filtreActivite === "all" || typeProduitNormalise(produit) === filtreActivite;
+    });
+
     const modeTri = document.getElementById("sortProducts")
         ? document.getElementById("sortProducts").value
         : "az";
 
-    resultats.sort(function (a, b) {
+    resultatsFiltres.sort(function (a, b) {
         if (modeTri === "za") {
             return String(b.nom || "").localeCompare(String(a.nom || ""), "fr", { sensitivity: "base", numeric: true });
         }
@@ -191,7 +215,7 @@ function afficherProduits() {
         return String(a.nom || "").localeCompare(String(b.nom || ""), "fr", { sensitivity: "base", numeric: true });
     });
 
-    if (resultats.length === 0) {
+    if (resultatsFiltres.length === 0) {
 
         tableau.innerHTML = `
             <tr>
@@ -205,7 +229,7 @@ function afficherProduits() {
 
     }
 
-    tableau.innerHTML = resultats.map(function (produit) {
+    const afficherLigneProduit = function (produit) {
 
         const stockFaible =
             Number(produit.quantite) <= Number(produit.stockMinimum);
@@ -228,9 +252,10 @@ function afficherProduits() {
             ? window.EmixActivites.resume(produit)
             : "";
 
-        const typeProduit = produit.typeActivite && window.EmixActivites
-            ? window.EmixActivites.libelleType(produit.typeActivite)
-            : "";
+        const typeNormalise = typeProduitNormalise(produit);
+        const typeProduit = typeNormalise === "non_classe"
+            ? "À classer"
+            : (window.EmixActivites ? window.EmixActivites.libelleType(typeNormalise) : typeNormalise);
 
         return `
             <tr style="border-bottom:1px solid #e2e8f0;">
@@ -285,7 +310,26 @@ function afficherProduits() {
             </tr>
         `;
 
-    }).join("");
+    };
+
+    let produitsAffiches = resultatsFiltres;
+    if (filtreActivite === "all") {
+        const groupes = [];
+        ordreActivites.forEach(function (type) {
+            const groupe = produitsAffiches.filter(function (produit) {
+                return typeProduitNormalise(produit) === type;
+            });
+            if (groupe.length) {
+                groupes.push(
+                    `<tr class="activity-group-row"><td colspan="7" style="background:#eaf1f8;color:#123B73;font-weight:700;padding:12px;">${nomsActivites[type]} — ${groupe.length} produit(s)</td></tr>` +
+                    groupe.map(afficherLigneProduit).join("")
+                );
+            }
+        });
+        tableau.innerHTML = groupes.join("");
+    } else {
+        tableau.innerHTML = produitsAffiches.map(afficherLigneProduit).join("");
+    }
 
 }
 
@@ -835,6 +879,11 @@ if (recherche) {
         afficherProduits
     );
 
+}
+
+const filtreActiviteProduits = document.getElementById("filterActivityProducts");
+if (filtreActiviteProduits) {
+    filtreActiviteProduits.addEventListener("change", afficherProduits);
 }
 
 const selectTriProduits = document.getElementById("sortProducts");
