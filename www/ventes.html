@@ -281,6 +281,28 @@
         }
         .produit-select { width: 100%; min-width: 190px; }
 
+        /* Visibilité de la recherche dans la sélection produit sur Android */
+        #lignesVente td:first-child {
+            min-width: 280px;
+            vertical-align: top;
+        }
+        .vente-produit-tools {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 145px;
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+        .vente-produit-tools input[type="search"],
+        .vente-produit-tools select {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            box-sizing: border-box;
+        }
+
         /* STATUTS */
 
         .vente-badge {
@@ -347,6 +369,19 @@
 
             .vente-total-box {
                 max-width: 100%;
+            }
+
+            #lignesVente td:first-child {
+                min-width: 280px;
+            }
+            .vente-produit-tools {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 7px;
+            }
+            .vente-produit-tools input[type="search"],
+            .vente-produit-tools select {
+                height: 42px;
+                font-size: 14px;
             }
         }
 
@@ -647,7 +682,7 @@
 
     <section id="zoneRecu"></section>
 
-    <script src="js/ventes.js?v=recherche-tri-az-za-20261214"></script>
+    <script src="js/ventes.js?v=android-recherche-visible-20261215-0825"></script>
 
     
     <script src="js/i18n-rn.js?v=kirundi-dates-v2-20261213"></script>
